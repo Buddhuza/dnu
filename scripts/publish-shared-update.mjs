@@ -7,6 +7,7 @@ import { extractArticleBody } from '../server/articleBody.js';
 import { articleJson } from '../src/articleTranslation.js';
 import { appendScrapedEdition, latestCollectionArticles } from '../src/editionActions.js';
 import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../src/siteConfig.js';
+import { ensureRequiredLeads } from '../src/weekendEdition.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const url = process.env.SUPABASE_URL;
@@ -33,9 +34,10 @@ for (let attempt = 0; attempt < 3; attempt++) {
     .select('revision,edition,settings,excluded_story_ids').eq('id', 'main').single();
   if (readError) throw readError;
   const customUrls = (state.settings?.customArticles || []).map(article => article.url);
-  const update = appendScrapedEdition(state.edition?.articles ? state.edition : {}, { ...edition, articles: incoming.map(({ body, ...article }) => article) }, customUrls);
+  const leads = ensureRequiredLeads(incoming, edition.leadOrigins);
+  const update = appendScrapedEdition(state.edition?.articles ? state.edition : {}, { ...edition, articles: leads.articles.map(({ body, ...article }) => article), leadOrigins: leads.leadOrigins, publicationMode: 'manual' }, customUrls);
   const { gmailRecipients, ...settings } = extendSiteConfigForImportedPlacements(normalizeSiteConfig(state.settings, update.articles), update.articles);
-  settings.leadOrigins = { ...settings.leadOrigins, ...(edition.leadOrigins || {}) };
+  settings.leadOrigins = { ...settings.leadOrigins, ...leads.leadOrigins };
   const { data, error } = await client.from('dnu_state').update({
     revision: Number(state.revision) + 1,
     edition: update,

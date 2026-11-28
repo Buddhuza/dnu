@@ -17,7 +17,7 @@ export function gmailMessageFromState(state, expectedRevision, headlineOnly = fa
   const content = {
     title: settings.updateTitle || edition.title,
     compiledAt: state.compiled_at || edition.checkedAt,
-    articles, headlineOnly, logoUrl: 'cid:dnu-osce-logo'
+    articles, headlineOnly, logoUrl: 'cid:dnu-osce-logo', publicationMode: edition.publicationMode
   };
   return {
     revision: expectedRevision,

@@ -84,3 +84,13 @@ test('headline-only Word download omits summaries but keeps agencies and links',
   assert.match(document, /Agency/);
   assert.match(await zip.file('word/_rels/document.xml.rels').async('string'), /https:\/\/example.com\/story/);
 });
+
+test('Word places a bold automatic-edition notice between date and lead section', async () => {
+  const template = readFileSync(new URL('../public/daily-update-template.docx', import.meta.url));
+  const output = await createReportDocxFromTemplate(template, { title: 'DAILY NEWS UPDATE', compiledAt: '2026-11-28T07:00:00Z', publicationMode: 'automatic',
+    articles: [{ sectionId: 'Lead stories', section: 'Lead stories', subsection: 'Ukraine', title: 'Ukraine war update', sourceName: 'DW', url: 'https://example.com/a' }] });
+  const document = await (await JSZip.loadAsync(output)).file('word/document.xml').async('string');
+  assert.ok(document.indexOf('28 November 2026') < document.indexOf('Weekend edition:'));
+  assert.ok(document.indexOf('Weekend edition:') < document.indexOf('LEAD STORIES'));
+  assert.match(document, /<w:b\/>[^<]*<\/w:rPr><w:t xml:space="preserve">Weekend edition:<\/w:t>/);
+});

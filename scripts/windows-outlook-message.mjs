@@ -20,7 +20,7 @@ export function outlookMessageFromState(state, now = new Date()) {
     revision: state.revision,
     articleCount: articles.length,
     subject: emailSubject(edition.checkedAt),
-    html: emailUpdateHtml({ title: settings.updateTitle || edition.title, compiledAt: edition.checkedAt, articles, logoUrl: 'cid:dnu-osce-logo' })
+    html: emailUpdateHtml({ title: settings.updateTitle || edition.title, compiledAt: edition.checkedAt, articles, logoUrl: 'cid:dnu-osce-logo', publicationMode: edition.publicationMode || 'automatic' })
   };
 }
 

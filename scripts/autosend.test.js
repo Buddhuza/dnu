@@ -15,6 +15,7 @@ test('autosend replaces old stories and edits while retaining section settings',
     editorialLearning: [{ action: 'reject', title: 'Old story', sourceName: 'BBC', url: 'https://example.com/old' }]
   });
   assert.deepEqual(edition.articles.map(item => item.id), ['new-story']);
+  assert.equal(edition.publicationMode, 'automatic');
   assert.equal(edition.articles[0].body, undefined);
   assert.deepEqual(settings.customArticles, []);
   assert.equal(Object.keys(settings.articleEdits).length, 0);
@@ -44,4 +45,14 @@ test('autosend promotes two suitable Ukraine stories from an older draft with no
   const result = autosendEdition(updated, { ...status, stories: 2 }, {});
   assert.equal(result.edition.articles.filter(article => article.sectionId === 'Lead stories').length, 2);
   assert.deepEqual(Object.keys(result.settings.leadOrigins), ['talks', 'strike']);
+});
+
+test('autosend also includes one consequential Middle East war lead', () => {
+  const updated = { ...draft, articles: [
+    { id: 'ukraine', url: 'https://bbc.com/ukraine', sectionId: 'Eastern Europe', subsection: 'Ukraine', sourceName: 'BBC', title: 'Russian missile strikes hit Kyiv' },
+    { id: 'iran', url: 'https://dw.com/iran', sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Iran', sourceName: 'DW', title: 'Iran denies role in deadly drone strike in Kuwait' }
+  ] };
+  const result = autosendEdition(updated, { ...status, stories: 2 }, {});
+  assert.deepEqual(result.edition.articles.filter(item => item.sectionId === 'Lead stories').map(item => item.subsection), ['Ukraine', 'Middle East']);
+  assert.equal(result.edition.publicationMode, 'automatic');
 });

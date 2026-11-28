@@ -106,7 +106,7 @@ async function sendOutlook(edition, settings, token) {
   const logo = readFileSync(new URL('../public/osce-logo.png', import.meta.url)).toString('base64');
   const message = {
     subject: emailSubject(edition.checkedAt),
-    body: { contentType: 'HTML', content: emailUpdateHtml({ title: settings.updateTitle || edition.title, compiledAt: edition.checkedAt, articles, logoUrl: 'cid:dnu-osce-logo' }) },
+    body: { contentType: 'HTML', content: emailUpdateHtml({ title: settings.updateTitle || edition.title, compiledAt: edition.checkedAt, articles, logoUrl: 'cid:dnu-osce-logo', publicationMode: 'automatic' }) },
     toRecipients: [{ emailAddress: { address: 'sitroom.github@gmail.com' } }],
     bccRecipients: recipients.filter(address => address.toLowerCase() !== 'sitroom.github@gmail.com')
       .map(address => ({ emailAddress: { address } })),
@@ -175,7 +175,7 @@ if (!displaySiteContent(selection.articles, newSettings, new Set()).length) thro
 const edition = {
   title: 'DAILY NEWS UPDATE', checkedAt: new Date(Math.max(Date.now(), due, publishAt || 0)).toISOString(),
   windowStart: new Date(due - 24 * 3600_000).toISOString(), windowEnd: new Date(due).toISOString(),
-  articles: selection.articles, sourceOutcomes: [],
+  articles: selection.articles, sourceOutcomes: [], publicationMode: 'automatic',
   weekendAutomation: { date: now.date, status: mailDelivery === 'none' ? 'published' : 'prepared', delivery: mailDelivery, worksheet: sheet.sheetName }
 };
 if (publishAt && Date.now() < publishAt) {

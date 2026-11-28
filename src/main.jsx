@@ -15,7 +15,8 @@ import { normalizeSiteConfig, displaySiteContent, displaySources, moveArticleInC
 import { appendScrapedEdition, latestCollectionArticles, mergeImportedArticles, removeStoryFromEdition, removeStoryFromConfig } from './editionActions.js';
 import { orderedSubsections, leadRegionalHeadings } from './newsSections.js';
 import { assignSectionsToColumns } from './sectionLayout.js';
-import { ensureUkraineWarLeads } from './weekendEdition.js';
+import { ensureRequiredLeads } from './weekendEdition.js';
+import { editionNotice } from './editionNotice.js';
 import { createReportDocxFromTemplate } from './docxBuilder.js';
 import { reportFilename } from './reportFilename.js';
 import { reportEndDateLabel, reportNumericDateLabel, reportShortDateLabel } from './reportDate.js';
@@ -511,6 +512,7 @@ function App() {
     const newArticles = result.articles.filter(article => !existingKeys.has(canonicalArticleUrl(article.url)))
       .map(article => ({ ...article, addedBy: contributor }));
     const mergedArticles = mergeImportedArticles(daily?.articles || [], newArticles);
+    const leadSelection = ensureRequiredLeads(mergedArticles, siteConfig.leadOrigins);
     const addedCount = mergedArticles.length - (daily?.articles?.length || 0);
     const dates = mergedArticles.map(article => Date.parse(article.publishedAt)).filter(Number.isFinite);
     const priorStart = Date.parse(daily?.windowStart);
@@ -518,11 +520,11 @@ function App() {
     const windowStart = new Date(Math.min(...dates, ...(Number.isFinite(priorStart) ? [priorStart] : []))).toISOString();
     const windowEnd = new Date(Math.max(...dates, ...(Number.isFinite(priorEnd) ? [priorEnd] : []))).toISOString();
     const update = {
-      ...(daily || {}), title: 'DAILY NEWS UPDATE', checkedAt: importedAt, importedFromSpreadsheet: true,
+      ...(daily || {}), title: 'DAILY NEWS UPDATE', checkedAt: importedAt, importedFromSpreadsheet: true, publicationMode: 'manual',
       importedFileName: fileName.slice(0, 180),
       windowStart, windowEnd,
       windowHours: (Date.parse(windowEnd) - Date.parse(windowStart)) / 3_600_000,
-      articles: mergedArticles, sourceOutcomes: daily?.sourceOutcomes || []
+      articles: leadSelection.articles, sourceOutcomes: daily?.sourceOutcomes || []
     };
     await storeArticleBodies(result.bodies);
     if (sharedEnabled) {
@@ -540,7 +542,7 @@ function App() {
       for (const decision of result.reviewDecisions || []) {
         next = recordEditorialDecision(next, decision.article, decision.action, decision.placement);
       }
-      return { ...next, showUpdate: true };
+      return { ...next, showUpdate: true, leadOrigins: { ...next.leadOrigins, ...leadSelection.leadOrigins } };
     });
     setEditingStories(false);
     setDaily(update);
@@ -616,7 +618,7 @@ function App() {
       const response = await fetch(`${import.meta.env.BASE_URL}daily-update-template.docx`);
       if (!response.ok) throw new Error('The Word template is unavailable.');
       const templateBytes = await response.arrayBuffer();
-      const file = await createReportDocxFromTemplate(templateBytes, { title: siteConfig.updateTitle, windowStart: reportWindow?.windowStart, windowEnd: daily?.windowEnd, compiledAt, articles: selectedArticles, headlineOnly, sourceOutcomes: daily?.sourceOutcomes ?? [] });
+      const file = await createReportDocxFromTemplate(templateBytes, { title: siteConfig.updateTitle, windowStart: reportWindow?.windowStart, windowEnd: daily?.windowEnd, compiledAt, articles: selectedArticles, headlineOnly, publicationMode: daily?.publicationMode, sourceOutcomes: daily?.sourceOutcomes ?? [] });
       const url = URL.createObjectURL(new Blob([file], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
       const a = document.createElement('a'); a.href = url; a.download = reportFilename(reportWindow); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -884,9 +886,9 @@ function App() {
     setSaveStatus('Publishing draft…');
     const pending = pendingBodiesRef.current;
     try {
-      const leadSelection = ensureUkraineWarLeads(latestCollectionArticles(edition), edition.leadOrigins);
+      const leadSelection = ensureRequiredLeads(latestCollectionArticles(edition), edition.leadOrigins);
       const incoming = leadSelection.articles.map(item => ({ ...item, addedBy: contributor, ingestMethod: item.ingestMethod || 'scrape' }));
-      const update = appendScrapedEdition(daily || {}, { ...edition, articles: incoming, leadOrigins: leadSelection.leadOrigins }, (siteConfig.customArticles || []).map(item => item.url));
+      const update = appendScrapedEdition(daily || {}, { ...edition, articles: incoming, leadOrigins: leadSelection.leadOrigins, publicationMode: 'manual' }, (siteConfig.customArticles || []).map(item => item.url));
       const added = update.articles.length - (daily?.articles?.length || 0);
       const nextSiteConfig = { ...extendSiteConfigForImportedPlacements(siteConfig, incoming), leadOrigins: { ...siteConfig.leadOrigins, ...leadSelection.leadOrigins } };
       const payload = sharedPayload(update, nextSiteConfig, excludedStoryIds, edition.checkedAt);
@@ -942,7 +944,7 @@ function App() {
   const collectionPanel = <NativeCollection onPublish={publishNativeDraft}/>;
 
   return <div className="app-shell" data-mode={viewConfig.darkMode ? 'dark' : 'light'} style={themeStyle}>
-    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName === 'SITUATION ROOM' ? 'SITROOM' : siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{daily && compiledAt ? reportEndDateLabel(compiledAt) : ''}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && <button className="site-utility" type="button" aria-label="Manage site" title="Manage site" onClick={() => { setManagerTab('Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => managementEnabled ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M7 12h10"/></svg></button></div></div>
+    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName === 'SITUATION ROOM' ? 'SITROOM' : siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{daily && compiledAt && <><span className="header-date-value">{reportEndDateLabel(compiledAt)}</span> {selectedArticles.length > 0 && <span className="edition-notice"><strong>{editionNotice(daily.publicationMode).label}</strong> {editionNotice(daily.publicationMode).detail}</span>}</>}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && <button className="site-utility" type="button" aria-label="Manage site" title="Manage site" onClick={() => { setManagerTab('Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => managementEnabled ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M7 12h10"/></svg></button></div></div>
     <div className="header-feedback" title={toast || (isEditor ? saveStatus : '')}>
       {toast ? <div className={`toast ${toast.startsWith('Not published:') ? 'toast-error' : toast.includes('Publishing for everyone…') ? 'toast-pending' : ''}`} role={toast.startsWith('Not published:') ? 'alert' : 'status'} onClick={() => setToast('')}>{toast} ×</div> : isEditor && saveStatus ? <span className="shared-save-status" role="status">{saveStatus}</span> : null}
     </div>

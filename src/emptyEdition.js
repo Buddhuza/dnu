@@ -8,6 +8,7 @@ export function emptyEdition(edition, clearedAt = new Date().toISOString()) {
     importedFromSpreadsheet: false,
     importedFileName: '',
     emptyPrepared: true,
+    publicationMode: 'manual',
     articles: [],
     sourceOutcomes: []
   };

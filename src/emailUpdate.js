@@ -3,6 +3,7 @@ import { reportStoryText } from './reportText.js';
 import { disclaimerFirst, disclaimerSecond } from './disclaimer.js';
 import { displaySourceName } from './sourceNames.js';
 import { reportHeadingLabel } from './reportLabels.js';
+import { editionNotice } from './editionNotice.js';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
@@ -16,9 +17,10 @@ export function emailSubject(compiledAt) {
   return `OSCE SITROOM DAILY NEWS UPDATE, ${date.replace(/^(\d)\s/, '0$1 ')}`;
 }
 
-export function emailUpdateHtml({ title = 'DAILY NEWS UPDATE', compiledAt, articles, headlineOnly = false, logoUrl = '' }) {
+export function emailUpdateHtml({ title = 'DAILY NEWS UPDATE', compiledAt, articles, headlineOnly = false, logoUrl = '', publicationMode = 'manual' }) {
   const logo = logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="OSCE" width="122" height="38" style="display:block;width:122px;height:38px;margin:0 auto 9pt">` : '';
-  const paragraphs = [`<div style="font-family:Calibri,Arial,sans-serif;color:#000;max-width:640px;background:#fff"><div style="text-align:center">${logo}<p style="font-size:16pt;margin:0 0 2pt">Organisation for Security and Co-operation in Europe</p><p style="font-size:14pt;margin:0 0 2pt">Conflict Prevention Centre</p><p style="font-size:18pt;margin:0 0 13pt">Situation / Communications Room</p><h1 style="font-size:20pt;color:#000;margin:0 0 5pt">${escapeHtml(title)}</h1><p style="font-size:12pt;margin:0 0 14pt">${escapeHtml(reportEndDateLabel(compiledAt))}</p></div>`];
+  const notice = editionNotice(publicationMode);
+  const paragraphs = [`<div style="font-family:Calibri,Arial,sans-serif;color:#000;max-width:640px;background:#fff"><div style="text-align:center">${logo}<p style="font-size:16pt;margin:0 0 2pt">Organisation for Security and Co-operation in Europe</p><p style="font-size:14pt;margin:0 0 2pt">Conflict Prevention Centre</p><p style="font-size:18pt;margin:0 0 13pt">Situation / Communications Room</p><h1 style="font-size:20pt;color:#000;margin:0 0 5pt">${escapeHtml(title)}</h1><p style="font-size:12pt;margin:0 0 4pt">${escapeHtml(reportEndDateLabel(compiledAt))}</p><p style="font-size:9pt;line-height:1.3;margin:0 0 14pt"><strong>${escapeHtml(notice.label)}</strong> ${escapeHtml(notice.detail)}</p></div>`];
   let section = '', subsection = '', country = '';
   for (const article of articles) {
     const nextSection = article.section || 'Miscellaneous';
@@ -54,8 +56,9 @@ export function emailUpdateHtml({ title = 'DAILY NEWS UPDATE', compiledAt, artic
   return paragraphs.join('');
 }
 
-export function emailUpdateText({ title = 'DAILY NEWS UPDATE', compiledAt, articles, headlineOnly = false }) {
-  const lines = ['OSCE', 'Organisation for Security and Co-operation in Europe', 'Conflict Prevention Centre', 'Situation / Communications Room', '', title, reportEndDateLabel(compiledAt), ''];
+export function emailUpdateText({ title = 'DAILY NEWS UPDATE', compiledAt, articles, headlineOnly = false, publicationMode = 'manual' }) {
+  const notice = editionNotice(publicationMode);
+  const lines = ['OSCE', 'Organisation for Security and Co-operation in Europe', 'Conflict Prevention Centre', 'Situation / Communications Room', '', title, reportEndDateLabel(compiledAt), `${notice.label} ${notice.detail}`, ''];
   let section = '', subsection = '', country = '';
   for (const article of articles) {
     const nextSection = article.section || 'Miscellaneous';

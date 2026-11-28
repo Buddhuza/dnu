@@ -32,6 +32,14 @@ test('formatted email follows Word headings, source links, and disclaimer', () =
   assert.match(emailUpdateText({ ...options, headlineOnly: true }), /EU leaders discuss security talks \(Example News:/);
 });
 
+test('email identifies manual and automatic editions immediately below the date', () => {
+  const manual = emailUpdateHtml(options);
+  const automatic = emailUpdateHtml({ ...options, publicationMode: 'automatic' });
+  assert.match(manual, /16 October 2026<\/p><p[^>]*><strong>Weekday edition:<\/strong> This edition has been reviewed and validated by a Situation Room duty officer\./);
+  assert.match(automatic, /16 October 2026<\/p><p[^>]*><strong>Weekend edition:<\/strong> ⚠ This edition was sent automatically without human review\./);
+  assert.match(emailUpdateText({ ...options, publicationMode: 'automatic' }), /16 October 2026\nWeekend edition: ⚠/);
+});
+
 test('regional country highlights have tight Outlook table rows with spacing outside the color', () => {
   const html = emailUpdateHtml({ ...options, articles: [
     { ...article, section: 'South Caucasus', subsection: 'Armenia', country: '' },

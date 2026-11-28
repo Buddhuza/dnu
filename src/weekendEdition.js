@@ -2,7 +2,7 @@ import { sameNewsEvent } from './storyDuplicates.js';
 import { NEWS_SECTIONS } from './newsSections.js';
 import { stripFeedTeaser } from './feedHeadline.js';
 
-const international = new Set(['reuters', 'ap', 'associated press', 'afp', 'bbc', 'dw', 'dpa', 'politico.eu', 'euronews', 'bloomberg', 'financial times', 'ft', 'the guardian', 'al jazeera', 'rfe/rl', 'voa', 'pbs', 'cnn']);
+const international = new Set(['reuters', 'ap', 'associated press', 'afp', 'bbc', 'dw', 'dpa', 'politico.eu', 'euronews', 'bloomberg', 'financial times', 'ft', 'the guardian', 'al jazeera', 'rfe/rl', 'voa', 'pbs', 'cnn', 'sky news']);
 const regionalSections = new Set(NEWS_SECTIONS.slice(1, 5).map(section => section.id));
 const significantHeadline = /\b(?:attack\w*|strike\w*|bomb\w*|missile\w*|drone\w*|kill\w*|war|ceasefire|peace deal|coup|invasion|troops?|military|sanction\w*|election\w*|resign\w*|protest\w*|border|security|agreement|arrest\w*|assassinat\w*|hostage\w*|nuclear|government collaps\w*|form(?:s|ed)? (?:a |the )?government)\b/i;
 const agencyKey = name => ({ 'associated press': 'ap', 'politico europe': 'politico.eu' })[String(name || '').trim().toLowerCase()] || String(name || '').trim().toLowerCase();
@@ -43,6 +43,32 @@ export function ensureUkraineWarLeads(articles, existingOrigins = {}) {
   return { articles: articles.map(article => ids.has(article.id)
     ? { ...article, title: stripFeedTeaser(article.title), sectionId: 'Lead stories', section: 'Lead stories', subsection: 'Ukraine', country: '' }
     : article), leadOrigins: origins, promoted };
+}
+
+function middleEastWarLeadScore(article) {
+  if (article.editorialApproval || article.sectionId !== 'Miscellaneous' || article.subsection !== 'MIDDLE EAST / NORTH AFRICA' || article.country === 'Saudi Arabia') return 0;
+  const title = stripFeedTeaser(article.title);
+  if (!/\b(?:Iran|Israel|Gaza|Palestin\w*|Lebanon|Syria|Yemen|Houthi\w*|Hormuz|Kuwait)\b/i.test(title)) return 0;
+  if (!/\b(?:strike\w*|attack\w*|airstrike\w*|missile\w*|drone\w*|ceasefire|hostage\w*|invasion|troops?|bomb\w*|killed|military operation)\b/i.test(title)) return 0;
+  return (internationalSource(article) ? 4 : 0) + (/\bIran\b/i.test(title) ? 4 : 0)
+    + (/\b(?:killed|dead|ceasefire|strike\w*|attack\w*)\b/i.test(title) ? 2 : 0)
+    + (article.body ? 1 : 0) + 1;
+}
+
+export function ensureRequiredLeads(articles, existingOrigins = {}) {
+  const ukraine = ensureUkraineWarLeads(articles, existingOrigins);
+  if (ukraine.articles.some(article => article.sectionId === 'Lead stories' && article.subsection === 'Middle East')) return ukraine;
+  const candidate = ukraine.articles.map((article, index) => ({ article, index, score: middleEastWarLeadScore(article) }))
+    .filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.index - b.index)[0];
+  if (!candidate) return ukraine;
+  const { article } = candidate;
+  return {
+    articles: ukraine.articles.map(item => item.id === article.id
+      ? { ...item, title: stripFeedTeaser(item.title), sectionId: 'Lead stories', section: 'Lead stories', subsection: 'Middle East', country: '' }
+      : item),
+    leadOrigins: { ...ukraine.leadOrigins, [article.id]: { sectionId: article.sectionId, subsection: article.subsection || '', country: article.country || '' } },
+    promoted: [...ukraine.promoted, article]
+  };
 }
 
 function leadHeading(article) {

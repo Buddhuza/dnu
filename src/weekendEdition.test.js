@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ensureUkraineWarLeads, selectWeekendStories, viennaSchedule, weekendSheetReadiness } from './weekendEdition.js';
+import { ensureUkraineWarLeads, ensureRequiredLeads, selectWeekendStories, viennaSchedule, weekendSheetReadiness } from './weekendEdition.js';
 
 test('weekend duplicates retain the international agency account', () => {
   const local = { id: 'local', sourceName: 'Tirana Times', title: 'Albania PM resigns after corruption protests in Tirana', publishedAt: '2026-11-07T08:00:00Z' };
@@ -77,6 +77,20 @@ test('Ukraine lead promotion does not invent a second lead or promote repeated c
     { ...base, id: 'duplicate', title: 'Russian missile strikes hit Kyiv overnight', sourceName: 'AP', url: 'https://apnews.com/a' }
   ]);
   assert.equal(result.promoted.length, 1);
+});
+
+test('edition leads select distinct Ukraine war news and one Iran war development', () => {
+  const stories = [
+    { id: 'talks', sectionId: 'Eastern Europe', subsection: 'Ukraine', sourceName: 'Reuters', title: 'Ukraine proposes Black Sea ceasefire for food exports' },
+    { id: 'strike', sectionId: 'Eastern Europe', subsection: 'Ukraine', sourceName: 'Sky News', title: 'Ukraine strikes key missile plant south of Moscow' },
+    { id: 'local', sectionId: 'Eastern Europe', subsection: 'Ukraine', sourceName: 'Ukrinform', title: 'Russian missile strike hits Kyiv' },
+    { id: 'war', sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Iran', sourceName: 'DW', title: 'Iran denies role in drone strike that killed two in Kuwait' },
+    { id: 'sport', sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Iran', sourceName: 'AFP', title: 'Iranian swimmer wins regional award' }
+  ];
+  const selected = ensureRequiredLeads(stories);
+  assert.deepEqual(selected.articles.filter(article => article.sectionId === 'Lead stories').map(article => article.id), ['talks', 'strike', 'war']);
+  assert.deepEqual(selected.leadOrigins.war, { sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Iran' });
+  assert.equal(ensureRequiredLeads(selected.articles, selected.leadOrigins).promoted.length, 0);
 });
 
 test('lead promotion cleans a publisher teaser already present in a completed draft', () => {

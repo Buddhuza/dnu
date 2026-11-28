@@ -4,6 +4,7 @@ import { reportStoryText } from './reportText.js';
 import { disclaimerFirst, disclaimerSecond } from './disclaimer.js';
 import { displaySourceName } from './sourceNames.js';
 import { reportHeadingLabel } from './reportLabels.js';
+import { editionNotice } from './editionNotice.js';
 
 const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
 const textRun = (value, properties = '') => `<w:r><w:rPr>${properties}</w:rPr><w:t xml:space="preserve">${escapeXml(value)}</w:t></w:r>`;
@@ -27,7 +28,13 @@ function storyParagraph(item, relationshipId, headlineOnly = false) {
 }
 
 function reportDateParagraph(value) {
-  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="180"/></w:pPr>${textRun(value, `${calibri}<w:sz w:val="24"/>`)}</w:p>`;
+  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="80" w:after="50"/></w:pPr>${textRun(value, `${calibri}<w:sz w:val="24"/>`)}</w:p>`;
+}
+
+function editionNoticeParagraph(publicationMode) {
+  const notice = editionNotice(publicationMode);
+  const style = `${calibri}<w:sz w:val="18"/>`;
+  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="180"/></w:pPr>${textRun(notice.label, `${style}<w:b/>`)}${textRun(` ${notice.detail}`, style)}</w:p>`;
 }
 
 function disclaimerParagraphs() {
@@ -39,11 +46,11 @@ function disclaimerParagraphs() {
 
 const defaultTitle = () => 'DAILY NEWS UPDATE';
 
-export async function createReportDocxFromTemplate(templateBytes, { title, windowStart, windowEnd, compiledAt, articles, headlineOnly = false }) {
+export async function createReportDocxFromTemplate(templateBytes, { title, windowStart, windowEnd, compiledAt, articles, headlineOnly = false, publicationMode = 'manual' }) {
   const zip = await JSZip.loadAsync(templateBytes);
   const paragraphs = [];
   const reportDate = reportEndDateLabel(compiledAt || windowEnd);
-  if (reportDate) paragraphs.push(reportDateParagraph(reportDate));
+  if (reportDate) paragraphs.push(reportDateParagraph(reportDate), editionNoticeParagraph(publicationMode));
   const relationships = [];
   let currentSection = '', currentSubsection = '', currentCountry = '';
   for (const [index, item] of articles.entries()) {

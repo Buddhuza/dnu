@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { latestCollectionArticles } from '../src/editionActions.js';
 import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../src/siteConfig.js';
 import { gmailMessageFromState } from './build-gmail-message.mjs';
-import { ensureUkraineWarLeads } from '../src/weekendEdition.js';
+import { ensureRequiredLeads } from '../src/weekendEdition.js';
 import { loadSelectedRecipients } from '../src/recipientStore.js';
 
 const supabaseUrl = 'https://epghsyajgspcywqqbfso.supabase.co';
@@ -22,11 +22,11 @@ export function autosendEdition(draft, status, settings, requiredDate = '') {
     if (collectedDate < requiredDate.slice(0, 10))
       throw new Error(`The latest scrape is older than ${requiredDate.slice(0, 10)} in Vienna. No shared stories were cleared or emailed; AUTOSEND will retry.`);
   }
-  const leadSelection = ensureUkraineWarLeads(latestCollectionArticles(draft), draft.leadOrigins);
+  const leadSelection = ensureRequiredLeads(latestCollectionArticles(draft), draft.leadOrigins);
   const incoming = leadSelection.articles;
   if (!incoming.length) throw new Error('The latest scrape has no stories to publish. The shared update was not changed.');
   const articles = incoming.map(({ body, ...article }) => article);
-  const edition = { ...draft, articles, leadOrigins: leadSelection.leadOrigins, emptyPrepared: false, importedFromSpreadsheet: false,
+  const edition = { ...draft, articles, leadOrigins: leadSelection.leadOrigins, publicationMode: 'automatic', emptyPrepared: false, importedFromSpreadsheet: false,
     importedFileName: '', latestCollectionArticleUrls: articles.map(article => article.url) };
   const nextSettings = extendSiteConfigForImportedPlacements(normalizeSiteConfig({
     ...settings, version: 1, showUpdate: true, customArticles: [], articleEdits: {}, articleOrder: [],
