@@ -34,7 +34,7 @@ function reportDateParagraph(value) {
 function editionNoticeParagraph(publicationMode) {
   const notice = editionNotice(publicationMode);
   const style = `${calibri}<w:sz w:val="18"/>`;
-  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="180"/></w:pPr>${textRun(notice.label, `${style}<w:b/>`)}${textRun(` ${notice.detail}`, style)}</w:p>`;
+  return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="180" w:line="225" w:lineRule="auto"/></w:pPr>${textRun(notice.label, `${style}<w:b/>`)}${textRun(` ${notice.detail}`, style)}</w:p>`;
 }
 
 function disclaimerParagraphs() {

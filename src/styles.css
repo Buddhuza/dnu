@@ -756,8 +756,8 @@
 /* Keep the title visibly bold without enlarging the compact header. */
 .topbar .brand-text h1{font-weight:900;-webkit-text-stroke:.3px currentColor}
 .topbar .header-date{opacity:1}
-.topbar .header-date-value{opacity:.68}
-.topbar .edition-notice{font-size:clamp(11px,.58em,14px);line-height:1.25;opacity:.88}
+.topbar .header-date-value{display:block;opacity:.68}
+.topbar .edition-notice{display:block;margin-top:2px;font-size:clamp(11px,.58em,14px);line-height:1.1;opacity:.88}
 .topbar .edition-notice strong{font-weight:800}
 
 /* Match scrape controls to section shortcuts and separate the draft from import. */
