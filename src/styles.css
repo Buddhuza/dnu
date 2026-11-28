@@ -758,7 +758,7 @@
 .topbar .header-date{opacity:1}
 .topbar .header-date-value{display:block;opacity:.68}
 .topbar .edition-notice{display:block;margin-top:2px;font-size:clamp(11px,.58em,14px);line-height:1.1;opacity:.88}
-.topbar .edition-notice strong{font-weight:800}
+.topbar .edition-notice strong{font-size:inherit;line-height:inherit;letter-spacing:inherit;white-space:normal;overflow:visible;text-overflow:clip;font-weight:800}
 
 /* Match scrape controls to section shortcuts and separate the draft from import. */
 .scrape-dialog .native-publish-description{margin-bottom:16px}

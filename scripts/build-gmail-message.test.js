@@ -43,6 +43,6 @@ test('Gmail uses the private selected recipients when supplied', () => {
 test('Gmail keeps the automatic notice stored with the published edition', () => {
   const automatic = { ...state, edition: { ...state.edition, publicationMode: 'automatic' } };
   const message = gmailMessageFromState(automatic, 7, true);
-  assert.match(message.html, /<strong>Weekend edition:<\/strong> ⚠/);
+  assert.match(message.html, /<strong style="font-size:9pt;line-height:1\.12">Weekend edition:<\/strong> ⚠/);
   assert.match(message.text, /Weekend edition: ⚠/);
 });
