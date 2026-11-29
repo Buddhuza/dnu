@@ -1,5 +1,5 @@
 export function editionNotice(publicationMode) {
   return publicationMode === 'automatic'
-    ? { label: 'Weekend edition:', detail: '⚠ This edition was sent automatically without human review. Please treat its content with particular caution.' }
+    ? { label: 'Weekend edition:', detail: '⚠ This edition was sent automatically without human review.', caution: 'Please treat its content with particular caution.' }
     : { label: 'Weekday edition:', detail: 'This edition has been reviewed and validated by a Situation Room duty officer.' };
 }

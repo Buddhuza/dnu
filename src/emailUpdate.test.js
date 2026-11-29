@@ -37,8 +37,11 @@ test('email identifies manual and automatic editions immediately below the date'
   const automatic = emailUpdateHtml({ ...options, publicationMode: 'automatic' });
   assert.match(manual, /16 October 2026<\/p><p[^>]*><strong style="font-size:9pt;line-height:1\.12">Weekday edition:<\/strong> This edition has been reviewed and validated by a Situation Room duty officer\./);
   assert.match(automatic, /16 October 2026<\/p><p[^>]*><strong style="font-size:9pt;line-height:1\.12">Weekend edition:<\/strong> ⚠ This edition was sent automatically without human review\./);
+  assert.match(automatic, /without human review\.<br>Please treat its content with particular caution\.<\/p>/);
+  assert.doesNotMatch(manual, /<br>Please treat its content/);
   assert.match(automatic, /font-size:9pt;line-height:1\.12;mso-line-height-rule:exactly/);
   assert.match(emailUpdateText({ ...options, publicationMode: 'automatic' }), /16 October 2026\nWeekend edition: ⚠/);
+  assert.match(emailUpdateText({ ...options, publicationMode: 'automatic' }), /without human review\.\nPlease treat its content with particular caution\./);
 });
 
 test('regional country highlights have tight Outlook table rows with spacing outside the color', () => {

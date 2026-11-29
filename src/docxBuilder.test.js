@@ -94,4 +94,5 @@ test('Word places a bold automatic-edition notice between date and lead section'
   assert.ok(document.indexOf('Weekend edition:') < document.indexOf('LEAD STORIES'));
   assert.match(document, /<w:b\/>[^<]*<\/w:rPr><w:t xml:space="preserve">Weekend edition:<\/w:t>/);
   assert.match(document, /<w:spacing w:after="180" w:line="225" w:lineRule="auto"\/>/);
+  assert.match(document, /without human review\.<\/w:t><\/w:r><w:r><w:br\/><\/w:r><w:r>[\s\S]*?Please treat its content with particular caution\./);
 });
