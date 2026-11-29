@@ -6,6 +6,8 @@ const international = new Set(['reuters', 'ap', 'associated press', 'afp', 'bbc'
 const regionalSections = new Set(NEWS_SECTIONS.slice(1, 5).map(section => section.id));
 const significantHeadline = /\b(?:attack\w*|strike\w*|bomb\w*|missile\w*|drone\w*|kill\w*|war|ceasefire|peace deal|coup|invasion|troops?|military|sanction\w*|election\w*|resign\w*|protest\w*|border|security|agreement|arrest\w*|assassinat\w*|hostage\w*|nuclear|government collaps\w*|form(?:s|ed)? (?:a |the )?government)\b/i;
 const agencyKey = name => ({ 'associated press': 'ap', 'politico europe': 'politico.eu' })[String(name || '').trim().toLowerCase()] || String(name || '').trim().toLowerCase();
+const iranWarOrHormuz = title => /\b(?:Iran|Iranian|IRGC|Hormuz|Tehran)\b/i.test(title)
+  && /\b(?:war|strike\w*|attack\w*|airstrike\w*|missile\w*|drone\w*|ceasefire|blockade|naval|military|mine\w*|nuclear|troops?|bomb\w*|killed|kill\w*|forces?)\b/i.test(title);
 
 export function internationalSource(article) {
   return international.has(String(article.sourceName || '').trim().toLowerCase());
@@ -48,8 +50,7 @@ export function ensureUkraineWarLeads(articles, existingOrigins = {}) {
 function middleEastWarLeadScore(article) {
   if (article.editorialApproval || article.sectionId !== 'Miscellaneous' || article.subsection !== 'MIDDLE EAST / NORTH AFRICA' || article.country === 'Saudi Arabia') return 0;
   const title = stripFeedTeaser(article.title);
-  if (!/\b(?:Iran|Israel|Gaza|Palestin\w*|Lebanon|Syria|Yemen|Houthi\w*|Hormuz|Kuwait)\b/i.test(title)) return 0;
-  if (!/\b(?:strike\w*|attack\w*|airstrike\w*|missile\w*|drone\w*|ceasefire|hostage\w*|invasion|troops?|bomb\w*|killed|military operation)\b/i.test(title)) return 0;
+  if (!iranWarOrHormuz(title)) return 0;
   return (internationalSource(article) ? 4 : 0) + (/\bIran\b/i.test(title) ? 4 : 0)
     + (/\b(?:killed|dead|ceasefire|strike\w*|attack\w*)\b/i.test(title) ? 2 : 0)
     + (article.body ? 1 : 0) + 1;
@@ -74,9 +75,7 @@ export function ensureRequiredLeads(articles, existingOrigins = {}) {
 function leadHeading(article) {
   if (article.sectionId === 'Lead stories') return article.subsection;
   if (article.sectionId === 'Miscellaneous') {
-    if (article.subsection === 'MIDDLE EAST / NORTH AFRICA' && article.country !== 'Saudi Arabia' &&
-      /\b(?:Iran|Israel|Gaza|Palestin\w*|Lebanon|Syria|Yemen|Houthi\w*|Hormuz)\b/i.test(`${article.title || ''} ${article.summary || ''}`) &&
-      /\b(?:war|strike\w*|attack\w*|ceasefire|hostage\w*|military|missile\w*|drone\w*|nuclear|invasion|troops?|airstrike\w*|bomb\w*)\b/i.test(article.title || '')) return 'Middle East';
+    if (article.subsection === 'MIDDLE EAST / NORTH AFRICA' && iranWarOrHormuz(article.title || '')) return 'Middle East';
     return '';
   }
   return regionalSections.has(article.sectionId) ? article.subsection || article.sectionId : '';

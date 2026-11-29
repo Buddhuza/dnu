@@ -41,6 +41,27 @@ test('Middle East lead candidates share one lead heading, while repeated agency 
   assert.equal(sameAgency.promoted.length, 0);
 });
 
+test('Israel and Gaza news stays under its regular heading unless the headline concerns Iran war', () => {
+  const base = { publishedAt: '2026-11-28T09:00:00Z', sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Israel' };
+  const gaza = selectWeekendStories(['Reuters', 'AP', 'AFP'].map((sourceName, index) => ({ ...base,
+    id: `gaza-${index}`, sourceName, title: 'Israeli strike on Gaza clinic kills six', url: `https://example.com/gaza-${index}` })));
+  assert.equal(gaza.articles[0].sectionId, 'Miscellaneous');
+  const iran = selectWeekendStories(['Reuters', 'AP', 'AFP'].map((sourceName, index) => ({ ...base,
+    id: `iran-${index}`, sourceName, title: 'Israel launches missile strike on Iran military base', url: `https://example.com/iran-${index}` })));
+  assert.equal(iran.articles[0].sectionId, 'Lead stories');
+  assert.equal(iran.articles[0].subsection, 'Middle East');
+});
+
+test('the required Middle East lead comes from Iran war rather than a Gaza-only strike', () => {
+  const base = { sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', sourceName: 'Al Jazeera' };
+  const result = ensureRequiredLeads([
+    { ...base, id: 'gaza', country: 'Israel', title: 'Israeli strike on Gaza clinic kills six' },
+    { ...base, id: 'iran', country: 'Iran', title: 'US drone strikes Iranian vessel in Strait of Hormuz' }
+  ]);
+  assert.equal(result.articles.find(article => article.id === 'gaza').sectionId, 'Miscellaneous');
+  assert.equal(result.articles.find(article => article.id === 'iran').sectionId, 'Lead stories');
+});
+
 test('a widely covered Australian attack stays under Australia', () => {
   const base = { publishedAt: '2026-11-16T09:00:00Z', title: 'Australian MP Helen Haines leaves hospital after losing both legs in alleged car attack', sectionId: 'Miscellaneous', subsection: 'SOUTH PACIFIC', country: 'Australia' };
   const result = selectWeekendStories([

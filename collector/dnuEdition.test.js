@@ -49,6 +49,21 @@ test('native adapter drops a Guardian war briefing even when its title highlight
   assert.match(rejected[0].reason, /Multi-story war briefing/);
 });
 
+test('an Afghan school blast is not assigned to an Azerbaijani or Montenegrin publisher home', () => {
+  const headline = 'At least six students killed in blast beside school in Afghanistan’s Kunar';
+  const candidates = [
+    item(headline, { source: 'APA', sourceDomain: 'apa.az', category: 'South Caucasus', country: 'Azerbaijan' }),
+    item('Explosion near school in Afghanistan: Seven students killed', { source: 'Vijesti.me', sourceDomain: 'vijesti.me', category: 'South Eastern Europe', country: 'Montenegro' })
+  ];
+  const result = adaptSelectedArticles(candidates, new Set(), [
+    { id: 'source-55', domain: 'apa.az', name: 'APA', country: 'Azerbaijan' },
+    { id: 'source-12', domain: 'vijesti.me', name: 'Vijesti.me', country: 'Montenegro' }
+  ]);
+  assert.equal(result.articles.length, 0);
+  assert.equal(result.rejected.length, 2);
+  assert.ok(result.rejected.every(story => /outside the DNU brief/.test(story.reason)));
+});
+
 test('a saved editor decision overrides rejection and places the next matching story', () => {
   const candidate = item('LIVE: US security talks begin');
   const decision = { action: 'approve', title: candidate.headline, sourceName: 'BBC', url: candidate.link,
