@@ -1848,7 +1848,10 @@
     ],
     "legacySourceIds": [],
     "feedUrls": [],
-    "listingUrl": "https://www.france24.com/en/"
+    "listingUrl": "https://www.france24.com/en/",
+    "freeReprintOf": [
+      "AFP"
+    ]
   },
   {
     "id": "source-independent-co-uk",
@@ -3590,7 +3593,10 @@
     "group": "Miscl",
     "url": "https://www.rfi.fr/en/live-news/",
     "id": "source-92",
-    "listingUrl": "https://www.rfi.fr/en/live-news/"
+    "listingUrl": "https://www.rfi.fr/en/live-news/",
+    "freeReprintOf": [
+      "AFP"
+    ]
   },
   {
     "domain": "polskieradio.pl",
@@ -4625,7 +4631,10 @@
     "articlePathPrefix": "/ultime-notizie-reuters/",
     "agencyName": "Reuters",
     "verifyArticlePages": true,
-    "id": "source-173"
+    "id": "source-173",
+    "freeReprintOf": [
+      "Reuters"
+    ]
   },
   {
     "id": "source-67",

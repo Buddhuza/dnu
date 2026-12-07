@@ -169,7 +169,8 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
       country: lead ? '' : placement.country,
       originSection: placement.sectionId, originCountry: placement.country || placement.subsection,
       reviewed: true, fromNativeCollector: true, editorialApproval: Boolean(learnedPlacement),
-      body: body.split(/\s+/).length >= 25 ? body : ''
+      body: body.split(/\s+/).length >= 25 ? body : '',
+      ...(item.bodySourceUrl && body.split(/\s+/).length >= 25 ? { bodySourceUrl: item.bodySourceUrl, bodySourceName: item.bodySourceName } : {})
     });
   }
   return { articles, rejected };

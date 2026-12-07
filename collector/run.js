@@ -17,6 +17,7 @@ import { extractFrance24LiveBlogEntries, isFrance24LiveBlog } from './france24Li
 import { extractIndependentLiveBlogEntries, isIndependentLiveBlog } from './independentLiveBlog.js';
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
+import { fillFromFreeReprints, needsFreeReprint, reprintSites } from './freeReprints.js';
 
 const root = new URL('../', import.meta.url);
 ensureCollectionData();
@@ -288,6 +289,14 @@ await parallel(bodyTargets,async item=>{
   bodiesDone++;
   if(bodiesDone%5===0||bodiesDone===bodyTargets.length) progress('running','bodies','Checking full text for selected stories…',bodiesDone,bodyTargets.length,{selected:selected.length});
 });
+const freeSites=reprintSites(registry);
+const reprintTargets=selected.filter(needsFreeReprint);
+if(freeSites.length&&reprintTargets.length){
+  progress('running','reprints','Looking for free reprints of paywalled stories…',0,reprintTargets.length,{selected:selected.length});
+  const reprinted=await fillFromFreeReprints(reprintTargets,distinct,freeSites,async(link,headline)=>extractPage_(await request(link,true),headline)?.text||'');
+  for(const outcome of reprinted){const index=bodyOutcomes.findIndex(x=>x.id===outcome.id);if(index>=0)bodyOutcomes[index]=outcome;else bodyOutcomes.push(outcome);}
+  console.log(`Free reprints: ${reprinted.length} of ${reprintTargets.length} paywalled or partial stories filled.`);
+}
 progress('running','selection','Applying editorial rules and removing duplicates…',0,0,{selected:selected.length});
 const verifiedSelected=selected.filter(item=>Date.parse(item.published)>=+window.start && Date.parse(item.published)<=+end);
 const leads=new Set();
