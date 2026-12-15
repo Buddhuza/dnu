@@ -1,0 +1,9 @@
+file:///home/runner/work/dnu/dnu/scripts/apply-editorial-remarks.mjs:31
+if (state.edition?.weekendAutomation?.date !== '2026-11-08') throw new Error('The current edition is no longer the 8 November edition; no correction was published.');
+                                                                   ^
+
+Error: The current edition is no longer the 8 November edition; no correction was published.
+    at file:///home/runner/work/dnu/dnu/scripts/apply-editorial-remarks.mjs:31:68
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.5
