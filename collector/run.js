@@ -17,6 +17,7 @@ import { extractFrance24LiveBlogEntries, isFrance24LiveBlog } from './france24Li
 import { extractIndependentLiveBlogEntries, isIndependentLiveBlog } from './independentLiveBlog.js';
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
+import { findFreeReprint } from './freeReprints.js';
 
 const root = new URL('../', import.meta.url);
 ensureCollectionData();
@@ -263,7 +264,7 @@ const shortlist=shortlistNewSourcePages(distinct.filter(x=>x.score>0 && !x.fromL
 let checkedPages=0;
 progress('running','articles','Reading shortlisted original articles…',0,shortlist.length,{candidates:distinct.length});
 await parallel(shortlist,async item=>{
-  try {const page=extractPage_(await request(item.link,true),item.headline);if(page){item.published=page.published||item.published;item.pageVerified=Boolean(page.published);item.articleBody=page.text||'';}}catch{/* Feed evidence remains available. */}
+  try {const page=extractPage_(await request(item.link,true),item.headline);if(page){item.published=page.published||item.published;item.pageVerified=Boolean(page.published);item.articleBody=page.text||'';item.wire=page.wire||item.wire;}}catch{/* Feed evidence remains available. */}
   checkedPages++;
   if(checkedPages%10===0||checkedPages===shortlist.length) progress('running','articles','Reading shortlisted original articles…',checkedPages,shortlist.length,{candidates:distinct.length});
 });
@@ -276,15 +277,20 @@ for (const item of inWindow) {
   selectedUrls.add(item.link);
 }
 const bodyOutcomes=[];
-const bodyTargets=selected.filter(item=>!item.articleBody && !item.link.startsWith('https://news.google.com/'));
+const bodyTargets=selected.filter(item=>(!item.articleBody || item.articleBody.length < 250) && !item.link.startsWith('https://news.google.com/'));
 let bodiesDone=0;
 progress('running','bodies','Checking full text for selected stories…',0,bodyTargets.length,{selected:selected.length});
 await parallel(bodyTargets,async item=>{
+  let fetchError;
   try {
     const page=extractPage_(await request(item.link,true),item.headline);
-    if(page){item.published=page.published||item.published;item.pageVerified=Boolean(page.published);item.articleBody=page.text||'';}
-    bodyOutcomes.push({id:item.id,status:item.articleBody?'extracted':'unavailable'});
-  } catch(error){bodyOutcomes.push({id:item.id,status:'failed',reason:error.message});}
+    if(page){item.published=page.published||item.published;item.pageVerified=Boolean(page.published);item.articleBody=page.text||'';item.wire=page.wire||item.wire;}
+  } catch(error){fetchError=error;}
+  if (!item.articleBody || item.articleBody.length < 250) {
+    const reprint = await findFreeReprint(item, { request, extractPage: extractPage_, trustedPublisher });
+    if (reprint) { item.link = reprint.link; item.articleBody = reprint.page.text; item.wire = reprint.wire; item.published = reprint.page.published; item.pageVerified = true; item.reprintUrl = reprint.link; }
+  }
+  bodyOutcomes.push({id:item.id,status:item.reprintUrl?'verified_reprint':item.articleBody?'extracted':fetchError?'failed':'unavailable',reprintUrl:item.reprintUrl,reason:!item.articleBody?fetchError?.message:undefined});
   bodiesDone++;
   if(bodiesDone%5===0||bodiesDone===bodyTargets.length) progress('running','bodies','Checking full text for selected stories…',bodiesDone,bodyTargets.length,{selected:selected.length});
 });
