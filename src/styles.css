@@ -796,3 +796,101 @@
 @media(max-width:700px){
   .daily-section h3{font-size:clamp(14px,calc(var(--section-heading-size,26px) * .62),18px);letter-spacing:.04em;white-space:nowrap}
 }
+
+/* OSCE blue newsroom treatment: the navigation stays inside the full header gradient. */
+.app-shell:not([data-mode="dark"]){--reading-surface:#eaf5fb;--country-highlight-background:#cbe9fb}
+.app-shell:not([data-mode="dark"]) .topbar{
+  color:#fff;
+  border-bottom:1px solid #78badf;
+  background:
+    linear-gradient(163deg,transparent 0 62%,#43a4dc40 62% 66%,transparent 66%),
+    linear-gradient(180deg,var(--header-top-color,#003b71) 0%,#07548e 60%,#228fc9 100%);
+}
+.app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
+.app-shell .topbar .header-date-value{opacity:.86}
+.app-shell .topbar .edition-notice{opacity:.94}
+.app-shell .topbar .daily-heading{width:100%;margin-top:8px;padding-bottom:4px}
+.app-shell .daily-section-nav{gap:8px}
+.app-shell .daily-section-nav a{
+  min-height:46px;
+  border:1px solid #4b91c3;
+  border-radius:8px;
+  background:linear-gradient(180deg,#fff,#eaf5fb);
+  box-shadow:0 2px 4px #062d5050;
+  color:#073f72;
+  opacity:1;
+}
+.app-shell .daily-section-nav a.is-active,.app-shell .daily-section-nav a:hover,.app-shell .daily-section-nav a:focus-visible{
+  border-color:#a8d7f0;
+  background:linear-gradient(180deg,#115d98,#003b71);
+  color:#fff;
+}
+.app-shell .header-actions .daily-downloads .daily-action,
+.app-shell .header-actions .daily-downloads .daily-action.daily-download,
+.app-shell .header-actions .site-utilities .site-utility{
+  border:1px solid #b8d7e9;
+  border-radius:5px;
+  background:#f7fbff;
+  box-shadow:0 1px 3px #001c3d55;
+  color:#064879;
+}
+.app-shell .header-actions .daily-downloads .daily-action:hover:not(:disabled),
+.app-shell .header-actions .site-utilities .site-utility:hover{
+  border-color:#fff;
+  background:#d9eefb;
+  color:#003b71;
+}
+.app-shell .header-actions .daily-downloads .daily-action.is-active{background:#d9eefb;color:#003b71}
+.app-shell:not([data-mode="dark"]) .header-feedback .shared-save-status,
+.app-shell:not([data-mode="dark"]) .header-feedback .toast{background:#e5f4fc;color:#073f72}
+.app-shell:not([data-mode="dark"]) .daily-scroll{padding:14px 5px 16px}
+.app-shell:not([data-mode="dark"]) .daily-section-grid{gap:0 14px}
+.app-shell:not([data-mode="dark"]) .daily-section-column{
+  min-width:0;
+  padding:15px 16px 5px;
+  border:1px solid #bed7e8;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 2px 5px #0b456a25;
+}
+.app-shell:not([data-mode="dark"]) .daily-section h3{color:#0a477b;border-bottom:2px solid #0a477b}
+.app-shell:not([data-mode="dark"]) .daily-section h4:not(.plain-topic),
+.app-shell:not([data-mode="dark"]) .daily-country{background:linear-gradient(90deg,#d9f0fd,#c3e6fa);color:#0a477b;border-radius:5px}
+.app-shell:not([data-mode="dark"]) .daily-story{border-bottom-color:#cfdfeb}
+@media(max-width:700px){
+  .app-shell .daily-section-nav{gap:3px}
+  .app-shell .daily-section-nav a{min-height:34px;box-shadow:none}
+  .app-shell:not([data-mode="dark"]) .daily-section-column{padding:10px 11px 3px}
+}
+@media(max-width:400px){.app-shell .daily-section-nav a{min-height:30px}}
+
+/* Dialogs use the same navy masthead, pale blue surface, and crisp input borders. */
+.app-shell .add-backdrop,.app-shell .move-dialog-backdrop{background:#052b4fa8}
+.app-shell:not([data-mode="dark"]) .add-dialog,
+.app-shell:not([data-mode="dark"]) .move-dialog{
+  border:1px solid #a9cbdf;
+  border-radius:14px;
+  background:#f6fbff;
+  box-shadow:0 20px 60px #082c4d66;
+}
+.app-shell:not([data-mode="dark"]) .add-dialog-heading,
+.app-shell:not([data-mode="dark"]) .move-dialog-heading{
+  align-items:center;
+  padding:10px 14px;
+  border-radius:8px;
+  background:linear-gradient(180deg,#064b82,#003b71);
+  color:#fff;
+}
+.app-shell:not([data-mode="dark"]) .add-dialog :is(input,textarea,select),
+.app-shell:not([data-mode="dark"]) .move-dialog :is(input,textarea,select){border-color:#a9cbdf;background:#fff;color:#102e48}
+.app-shell:not([data-mode="dark"]) .import-spreadsheet-preview,
+.app-shell:not([data-mode="dark"]) .import-placement-item{border-color:#bad5e6;background:#fff}
+.app-shell:not([data-mode="dark"]) .add-dialog :is(.cms-primary,.native-secondary,.add-url-tools button,.import-google-controls button:not(.import-copy-url)),
+.app-shell:not([data-mode="dark"]) .move-dialog-actions button[type="submit"]{
+  border-color:#005b9c;
+  background:#075b96;
+  color:#fff;
+}
+.app-shell:not([data-mode="dark"]) .add-dialog :is(.cms-primary,.native-secondary,.add-url-tools button,.import-google-controls button:not(.import-copy-url)):hover:not(:disabled),
+.app-shell:not([data-mode="dark"]) .move-dialog-actions button[type="submit"]:hover:not(:disabled){background:#003b71}
+.app-shell:not([data-mode="dark"]) .scrape-dialog .scrape-import-divider{border-top-color:#92bad3}

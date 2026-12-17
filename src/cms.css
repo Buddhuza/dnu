@@ -158,6 +158,21 @@
 
 /* Show which settings follow the editor and which affect the shared site. */
 .cms-tabs button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Match Manage site with the OSCE blue reading view. */
+.app-shell:not([data-mode="dark"]) .cms-backdrop{background:#052b4fa8}
+.app-shell:not([data-mode="dark"]) .cms-dialog{border:1px solid #a9cbdf;border-radius:14px;background:#f6fbff;box-shadow:0 20px 60px #082c4d66}
+.app-shell:not([data-mode="dark"]) .cms-header{border-bottom-color:#176fa9;background:linear-gradient(180deg,#07558f,#003b71);color:#fff}
+.app-shell:not([data-mode="dark"]) .cms-header :is(.eyebrow,p){color:#e0f2fd!important}
+.app-shell:not([data-mode="dark"]) .cms-close{border:1px solid #a9d2ec;background:#f5fbff;color:#064879}
+.app-shell:not([data-mode="dark"]) .cms-tabs{border-color:#bad5e6;background:#e8f4fc}
+.app-shell:not([data-mode="dark"]) .cms-tabs button{color:#174c74}
+.app-shell:not([data-mode="dark"]) .cms-tabs button.active{background:#075b96;color:#fff}
+.app-shell:not([data-mode="dark"]) .cms-content{background:#f8fcff}
+.app-shell:not([data-mode="dark"]) .cms-content :is(input,textarea,select){border-color:#a9cbdf;background:#fff;color:#102e48}
+.app-shell:not([data-mode="dark"]) .cms-primary{background:#075b96;color:#fff}
+.app-shell:not([data-mode="dark"]) .cms-primary:hover:not(:disabled){background:#003b71}
+.app-shell:not([data-mode="dark"]) .cms-content :is(.rejected-review-card,.scrape-log-entry,.cms-source-row){border-color:#bad5e6;background:#fff}
 .cms-tabs .cms-tab-scope{font-size:12px!important;font-weight:600;white-space:nowrap;opacity:.8}
 .cms-tabs button.active .cms-tab-scope{opacity:1}
 .cms-content .native-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:480px}
