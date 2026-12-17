@@ -1,0 +1,18 @@
+import React, { useState } from 'react';
+
+export default function LearnedDecisions({ config, setConfig }) {
+  const [search, setSearch] = useState('');
+  const rules = [...(config.editorialLearning || [])].reverse().filter(rule =>
+    [rule.title, rule.sourceName, rule.action, rule.sectionId, rule.subsection, rule.country]
+      .some(value => String(value || '').toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
+  return <section className="rejected-learned-rules">
+    <h3>Learned editorial decisions ({config.editorialLearning?.length || 0})</h3>
+    <p className="cms-help">These shared decisions guide future scrapes and imports. Forget a decision to stop applying it. This does not remove an already published story.</p>
+    <input type="search" className="cms-search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search headline, agency or placement" aria-label="Search learned decisions"/>
+    {search && <p className="cms-help">{rules.length} matching decisions</p>}
+    {rules.map(rule => <div className="rejected-learned-rule" key={`${rule.url}-${rule.at}`}>
+      <span><strong>{rule.action === 'approve' ? 'Approved' : 'Excluded'}</strong> · {rule.sourceName || 'Unknown agency'} · {rule.title}{rule.action === 'approve' ? ` → ${rule.sectionId} / ${rule.subsection}${rule.country ? ` / ${rule.country}` : ''}` : ''}</span>
+      <button type="button" className="cms-danger" onClick={() => setConfig(current => ({ ...current, editorialLearning: current.editorialLearning.filter(item => item.url !== rule.url) }))}>Forget rule</button>
+    </div>)}
+  </section>;
+}

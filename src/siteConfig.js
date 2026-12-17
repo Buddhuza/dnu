@@ -20,7 +20,7 @@ export const DARK_THEME = { name: 'Dark', primary: '#15222b', accent: '#294456',
 
 const defaults = {
   version: 1,
-  brandName: 'SITUATION ROOM',
+  brandName: 'SITROOM',
   brandTagline: 'NEWS MONITORING WORKSPACE',
   updateTitle: 'DAILY NEWS UPDATE',
   coverageText: '',
@@ -174,7 +174,7 @@ export function normalizeSiteConfig(input, articles = []) {
   }));
   return {
     version: 1,
-    brandName: ['SIGNAL DESK', 'DNU'].includes(input.brandName) ? base.brandName : clean(input.brandName, base.brandName, 80),
+    brandName: ['SIGNAL DESK', 'DNU', 'SITUATION ROOM'].includes(input.brandName) ? base.brandName : clean(input.brandName, base.brandName, 80),
     brandTagline: clean(input.brandTagline, base.brandTagline, 100),
     updateTitle: /^Daily news update(?:\s*[—,]\s*.+)?$/i.test(input.updateTitle ?? '') ? base.updateTitle : clean(input.updateTitle, base.updateTitle, 100),
     coverageText: clean(input.coverageText, '', 600),

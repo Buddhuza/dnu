@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
 import { useEscapeToClose } from './useEscapeToClose.js';
 import AddressBook from './AddressBook.jsx';
-import ScrapeLog from './ScrapeLog.jsx';
 import RejectedStories from './RejectedStories.jsx';
+import LearnedDecisions from './LearnedDecisions.jsx';
 import PersonalTheme from './PersonalTheme.jsx';
 import { EditorAccountForm } from './EditorAccountDialog.jsx';
 import './cms.css';
 
-export const ownerTabs = ['Scope', 'Theme'];
-export const sharedTabs = ['Collect', 'Rejected', 'Sources', 'Address book', 'Account'];
-const tabs = ['Scope', 'Collect', 'Rejected', 'Sources', 'Theme', 'Address book', 'Account'];
+const tabs = ['Scope', 'Rejected', 'Sources', 'Theme', 'Address book', 'Account'];
 const personalTabs = new Set(['Theme', 'Account']);
 
-export default function SiteManager({ initialTab = 'Scope', isOwner = false, collectionPanel, config, setConfig, articles, baseSources, accountProfile, appearanceConfig, onAppearanceChange, onAppearanceReset, onApproveRejected, onRecipientsChange, onClose }) {
+export default function SiteManager({ initialTab = 'Scope', config, setConfig, articles, baseSources, accountProfile, appearanceConfig, onAppearanceChange, onAppearanceReset, onApproveRejected, onRecipientsChange, onClose }) {
   useEscapeToClose('cms-title', onClose);
-  const availableTabs = isOwner ? tabs : sharedTabs;
+  const availableTabs = tabs;
   const [tab, setTab] = useState(availableTabs.includes(initialTab) ? initialTab : availableTabs[0]);
   const [sourceSearch, setSourceSearch] = useState('');
   const [message, setMessage] = useState('');
@@ -35,8 +33,7 @@ export default function SiteManager({ initialTab = 'Scope', isOwner = false, col
       <div className="cms-header"><div><span className="eyebrow">SITE SETTINGS</span><h2 id="cms-title">Manage site</h2><p>Shared tabs save for everyone. Theme and Account follow your login.</p></div><button className="cms-close" onClick={onClose} aria-label="Close content management">×</button></div>
       <div className="cms-layout"><nav className="cms-tabs" aria-label="Content management sections">{availableTabs.map(name => <button key={name} className={tab === name ? 'active' : ''} onClick={() => { setTab(name); setMessage(''); }}><span>{name}</span><small className="cms-tab-scope">{personalTabs.has(name) ? 'Only me' : 'Shared'}</small></button>)}</nav>
         <div className="cms-content">
-          {tab === 'Scope' && isOwner && <div><h3>Coverage keywords</h3><p className="cms-help">Only the owner can edit these shared editorial rules. The native collector applies its configured rules to completed JSON.</p><div className="cms-fields"><label>Include keywords<textarea rows="4" value={config.scopeInclude} onChange={e => update({ scopeInclude: e.target.value })} placeholder="security, politics, election"/></label><label>Exclude keywords<textarea rows="4" value={config.scopeExclude} onChange={e => update({ scopeExclude: e.target.value })} placeholder="sports, entertainment, opinion"/></label></div></div>}
-          {tab === 'Collect' && <>{collectionPanel}<ScrapeLog/></>}
+          {tab === 'Scope' && <div><h3>Coverage keywords</h3><p className="cms-help">These shared editorial keywords are a reference for editors. The native collector applies its configured rules to completed JSON.</p><div className="cms-fields"><label>Include keywords<textarea rows="4" value={config.scopeInclude} onChange={e => update({ scopeInclude: e.target.value })} placeholder="security, politics, election"/></label><label>Exclude keywords<textarea rows="4" value={config.scopeExclude} onChange={e => update({ scopeExclude: e.target.value })} placeholder="sports, entertainment, opinion"/></label></div><LearnedDecisions config={config} setConfig={setConfig}/></div>}
           {tab === 'Rejected' && <RejectedStories config={config} setConfig={setConfig} publishedArticles={articles} onApprove={onApproveRejected}/>}
           {tab === 'Address book' && <AddressBook onSelectedChange={onRecipientsChange}/>}
           {tab === 'Account' && accountProfile && <EditorAccountForm profile={accountProfile}/>}

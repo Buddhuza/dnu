@@ -24,6 +24,11 @@ test('default reading text starts at 16 px', () => {
   assert.equal(defaultSiteConfig(articles).fontSize, 16);
 });
 
+test('legacy Situation Room settings display the current SitRoom title', () => {
+  assert.equal(defaultSiteConfig(articles).brandName, 'SITROOM');
+  assert.equal(normalizeSiteConfig({ ...defaultSiteConfig(articles), brandName: 'SITUATION ROOM' }, articles).brandName, 'SITROOM');
+});
+
 test('existing DM Sans, Helvetica and Source Sans 3 themes use Lato after normalisation', () => {
   const previous = defaultSiteConfig(articles);
   previous.theme.font = 'DM Sans';
