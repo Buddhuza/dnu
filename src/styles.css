@@ -894,3 +894,26 @@
 .app-shell:not([data-mode="dark"]) .add-dialog :is(.cms-primary,.native-secondary,.add-url-tools button,.import-google-controls button:not(.import-copy-url)):hover:not(:disabled),
 .app-shell:not([data-mode="dark"]) .move-dialog-actions button[type="submit"]:hover:not(:disabled){background:#003b71}
 .app-shell:not([data-mode="dark"]) .scrape-dialog .scrape-import-divider{border-top-color:#92bad3}
+
+/* Carry the navy gradient across the full width of compact dialog headers. */
+.app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){
+  margin:-18px -18px 16px;
+  padding:12px 18px;
+  border-radius:13px 13px 0 0;
+  background:linear-gradient(180deg,#07558f,#003b71);
+}
+.app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading) h2{color:#fff}
+.app-shell:not([data-mode="dark"]) .scrape-dialog .native-actions>.native-secondary{
+  border:1px solid #075b96;
+  background:#f7fbff;
+  color:#075b96;
+}
+.app-shell:not([data-mode="dark"]) .scrape-dialog .native-actions>.native-secondary:hover:not(:disabled){background:#d9eefb;color:#003b71}
+.app-shell .header-feedback{height:12px}
+.app-shell .topbar .daily-heading{margin-top:0;padding-bottom:2px}
+.app-shell .daily-section-nav a{min-height:34px;padding:4px 5px;font-size:15px;place-items:center;text-align:center}
+@media(max-width:700px){
+  .app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-15px -15px 14px;padding:10px 15px}
+  .app-shell .daily-section-nav a{min-height:30px;padding:3px 2px;font-size:13px}
+}
+@media(max-width:400px){.app-shell .daily-section-nav a{min-height:28px;font-size:12px}}
