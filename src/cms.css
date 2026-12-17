@@ -173,6 +173,10 @@
 .app-shell:not([data-mode="dark"]) .cms-primary{background:#075b96;color:#fff}
 .app-shell:not([data-mode="dark"]) .cms-primary:hover:not(:disabled){background:#003b71}
 .app-shell:not([data-mode="dark"]) .cms-content :is(.rejected-review-card,.scrape-log-entry,.cms-source-row){border-color:#bad5e6;background:#fff}
+.cms-dialog .cms-header{padding:10px 18px;align-items:center}
+.cms-dialog .cms-header h2{margin:0 0 2px}
+.cms-dialog .cms-header p{margin:0;line-height:1.2}
+@media(max-width:720px){.cms-dialog .cms-header{padding:8px 12px}}
 .cms-tabs .cms-tab-scope{font-size:12px!important;font-weight:600;white-space:nowrap;opacity:.8}
 .cms-tabs button.active .cms-tab-scope{opacity:1}
 .cms-content .native-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:480px}
