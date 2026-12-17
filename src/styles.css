@@ -1001,3 +1001,19 @@
 @media(max-width:700px){
   .app-shell .daily-section h3,.app-shell:not([data-mode="dark"]) .daily-section h3{margin:-10px -11px 8px;padding:4px 11px}
 }
+
+/* Dialog title bars match the compact section bands. */
+.app-shell :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading),
+.app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){
+  padding:4px 16px;
+  background:linear-gradient(180deg,#1774ad,#0a568f);
+  color:#fff;
+}
+.app-shell[data-mode="dark"] :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-18px -18px 16px;border-radius:13px 13px 0 0}
+.app-shell :is(.add-dialog-heading,.move-dialog-heading) h2{font-size:23px;line-height:1.12;text-transform:uppercase}
+.app-shell :is(.add-dialog-heading,.move-dialog-heading) button{color:#fff}
+@media(max-width:700px){
+  .app-shell :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading),
+  .app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){padding:4px 13px}
+  .app-shell[data-mode="dark"] :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-15px -15px 14px}
+}
