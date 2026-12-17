@@ -90,9 +90,9 @@ test('Word places a bold automatic-edition notice between date and lead section'
   const output = await createReportDocxFromTemplate(template, { title: 'DAILY NEWS UPDATE', compiledAt: '2026-11-28T07:00:00Z', publicationMode: 'automatic',
     articles: [{ sectionId: 'Lead stories', section: 'Lead stories', subsection: 'Ukraine', title: 'Ukraine war update', sourceName: 'DW', url: 'https://example.com/a' }] });
   const document = await (await JSZip.loadAsync(output)).file('word/document.xml').async('string');
-  assert.ok(document.indexOf('28 November 2026') < document.indexOf('Weekend edition:'));
-  assert.ok(document.indexOf('Weekend edition:') < document.indexOf('LEAD STORIES'));
-  assert.match(document, /<w:b\/>[^<]*<\/w:rPr><w:t xml:space="preserve">Weekend edition:<\/w:t>/);
+  assert.ok(document.indexOf('28 November 2026') < document.indexOf('Weekend/holiday edition:'));
+  assert.ok(document.indexOf('Weekend/holiday edition:') < document.indexOf('LEAD STORIES'));
+  assert.match(document, /<w:b\/>[^<]*<\/w:rPr><w:t xml:space="preserve">Weekend\/holiday edition:<\/w:t>/);
   assert.match(document, /<w:spacing w:after="180" w:line="225" w:lineRule="auto"\/>/);
   assert.match(document, /without human review\.<\/w:t><\/w:r><w:r><w:br\/><\/w:r><w:r>[\s\S]*?Please treat its content with particular caution\./);
 });
