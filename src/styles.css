@@ -945,3 +945,31 @@
   .app-shell .topbar .daily-heading{margin-top:12px}
   .app-shell .topbar .brand-slash{display:none}
 }
+
+/* Keep feedback beside the edition notice, with the same white header text. */
+.app-shell .topbar .header-feedback :is(.shared-save-status,.toast){background:transparent;color:#fff;box-shadow:none}
+.app-shell .topbar .header-feedback .toast-error{background:#9e3038;color:#fff}
+@media(min-width:981px){
+  .app-shell .topbar .header-feedback{position:absolute;top:78px;right:calc(var(--content-gutter) + 5px);width:min(38%,560px);height:auto;justify-content:flex-end}
+}
+
+/* Separate each section into its own card inside the shared story scroller. */
+.app-shell .daily-section-column,.app-shell:not([data-mode="dark"]) .daily-section-column{padding:0;border:0;background:transparent;box-shadow:none}
+.app-shell .daily-section{
+  box-sizing:border-box;
+  margin:0 0 14px!important;
+  padding:15px 16px 10px!important;
+  border:1px solid #bed7e8!important;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 2px 5px #0b456a25;
+}
+.app-shell[data-mode="dark"] .daily-section{border-color:#405766!important;background:var(--site-surface);box-shadow:0 2px 5px #0005}
+@media(max-width:700px){.app-shell .daily-section{padding:10px 11px 6px!important}}
+
+/* The selected and hovered section buttons use a lighter blue fill. */
+.app-shell .daily-section-nav a:is(.is-active,:hover,:focus-visible){
+  border-color:#76bce7;
+  background:linear-gradient(180deg,#edf9ff,#b9e2f9);
+  color:#003b71;
+}
