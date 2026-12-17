@@ -973,3 +973,20 @@
   background:linear-gradient(180deg,#edf9ff,#b9e2f9);
   color:#003b71;
 }
+
+/* Invert section title bands and align both sides of the masthead to the cards. */
+.app-shell .daily-section h3,.app-shell:not([data-mode="dark"]) .daily-section h3{
+  margin-bottom:8px;
+  padding:6px 9px;
+  border:0;
+  border-radius:5px;
+  background:linear-gradient(180deg,#07558f,#003b71);
+  color:#fff;
+}
+.app-shell .topbar .header-date-value{font-weight:700}
+@media(min-width:981px){
+  .app-shell .topbar .brand-text{margin-left:5px}
+  .app-shell .topbar .header-actions{margin-right:5px}
+  .app-shell .topbar .header-feedback{right:calc(var(--content-gutter) + 10px)}
+  .app-shell .topbar .daily-heading{margin-top:5px}
+}
