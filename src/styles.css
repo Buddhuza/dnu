@@ -761,7 +761,7 @@
 .topbar .header-date{margin-top:4px}
 .topbar .edition-notice{display:block;margin-top:4px;font-size:clamp(11px,.58em,14px);line-height:1.1;opacity:.88}
 .topbar .edition-notice strong{font-size:inherit;line-height:inherit;letter-spacing:inherit;white-space:normal;overflow:visible;text-overflow:clip;font-weight:800}
-@media(max-width:980px){.topbar .brand-slash{display:inline}}
+@media(max-width:980px){.topbar .brand-slash{display:none}}
 
 /* Match scrape controls to section shortcuts and separate the draft from import. */
 .scrape-dialog .native-publish-description{margin-bottom:16px;line-height:1.16}
@@ -935,3 +935,13 @@
 .app-shell .scrape-dialog .native-actions>.native-secondary,
 .app-shell .scrape-dialog .native-actions>.native-secondary:disabled{background:#fff!important;color:#075b96!important;border:1px solid #075b96!important}
 .app-shell .scrape-dialog .native-actions>.native-secondary:hover:not(:disabled){background:#e8f4fc!important;color:#003b71!important}
+
+/* Line up desktop shortcuts with the cards, and separate compact action rows. */
+@media(min-width:981px){
+  .app-shell .topbar .daily-heading{box-sizing:border-box;padding-inline:5px}
+  .app-shell .daily-section-nav a{min-height:41px;font-size:clamp(17px,1.5vw,19px)}
+}
+@media(max-width:980px){
+  .app-shell .topbar .daily-heading{margin-top:12px}
+  .app-shell .topbar .brand-slash{display:none}
+}
