@@ -182,14 +182,14 @@
 .cms-content .native-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:480px}
 .cms-content .native-actions>button{width:100%;min-width:0;min-height:42px;margin:0;padding:6px 10px}
 .app-shell .cms-dialog .cms-header,.app-shell:not([data-mode="dark"]) .cms-dialog .cms-header{
-  min-height:36px;
-  padding:4px 16px;
+  min-height:42px;
+  padding:7px 16px;
   background:linear-gradient(180deg,#1774ad,#0a568f);
   color:#fff;
 }
 .app-shell .cms-dialog .cms-header h2{font-size:23px;line-height:1.12;text-transform:uppercase;margin:0}
 .app-shell .cms-dialog .cms-close{width:27px;height:27px;font-size:21px}
-@media(max-width:720px){.app-shell .cms-dialog .cms-header{padding:4px 12px}}
+@media(max-width:720px){.app-shell .cms-dialog .cms-header{padding:7px 12px}}
 
 /* Rejected stories use the same placement grid and delete affordance as import review. */
 .rejected-review-card{position:relative;background:var(--site-bg,#f4efe6)}
