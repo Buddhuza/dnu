@@ -224,7 +224,7 @@ export default function ImportSpreadsheetDialog({ sections = [], customCountries
       </div>}
       <div className="add-dialog-actions">
         {!sharedMode && importedMode && <button type="button" onClick={onRestore} disabled={busy}>Restore published update</button>}
-        <button type="button" className="import-spreadsheet-confirm" onClick={importFile} disabled={!result?.articles.length || Boolean(result?.needsPlacement.length) || busy}>Import {result?.articles.length || ''} stories</button>
+        <button type="button" className="import-spreadsheet-confirm" title="Import stories" onClick={importFile} disabled={!result?.articles.length || Boolean(result?.needsPlacement.length) || busy}>Import {result?.articles.length || ''} stories</button>
       </div>
     </section>;
 }
