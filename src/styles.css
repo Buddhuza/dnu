@@ -1006,7 +1006,7 @@
 .app-shell :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading),
 .app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){
   padding:7px 16px;
-  background:linear-gradient(180deg,#1774ad,#0a568f);
+  background:linear-gradient(180deg,#0a568f,#1774ad);
   color:#fff;
 }
 .app-shell[data-mode="dark"] :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-18px -18px 16px;border-radius:13px 13px 0 0}
