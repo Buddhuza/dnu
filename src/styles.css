@@ -981,7 +981,7 @@
   background:linear-gradient(180deg,#0a568f,#1774ad);
   color:#fff;
 }
-.app-shell .topbar .header-date-value{font-weight:700}
+.app-shell .topbar .header-date-value{font-weight:400}
 @media(min-width:981px){
   .app-shell .topbar .brand-text{margin-left:5px}
   .app-shell .topbar .header-actions{margin-right:5px}
