@@ -12,6 +12,10 @@ on:
         description: Vienna date due for automatic sending
         type: string
         default: ''
+      test_recipient:
+        description: One-recipient test delivery (buddhuza@gmail.com only)
+        type: string
+        default: ''
   schedule:
     # GitHub backup. Supabase checks every five minutes from 08:00 Vienna time.
     - cron: '0 6,7 * * *'
@@ -46,6 +50,12 @@ jobs:
             git fetch origin autosend-status:refs/remotes/origin/autosend-status
           fi
           node scripts/should-run-autosend.mjs >> "$GITHUB_OUTPUT"
+      - name: Validate one-recipient test delivery
+        if: steps.due.outputs.run == 'true' && inputs.test_recipient != ''
+        env:
+          DNU_AUTOSEND_TEST_RECIPIENT: ${{ inputs.test_recipient }}
+          DNU_SCHEDULED_RUN: ${{ inputs.scheduled_run }}
+        run: test "$GITHUB_EVENT_NAME" = 'workflow_dispatch' && test "$DNU_SCHEDULED_RUN" != 'true' && test "$DNU_AUTOSEND_TEST_RECIPIENT" = 'buddhuza@gmail.com'
       - uses: actions/setup-node@v5
         if: steps.due.outputs.run == 'true'
         with:
@@ -119,6 +129,7 @@ jobs:
         if: steps.due.outputs.run == 'true'
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          DNU_AUTOSEND_TEST_RECIPIENT: ${{ inputs.test_recipient }}
         run: python3 scripts/send-dnu-gmail.py "$RUNNER_TEMP/dnu-gmail-message.json"
       - name: Record a failed AUTOSEND scrape in the site log
         if: ${{ always() && steps.scrape.outcome == 'failure' }}

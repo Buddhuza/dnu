@@ -49,6 +49,20 @@ class GmailEnvelopeTest(unittest.TestCase):
         self.assertEqual(message["To"], "sitroom.github@gmail.com")
         self.assertEqual(message["Bcc"], "buddhuza@gmail.com")
 
+    def test_one_recipient_autosend_test_ignores_saved_address_book(self):
+        data = {"recipients": ["ayabushady@gmail.com", "someone@example.com"]}
+        to_address, bcc = GMAIL.delivery_targets(data, "buddhuza@gmail.com")
+        message = GMAIL.build_message(
+            {"subject": "[TEST] Daily update", "text": "Headline", "html": "<p>Headline</p>"},
+            SCRIPT.parents[1] / "public" / "osce-logo.png", (to_address,), to_address)
+        smtp = CaptureSMTP()
+        smtp.send_message(message, from_addr=GMAIL.SENDER, to_addrs=(to_address, *bcc))
+        self.assertEqual(smtp.recipients, ("buddhuza@gmail.com",))
+        self.assertEqual(message["To"], "buddhuza@gmail.com")
+        self.assertIsNone(message.get("Bcc"))
+        with self.assertRaises(SystemExit):
+            GMAIL.delivery_targets(data, "someone@example.com")
+
 
 if __name__ == "__main__":
     unittest.main()

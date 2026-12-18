@@ -22,11 +22,20 @@ def validated_recipients(data):
     return tuple(dict.fromkeys(recipients))
 
 
-def build_message(data, logo, recipients):
+def delivery_targets(data, test_recipient=""):
+    if test_recipient:
+        if test_recipient != "buddhuza@gmail.com":
+            raise SystemExit("The one-recipient test address is not allowed; no email was sent.")
+        return test_recipient, ()
+    recipients = validated_recipients(data)
+    return TO_ADDRESS, tuple(address for address in recipients if address.casefold() != TO_ADDRESS.casefold())
+
+
+def build_message(data, logo, recipients, to_address=TO_ADDRESS):
     message = EmailMessage()
     message["From"] = formataddr((SENDER_NAME, SENDER))
-    message["To"] = TO_ADDRESS
-    bcc = [address for address in recipients if address.casefold() != TO_ADDRESS.casefold()]
+    message["To"] = to_address
+    bcc = [address for address in recipients if address.casefold() != to_address.casefold()]
     if bcc:
         message["Bcc"] = ", ".join(bcc)
     message["Subject"] = data["subject"]
@@ -47,14 +56,15 @@ def main():
     data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     if not data.get("articleCount"):
         raise SystemExit("The message has no articles; no email was sent.")
-    recipients = validated_recipients(data)
-    bcc = tuple(address for address in recipients if address.casefold() != TO_ADDRESS.casefold())
+    test_recipient = os.environ.get("DNU_AUTOSEND_TEST_RECIPIENT", "")
+    to_address, bcc = delivery_targets(data, test_recipient)
+    recipients = (to_address, *bcc)
     logo = Path(__file__).resolve().parents[1] / "public" / "osce-logo.png"
-    message = build_message(data, logo, recipients)
+    message = build_message(data, logo, recipients, to_address)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
         smtp.login(SENDER, password)
-        smtp.send_message(message, from_addr=SENDER, to_addrs=(TO_ADDRESS, *bcc))
-    print(f"Gmail accepted the published DNU for {TO_ADDRESS} and {len(bcc)} BCC recipients.")
+        smtp.send_message(message, from_addr=SENDER, to_addrs=(to_address, *bcc))
+    print(f"Gmail accepted the published DNU for {to_address} and {len(bcc)} BCC recipients.")
 
 
 if __name__ == "__main__":
