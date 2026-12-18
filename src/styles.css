@@ -802,7 +802,7 @@
 .app-shell:not([data-mode="dark"]) .topbar{
   color:#fff;
   border-bottom:1px solid #78badf;
-  background:linear-gradient(to bottom right,var(--header-top-color,#003b71) 0%,#07548e 58%,#228fc9 100%);
+  background:linear-gradient(to bottom right,var(--header-top-color,#003b71) 0%,#07548e 58%,#36a0d8 100%);
 }
 .app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
 .app-shell .topbar .header-date-value{opacity:.86}
