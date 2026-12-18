@@ -802,9 +802,7 @@
 .app-shell:not([data-mode="dark"]) .topbar{
   color:#fff;
   border-bottom:1px solid #78badf;
-  background:
-    linear-gradient(163deg,transparent 0 62%,#43a4dc40 62% 66%,transparent 66%),
-    linear-gradient(180deg,var(--header-top-color,#003b71) 0%,#07548e 60%,#228fc9 100%);
+  background:linear-gradient(to bottom right,var(--header-top-color,#003b71) 0%,#07548e 58%,#228fc9 100%);
 }
 .app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
 .app-shell .topbar .header-date-value{opacity:.86}
@@ -1017,3 +1015,15 @@
   .app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){padding:7px 13px}
   .app-shell[data-mode="dark"] :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-15px -15px 14px}
 }
+
+/* A diagonal masthead gradient and slightly more compact reading controls. */
+.app-shell[data-mode="dark"] .topbar{background:linear-gradient(to bottom right,var(--header-top-color,#102634),#294456)}
+@media(min-width:701px){
+  .app-shell .daily-section h3{font-size:clamp(20px,calc(var(--section-heading-size,26px) * .9),33px)}
+  .app-shell .daily-section-nav a{min-height:39px}
+}
+@media(max-width:700px){
+  .app-shell .daily-section h3{font-size:clamp(13px,calc(var(--section-heading-size,26px) * .58),17px)}
+  .app-shell .daily-section-nav a{min-height:34px}
+}
+@media(max-width:400px){.app-shell .daily-section-nav a{min-height:31px}}
