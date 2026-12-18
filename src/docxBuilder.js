@@ -11,20 +11,22 @@ const textRun = (value, properties = '') => `<w:r><w:rPr>${properties}</w:rPr><w
 const calibri = '<w:rFonts w:eastAsia="Calibri" w:cs="Calibri"/>';
 
 function sectionParagraph(value, lead = false) {
-  const before = lead ? 240 : 360;
-  return `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:before="${before}" w:after="40"/><w:rPr><w:b/><w:bCs/></w:rPr></w:pPr>${textRun(value.toUpperCase(), `${calibri}<w:b/><w:bCs/>`)}</w:p>`;
+  return `${lead ? '' : blankParagraph()}<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:after="80"/><w:rPr><w:b/><w:bCs/><w:color w:val="00437B"/></w:rPr></w:pPr>${textRun(value.toUpperCase(), `${calibri}<w:b/><w:bCs/><w:color w:val="00437B"/>`)}</w:p>`;
 }
 
-function subsectionParagraph(value, { plainTopic = false, country = false, firstAfterSection = false, afterTopic = false, compactAfter = false } = {}) {
-  const before = afterTopic ? 100 : firstAfterSection ? 80 : 190;
-  const after = compactAfter ? 0 : 40;
-  return `<w:p><w:pPr><w:keepNext/>${plainTopic ? '' : '<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>'}<w:spacing w:before="${before}" w:after="${after}"/><w:jc w:val="both"/></w:pPr>${textRun(value.toUpperCase(), `${calibri}<w:b/><w:color w:val="0070C0"/><w:sz w:val="${country ? 24 : 26}"/>`)}</w:p>`;
+function blankParagraph() {
+  return '<w:p><w:pPr><w:spacing w:after="80"/><w:jc w:val="both"/></w:pPr></w:p>';
+}
+
+function subsectionParagraph(value, { plainTopic = false, country = false, blankBefore = false } = {}) {
+  const color = plainTopic ? '00437B' : '0070C0';
+  return `${blankBefore ? blankParagraph() : ''}<w:p><w:pPr><w:keepNext/>${plainTopic ? '' : '<w:shd w:val="clear" w:color="auto" w:fill="D9E2F3"/>'}<w:spacing w:after="80"/><w:jc w:val="both"/></w:pPr>${textRun(value.toUpperCase(), `${calibri}<w:b/><w:color w:val="${color}"/><w:sz w:val="${country ? 24 : 26}"/>`)}</w:p>`;
 }
 
 function storyParagraph(item, relationshipId, headlineOnly = false) {
   const { headline, summary } = reportStoryText(item, headlineOnly);
   const detail = !headlineOnly && summary ? textRun(` ${summary}`, `${calibri}<w:sz w:val="24"/>`) : '';
-  return `<w:p><w:pPr><w:spacing w:after="40" w:line="260" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>${textRun(headline, `${calibri}<w:b/><w:sz w:val="24"/>`)}${detail}${textRun(' (', `${calibri}<w:sz w:val="24"/>`)}<w:hyperlink r:id="${relationshipId}">${textRun(displaySourceName(item.sourceName, item), '<w:color w:val="0563C1"/><w:sz w:val="24"/><w:u w:val="single"/>')}</w:hyperlink>${textRun(')', `${calibri}<w:sz w:val="24"/>`)}</w:p>`;
+  return `<w:p><w:pPr><w:spacing w:after="80"/><w:jc w:val="both"/></w:pPr>${textRun(headline, `${calibri}<w:b/><w:sz w:val="24"/>`)}${detail}${textRun(' (', `${calibri}<w:sz w:val="24"/>`)}<w:hyperlink r:id="${relationshipId}">${textRun(displaySourceName(item.sourceName, item), '<w:color w:val="0563C1"/><w:sz w:val="24"/><w:u w:val="single"/>')}</w:hyperlink>${textRun(')', `${calibri}<w:sz w:val="24"/>`)}</w:p>`;
 }
 
 function reportDateParagraph(value) {
@@ -39,9 +41,10 @@ function editionNoticeParagraph(publicationMode) {
 
 function disclaimerParagraphs() {
   const style = `${calibri}<w:sz w:val="18"/>`;
-  const first = `<w:p><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="100" w:after="120"/><w:jc w:val="both"/></w:pPr>${textRun('Disclaimer:', `${style}<w:b/>`)}${textRun(` ${disclaimerFirst}`, style)}</w:p>`;
-  const second = `<w:p><w:pPr><w:keepLines/><w:spacing w:after="0"/><w:jc w:val="both"/></w:pPr>${textRun(disclaimerSecond, style)}</w:p>`;
-  return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblpPr w:horzAnchor="margin" w:vertAnchor="margin" w:tblpXSpec="center" w:tblpYSpec="bottom" w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="808080"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/></w:tcPr>${first}${second}</w:tc></w:tr></w:tbl>`;
+  const contact = `<w:p><w:pPr><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="auto"/></w:pBdr><w:spacing w:after="80"/></w:pPr>${textRun('OSCE Secretariat, Wallnerstrasse 6, 1010 Vienna, Austria. Email: SitCen-at@osce.org. Phone: +43 1 514 36 6777', `${style}<w:b/>`)}</w:p>`;
+  const first = `<w:p><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:after="80"/></w:pPr>${textRun(`Disclaimer: ${disclaimerFirst}`, style)}</w:p>`;
+  const second = `<w:p><w:pPr><w:keepLines/><w:spacing w:after="80"/></w:pPr>${textRun(disclaimerSecond, style)}</w:p>`;
+  return `${blankParagraph()}<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblpPr w:horzAnchor="margin" w:vertAnchor="margin" w:tblpXSpec="center" w:tblpYSpec="bottom" w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="0"/></w:tblPr><w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/></w:tcPr>${contact}${first}${second}</w:tc></w:tr></w:tbl>`;
 }
 
 const defaultTitle = () => 'DAILY NEWS UPDATE';
@@ -66,13 +69,11 @@ export async function createReportDocxFromTemplate(templateBytes, { title, windo
       currentSubsection = item.subsection;
       currentCountry = '';
       const plainTopic = section === 'Miscellaneous';
-      const compactAfter = plainTopic || (item.sectionId === 'Lead stories' || section === 'Lead stories') && item.subsection === 'Middle East';
-      paragraphs.push(subsectionParagraph(reportHeadingLabel(item.subsection), { plainTopic, firstAfterSection, compactAfter }));
+      paragraphs.push(subsectionParagraph(reportHeadingLabel(item.subsection), { plainTopic, blankBefore: plainTopic && !firstAfterSection }));
     }
     if (item.country && item.country !== currentCountry) {
-      const afterTopic = section === 'Miscellaneous' && !currentCountry && Boolean(currentSubsection);
       currentCountry = item.country;
-      paragraphs.push(subsectionParagraph(reportHeadingLabel(item.country), { country: true, afterTopic }));
+      paragraphs.push(subsectionParagraph(reportHeadingLabel(item.country), { country: true }));
     }
     const relationshipId = `rIdStory${index + 1}`;
     paragraphs.push(storyParagraph(item, relationshipId, headlineOnly));
