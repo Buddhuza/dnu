@@ -2097,7 +2097,9 @@
     "legacySourceIds": [
       "source-149"
     ],
-    "feedUrls": [],
+    "feedUrls": [
+      "https://www.aa.com.tr/en/rss/default?cat=world"
+    ],
     "listingUrl": "https://www.aa.com.tr/en"
   },
   {

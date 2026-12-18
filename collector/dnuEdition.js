@@ -96,6 +96,9 @@ function coversRegionalSubject(sourceName, placement, title) {
 function sourceScopeReason(sourceName, placement, title) {
   const name = String(sourceName || '');
   const subject = String(title || '');
+  if (/^Trend$/i.test(name) && !(placement?.sectionId === 'South Caucasus' && placement.subsection === 'Azerbaijan'
+    || placement?.sectionId === 'Central Asia' && ['Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Turkmenistan', 'Uzbekistan'].includes(placement.subsection)))
+    return 'Trend is used only for Azerbaijan and Central Asian countries';
   const defence = /\b(defen[cs]e|military|armed forces|army|navy|air force|nato|missile|drone|weapons?|warship|radar|munitions?|pentagon|soldiers?|troops|combat|fighter jets?|aircraft carrier|airstrike|naval|security forces|CENTCOM|NORTHCOM|NORAD|surveillance|facial recognition)\b/i;
   const cyber = /\b(cyber\w*|hack(?:er|ing|ed|s)?|ransomware|malware|data breach|spyware|digital espionage|network intrusion|zero.day|vulnerabilit(?:y|ies)|CISA|NSA)\b/i;
   if (/^The Defense Post$/i.test(name) && !defence.test(subject)) return 'The Defense Post is used for defence news';

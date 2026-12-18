@@ -11,6 +11,22 @@ const item = (title, extras = {}) => ({
   ...extras
 });
 
+test('AA covers the brief while Trend stays within Azerbaijan and Central Asia', () => {
+  const sources = [
+    { id: 'source-149', domain: 'aa.com.tr', name: 'AA', country: 'International' },
+    { id: 'source-56', domain: 'trend.az', name: 'Trend', country: 'Azerbaijan' }
+  ];
+  const selected = [
+    item('Albania parliament approves new security agreement', { source: 'AA', sourceDomain: 'aa.com.tr', link: 'https://www.aa.com.tr/en/europe/agreement' }),
+    item('Kazakhstan parliament approves new security agreement', { source: 'Trend', sourceDomain: 'trend.az', link: 'https://www.trend.az/casia/agreement' }),
+    item('Iran parliament approves new security agreement', { source: 'Trend', sourceDomain: 'trend.az', link: 'https://www.trend.az/iran/agreement' })
+  ];
+  const { articles, rejected } = adaptSelectedArticles(selected, new Set(), sources);
+  assert.deepEqual(articles.map(article => article.sourceName), ['AA', 'Trend']);
+  assert.deepEqual(articles.map(article => article.subsection), ['Albania', 'Kazakhstan']);
+  assert.match(rejected[0].reason, /Trend is used only/);
+});
+
 test('native articles use DNU country and lead headings with stable source IDs', () => {
   const selected = [
     item('Trump announces new US security talks', { country: 'United States' }),
