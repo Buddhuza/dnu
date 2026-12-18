@@ -189,6 +189,7 @@
 }
 .app-shell .cms-dialog .cms-header h2{font-size:23px;line-height:1.12;text-transform:uppercase;margin:0}
 .app-shell .cms-dialog .cms-close{width:27px;height:27px;font-size:21px}
+.app-shell .cms-dialog .cms-header .cms-close{display:grid;place-items:center;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:27px!important;line-height:1}
 @media(max-width:720px){.app-shell .cms-dialog .cms-header{padding:7px 12px}}
 
 /* Rejected stories use the same placement grid and delete affordance as import review. */
