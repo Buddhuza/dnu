@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 
 export const DELETE_REASONS = [
   ['not relevant', 'Country not covered in DNU, or unrelated to security or politics'],
+  ['wrong source', 'This source should not be used to cover this country'],
   ['duplicate', 'Another story with similar or the same content exists in this DNU'],
   ['already covered', 'Already reported in a previous update'],
   ['outdated', 'Old news'],
-  ['wrong source', 'This source should not be used to cover this country'],
   ['too broad', 'Not focused on particular news'],
   ['opinion, analysis', 'Opinion or analytical piece, or feature article']
 ];
