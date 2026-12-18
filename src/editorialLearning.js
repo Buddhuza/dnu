@@ -6,10 +6,11 @@ const words = value => [...new Set(String(value || '').toLowerCase().normalize('
 const normalisedTitle = value => words(value).join(' ');
 const sourceKey = value => String(value || '').trim().toLowerCase();
 
-export function recordEditorialDecision(config, article, action, placement = {}, at = new Date().toISOString()) {
+export function recordEditorialDecision(config, article, action, placement = {}, at = new Date().toISOString(), reason = '') {
   if (!['approve', 'reject'].includes(action) || !article?.title || !article?.url) return config;
   const decision = {
     action, title: article.title, sourceName: article.sourceName || '', url: article.url, at,
+    reason: action === 'reject' ? String(reason || '').trim().slice(0, 300) : '',
     sectionId: action === 'approve' ? placement.sectionId || '' : '',
     subsection: action === 'approve' ? placement.subsection || '' : '',
     country: action === 'approve' ? placement.country || '' : ''
@@ -17,6 +18,10 @@ export function recordEditorialDecision(config, article, action, placement = {},
   const key = canonicalArticleUrl(article.url);
   const prior = (config.editorialLearning || []).filter(item => canonicalArticleUrl(item.url) !== key);
   return { ...config, editorialLearning: [...prior, decision].slice(-500) };
+}
+
+export function recordEditorialRejection(config, article, reason) {
+  return recordEditorialDecision(config, article, 'reject', {}, new Date().toISOString(), reason);
 }
 
 export function matchingEditorialDecision(article, decisions = []) {

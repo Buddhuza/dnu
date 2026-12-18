@@ -203,6 +203,7 @@ export function normalizeSiteConfig(input, articles = []) {
       const title = clean(item?.title, '', 400).trim();
       if (!url || !title || !['approve', 'reject'].includes(item.action)) return [];
       return [{ action: item.action, title, url, sourceName: clean(item.sourceName, '', 100),
+        reason: item.action === 'reject' ? clean(item.reason, '', 300).trim() : '',
         sectionId: item.action === 'approve' && sectionIds.has(item.sectionId) ? item.sectionId : '',
         subsection: item.action === 'approve' ? clean(item.subsection, '', 100) : '',
         country: item.action === 'approve' ? clean(item.country, '', 100) : '',

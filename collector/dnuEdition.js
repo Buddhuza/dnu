@@ -153,7 +153,7 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
       || /^(?:Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Monday),?\s+\d{1,2}\s+[A-Z][a-z]+\s+20\d{2}$/i.test(title);
     const hardReason = sourceReason || (/^(?:OHCHR)$/i.test(sourceName) ? 'Direct organisation publication' : '')
       || (placement ? sourceScopeReason(source?.name || sourceName, placement, title) || blockedPlacementReason(base, placement) : '');
-    const reason = learned?.action === 'reject' ? 'Editor rejected this or a closely matching story'
+    const reason = learned?.action === 'reject' ? `Editor rejected this or a closely matching story${learned.reason ? `: ${learned.reason}` : ''}`
       : hardReason || (learnedPlacement ? '' : foreignEventOutsideBrief ? 'Foreign event outside the DNU brief; publisher country does not determine placement' : headlineReason
       || (!source ? 'Publisher is not in the configured catalogue' : '')
       || (malformed ? 'Routine, incomplete or malformed headline outside the DNU brief' : '')

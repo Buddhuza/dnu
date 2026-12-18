@@ -88,9 +88,10 @@ test('a saved editor decision overrides rejection and places the next matching s
   assert.equal(result.rejected.length, 0);
   assert.equal(result.articles[0].editorialApproval, true);
   assert.equal(result.articles[0].country, 'United States');
-  const deleted = adaptSelectedArticles([candidate], new Set(), registry, [{ ...decision, action: 'reject' }]);
+  const deleted = adaptSelectedArticles([candidate], new Set(), registry, [{ ...decision, action: 'reject', reason: 'opinion, analysis' }]);
   assert.equal(deleted.articles.length, 0);
   assert.equal(deleted.rejected[0].editorDecision, 'deleted');
+  assert.match(deleted.rejected[0].reason, /opinion, analysis/);
 });
 
 test('a reviewed direct section placement is reused without bypassing a blocked publisher', () => {

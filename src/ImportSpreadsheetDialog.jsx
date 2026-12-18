@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { convertSpreadsheetRows, listSpreadsheetSheets, readSpreadsheet, readSpreadsheetGrid } from './spreadsheetImport.js';
 import { DEFAULT_GOOGLE_SHEET_URL, readGoogleSheetEdition } from './googleSheetClient.js';
 import { MISCELLANEOUS_COUNTRIES } from './newsSections.js';
+import DeleteReasonPicker from './DeleteReasonPicker.jsx';
 
 const NEW = '__create_new__';
 const DIRECT = '__directly_under_section__';
@@ -33,7 +34,7 @@ function PlacementChooser({ item, sections, customCountries, onApply, onDelete }
   const valid = chosenSection && (direct || chosenSubsection) && (chosenSection !== 'Miscellaneous' || direct || directlyUnderSubsection || chosenCountry);
 
   return <li className="import-placement-item">
-    <button type="button" className="import-placement-delete" aria-label={`Delete story: ${item.title}`} title="Delete story from this import" onClick={() => onDelete(item.row)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6"/></svg></button>
+    <DeleteReasonPicker title={item.title} buttonTitle="Delete story from this import" onDelete={reason => onDelete(item.row, reason)}/>
     <strong><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></strong><span>{item.sourceName} · row {item.row}</span>
     {item.reason && <p role="alert">{item.reason}. Choose another placement.</p>}
     <div className="import-placement-controls">
@@ -191,7 +192,7 @@ export default function ImportSpreadsheetDialog({ sections = [], customCountries
     setResult(current => ({ ...current, ...converted }));
   }
 
-  function deleteStory(row) {
+  function deleteStory(row, reason) {
     const item = result?.needsPlacement.find(candidate => candidate.row === row) || reviewDecisions[row]?.article;
     const nextDiscarded = new Set(discardedRows).add(row);
     const nextOverrides = { ...placementOverrides };
@@ -201,7 +202,7 @@ export default function ImportSpreadsheetDialog({ sections = [], customCountries
     setPlacementOverrides(nextOverrides);
     setReviewDecisions(current => { const next = { ...current }; delete next[row]; return next; });
     setResult(current => ({ ...current, ...converted }));
-    if (item) onReviewReject?.(item);
+    if (item) onReviewReject?.(item, reason);
   }
 
   return <section className="import-spreadsheet-content" aria-labelledby="import-spreadsheet-heading">

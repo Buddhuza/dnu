@@ -3,7 +3,8 @@ import { fetchGithubDraft } from './githubCollection.js';
 import { MISCELLANEOUS_COUNTRIES } from './newsSections.js';
 import { dismissRejectedStory, pendingRejectedStories } from './rejectedReview.js';
 import { viennaWallTimeToIso } from './viennaTime.js';
-import { recordEditorialDecision } from './editorialLearning.js';
+import { recordEditorialRejection } from './editorialLearning.js';
+import DeleteReasonPicker from './DeleteReasonPicker.jsx';
 
 const initialPlacement = config => ({ sectionId: config.sections.find(section => section.id === 'Miscellaneous')?.id || config.sections[0]?.id || '', subsection: '', country: '', publishedAt: '' });
 
@@ -51,7 +52,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
         && (section.id !== 'Miscellaneous' || !placement.country || countries.includes(placement.country));
       const href = /^https:\/\//i.test(item.url || '') ? item.url : '';
       return <article key={item.id} className="rejected-review-card">
-        <button type="button" className="import-placement-delete" aria-label={`Delete story: ${item.title}`} title="Delete story from review" disabled={Boolean(busyId)} onClick={() => { setConfig(current => dismissRejectedStory(recordEditorialDecision(current, item, 'reject'), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. The collector will exclude close repeats.`); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6"/></svg></button>
+        <DeleteReasonPicker title={item.title} buttonTitle="Delete story from review" disabled={Boolean(busyId)} onDelete={reason => { setConfig(current => dismissRejectedStory(recordEditorialRejection(current, item, reason), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. Reason: ${reason}.`); }}/>
         <h4>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{item.title}</a> : item.title}</h4>
         <p className="rejected-review-meta"><strong>{item.sourceName || 'Unknown agency'}</strong> · {item.reason || 'No reason recorded'}</p>
         <div className="cms-fields rejected-review-fields">
