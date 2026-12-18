@@ -802,7 +802,7 @@
 .app-shell:not([data-mode="dark"]) .topbar{
   color:#fff;
   border-bottom:1px solid #78badf;
-  background:linear-gradient(180deg,var(--header-top-color,#003b71) 0%,#07548e 58%,#36a0d8 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#003b71) 88%,white 12%) 0%,#176a9f 28%,#2784b9 58%,#49aede 100%);
 }
 .app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
 .app-shell .topbar .header-date-value{opacity:.86}
@@ -978,7 +978,7 @@
   padding:6px 9px;
   border:0;
   border-radius:5px;
-  background:linear-gradient(180deg,#0a568f,#1774ad);
+  background:linear-gradient(180deg,#17649a,#2780b2);
   color:#fff;
 }
 .app-shell .topbar .header-date-value{font-weight:400}
@@ -1004,7 +1004,7 @@
 .app-shell :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading),
 .app-shell:not([data-mode="dark"]) :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){
   padding:7px 16px;
-  background:linear-gradient(180deg,#0a568f,#1774ad);
+  background:linear-gradient(180deg,#17649a,#2780b2);
   color:#fff;
 }
 .app-shell[data-mode="dark"] :is(.add-dialog,.move-dialog) :is(.add-dialog-heading,.move-dialog-heading){margin:-18px -18px 16px;border-radius:13px 13px 0 0}
@@ -1017,7 +1017,7 @@
 }
 
 /* A diagonal masthead gradient and slightly more compact reading controls. */
-.app-shell[data-mode="dark"] .topbar{background:linear-gradient(180deg,var(--header-top-color,#102634),#294456)}
+.app-shell[data-mode="dark"] .topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#102634) 90%,white 10%) 0%,#294b61 32%,#365a70 100%)}
 @media(min-width:701px){
   .app-shell .daily-section h3{font-size:clamp(20px,calc(var(--section-heading-size,26px) * .9),33px)}
   .app-shell .daily-section-nav a{min-height:39px}

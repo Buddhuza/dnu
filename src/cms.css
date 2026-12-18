@@ -184,7 +184,7 @@
 .app-shell .cms-dialog .cms-header,.app-shell:not([data-mode="dark"]) .cms-dialog .cms-header{
   min-height:42px;
   padding:7px 16px;
-  background:linear-gradient(180deg,#0a568f,#1774ad);
+  background:linear-gradient(180deg,#17649a,#2780b2);
   color:#fff;
 }
 .app-shell .cms-dialog .cms-header h2{font-size:23px;line-height:1.12;text-transform:uppercase;margin:0}

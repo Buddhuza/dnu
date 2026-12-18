@@ -71,7 +71,7 @@ export async function autosend(draft, status, client) {
   if (saveError) throw saveError;
   if (!saved) throw new Error('Another editor changed the update. No email was sent; run autosend again.');
   const message = gmailMessageFromState({ revision: Number(saved.revision), edition: next.edition,
-    settings: next.settings, excluded_story_ids: [], compiled_at: draft.checkedAt }, Number(saved.revision), true, recipients);
+    settings: next.settings, excluded_story_ids: [], compiled_at: draft.checkedAt }, Number(saved.revision), false, recipients);
   return { message, storyCount: next.edition.articles.length, cachedBodies: next.bodies.length };
 }
 

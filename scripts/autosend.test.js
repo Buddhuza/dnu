@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { autosendEdition } from './autosend.mjs';
+import { autosend, autosendEdition } from './autosend.mjs';
 
 const draft = {
   nativeEdition: true, checkedAt: '2026-11-19T19:51:51Z', windowStart: '2026-11-18T19:51:51Z',
@@ -23,6 +23,21 @@ test('autosend replaces old stories and edits while retaining section settings',
   assert.equal('gmailRecipients' in settings, false);
   assert.equal(settings.editorialLearning[0].title, 'Old story');
   assert.equal(bodies[0].body, 'Full article text');
+});
+
+test('AUTOSEND email includes story summaries', async () => {
+  const withSummary = { ...draft, articles: [{ ...draft.articles[0], summary: 'Delegates will meet in Vienna next week.', sourceName: 'Reuters' }] };
+  const client = { from(table) {
+    if (table === 'dnu_address_book') return { select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [{ email: 'buddhuza@gmail.com' }] }) }) }) }) };
+    if (table === 'dnu_bodies') return { upsert: async () => ({}) };
+    return {
+      select: () => ({ eq: () => ({ single: async () => ({ data: { revision: 1, settings: {}, edition: draft, excluded_story_ids: [] } }) }) }),
+      update: () => ({ eq: () => ({ eq: () => ({ select: () => ({ maybeSingle: async () => ({ data: { revision: 2 } }) }) }) }) })
+    };
+  } };
+  const result = await autosend(withSummary, status, client);
+  assert.match(result.message.html, /Delegates will meet in Vienna next week\./);
+  assert.match(result.message.text, /Delegates will meet in Vienna next week\./);
 });
 
 test('autosend rejects a missing or mismatched latest scrape before clearing anything', () => {
