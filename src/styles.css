@@ -821,7 +821,7 @@
 .app-shell:not([data-mode="dark"]) .topbar{
   color:#fff;
   border-bottom:1px solid #78badf;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#003b71) 76%,#253b4b 24%) 0%,#286e99 28%,#3385b4 58%,#49aede 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#003b71) 76%,#253b4b 24%) 0%,#286e99 28%,#3385b4 58%,#49a7e0 100%);
 }
 .app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
 .app-shell .topbar .header-date-value{opacity:.86}
