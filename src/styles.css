@@ -1046,3 +1046,8 @@
   .app-shell .daily-section-nav a{min-height:34px}
 }
 @media(max-width:400px){.app-shell .daily-section-nav a{min-height:31px}}
+
+/* Dialog content follows the editor's actual story reading size. */
+.app-shell :is(.add-dialog,.move-dialog,.cms-dialog){font-size:var(--story-reading-size,16px)}
+.app-shell :is(.add-dialog,.move-dialog,.cms-dialog) :is(p,label,input,select,textarea,button,summary,li,small,option,output,h3,h4){font-size:var(--story-reading-size,16px)!important}
+.app-shell :is(.add-dialog-heading,.move-dialog-heading,.cms-header)>button{font-size:27px!important}

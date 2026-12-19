@@ -5,6 +5,7 @@ import { dismissRejectedStory, pendingRejectedStories } from './rejectedReview.j
 import { viennaWallTimeToIso } from './viennaTime.js';
 import { recordEditorialRejection } from './editorialLearning.js';
 import DeleteReasonPicker from './DeleteReasonPicker.jsx';
+import { DIRECTLY_UNDER_SECTION, approvedRejectedPlacement, validRejectedPlacement } from './rejectedPlacement.js';
 
 const initialPlacement = config => ({ sectionId: config.sections.find(section => section.id === 'Miscellaneous')?.id || config.sections[0]?.id || '', subsection: '', country: '', publishedAt: '' });
 
@@ -31,7 +32,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
     try {
       const parts = placement.publishedAt?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
       const publishedAt = parts ? viennaWallTimeToIso(...parts.slice(1).map(Number)) : item.publishedAt;
-      await onApprove(item, { ...placement, publishedAt }, draft.checkedAt);
+      await onApprove(item, approvedRejectedPlacement({ ...placement, publishedAt }), draft.checkedAt);
       setMessage(`Approved “${item.title}”. Saving for everyone…`);
     } catch (failure) { setError(failure.message); }
     finally { setBusyId(''); }
@@ -47,9 +48,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
       const placement = { ...initialPlacement(config), ...placements[item.id] };
       const section = config.sections.find(entry => entry.id === placement.sectionId);
       const countries = [...new Set([...(MISCELLANEOUS_COUNTRIES[placement.subsection] || []), ...(config.customCountries?.[placement.subsection] || [])])];
-      const valid = section?.visible && placement.subsection && section.subsections.includes(placement.subsection)
-        && Number.isFinite(Date.parse(placement.publishedAt || item.publishedAt))
-        && (section.id !== 'Miscellaneous' || !placement.country || countries.includes(placement.country));
+      const valid = validRejectedPlacement(section, { ...placement, publishedAt: placement.publishedAt || item.publishedAt }, countries);
       const href = /^https:\/\//i.test(item.url || '') ? item.url : '';
       return <article key={item.id} className="rejected-review-card">
         <DeleteReasonPicker title={item.title} buttonTitle="Delete story from review" disabled={Boolean(busyId)} onDelete={reason => { setConfig(current => dismissRejectedStory(recordEditorialRejection(current, item, reason), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. Reason: ${reason}.`); }}/>
@@ -58,8 +57,8 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
         <div className="cms-fields rejected-review-fields">
           <div className="rejected-review-selects">
             <label>Section<select value={placement.sectionId} onChange={event => updatePlacement(item.id, { sectionId: event.target.value, subsection: '', country: '' })}>{config.sections.filter(entry => entry.id !== 'Lead stories').map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></label>
-            <label>Subsection<select value={placement.subsection} onChange={event => updatePlacement(item.id, { subsection: event.target.value, country: '' })}><option value="">Choose subsection</option>{(section?.subsections || []).map(name => <option key={name} value={name}>{name}</option>)}</select></label>
-            <label>{placement.subsection === 'INTERNATIONAL ORGANISATIONS' ? 'Organisation' : 'Country'}<select value={placement.country} onChange={event => updatePlacement(item.id, { country: event.target.value })} disabled={section?.id !== 'Miscellaneous' || !placement.subsection}><option value="">Directly under subsection</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+            <label>Subsection / country<select value={placement.subsection} onChange={event => updatePlacement(item.id, { subsection: event.target.value, country: '' })}><option value="">Choose subsection or country</option><option value={DIRECTLY_UNDER_SECTION}>Directly under section</option>{(section?.subsections || []).map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+            <label>Country / organisation<select value={placement.country} onChange={event => updatePlacement(item.id, { country: event.target.value })} disabled={section?.id !== 'Miscellaneous' || !placement.subsection || placement.subsection === DIRECTLY_UNDER_SECTION}><option value="">Directly under subsection</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
           </div>
           <div className="rejected-review-details"><label>Publication date and time<input type="datetime-local" value={placement.publishedAt || (Number.isFinite(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleString('sv-SE', { timeZone: 'Europe/Vienna' }).replace(' ', 'T').slice(0, 16) : '')} onChange={event => updatePlacement(item.id, { publishedAt: event.target.value })}/></label><button type="button" className="cms-primary" disabled={!valid || !href || Boolean(busyId)} onClick={() => approve(item, placement)}>Approve</button></div>
         </div>

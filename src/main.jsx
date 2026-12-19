@@ -923,7 +923,7 @@ function App() {
     const url = String(item.url || '');
     if (!/^https:\/\//i.test(url) || !item.title || !item.sourceName) throw new Error('This rejected story needs an original HTTPS URL, headline and agency.');
     const section = siteConfig.sections.find(entry => entry.id === placement.sectionId && entry.visible);
-    if (!section || !section.subsections.includes(placement.subsection)) throw new Error('Choose a valid section and subsection.');
+    if (!section || (placement.subsection && !section.subsections.includes(placement.subsection))) throw new Error('Choose a valid section and subsection or place the story directly under its section.');
     if (!Number.isFinite(Date.parse(placement.publishedAt))) throw new Error('Enter a valid publication date.');
     if (siteConfig.customArticles.length >= 100) throw new Error('The update has reached its 100 added-story limit.');
     const key = canonicalArticleUrl(url);
