@@ -6,7 +6,7 @@ export const DELETE_REASONS = [
   ['Duplicate', 'Another story with similar or the same content exists in this DNU'],
   ['Already covered', 'Already reported in a previous update'],
   ['Outdated', 'Old news'],
-  ['Video, audio - not printed material.', 'Video or audio rather than a printed article'],
+  ['Video, photo, audio', 'Not printed material'],
   ['Opinion, analysis', 'Opinion or analytical piece, or feature article']
 ];
 
