@@ -173,8 +173,20 @@ test('local sources do not place foreign events under their home countries', () 
   const { articles, rejected } = adaptSelectedArticles(sources.map(([titleName, domain, country, title]) => item(title, {
     source: titleName, sourceDomain: domain, link: `https://${domain}/article`, category: 'South Caucasus Region', country
   })), new Set(), [...registry, ...registryWithSources]);
-  assert.equal(articles.length, 0);
-  assert.equal(rejected.length, 3);
+  assert.equal(articles.length + rejected.length, 3);
+  assert.ok(articles.every(article => !['Azerbaijan', 'Moldova', 'Serbia / Kosovo'].includes(article.subsection)));
+});
+
+test('unlisted outlets are eligible and their headlines determine placement', () => {
+  const { articles, rejected } = adaptSelectedArticles([
+    item('Albania parliament approves new security agreement', { source: 'New Public News', sourceDomain: 'newpublicnews.example', link: 'https://newpublicnews.example/albania-security', category: 'South Caucasus Region', country: 'Azerbaijan' }),
+    item('Kazakhstan parliament approves new security agreement', { source: 'Baku News', sourceDomain: 'bakunews.az', link: 'https://bakunews.az/kazakhstan-security', category: 'South Caucasus Region', country: 'Azerbaijan' })
+  ], new Set(), registry);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(articles.map(article => [article.sourceName, article.sectionId, article.subsection]), [
+    ['New Public News', 'South Eastern Europe', 'Albania'],
+    ['Baku News', 'Central Asia', 'Kazakhstan']
+  ]);
 });
 
 test('approved regional coverage and named international placements are retained', () => {

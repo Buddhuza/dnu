@@ -18,6 +18,7 @@ import { extractIndependentLiveBlogEntries, isIndependentLiveBlog } from './inde
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
 import { findFreeReprint } from './freeReprints.js';
+import { publicArticleUrl } from '../server/importArticle.js';
 
 const root = new URL('../', import.meta.url);
 ensureCollectionData();
@@ -78,11 +79,10 @@ function xmlElement($, node){
     getAttribute:name=>node.attribs[name] ? {getValue:()=>node.attribs[name]} : null};
 }
 function trustedPublisher(url) {
-  const parsed = new URL(url);
-  return ['https:', 'http:'].includes(parsed.protocol) && !parsed.username && !parsed.password && !parsed.port && registry.some(s => parsed.hostname === s.domain || parsed.hostname.endsWith('.' + s.domain));
+  return Boolean(publicArticleUrl(url));
 }
 async function request(url, publisherPage = false){
-  if (publisherPage && !trustedPublisher(url)) throw Error('Publisher domain outside catalogue');
+  if (publisherPage && !trustedPublisher(url)) throw Error('Unsafe publisher URL');
   const response=await fetch(url,{redirect:publisherPage?'error':'follow',signal:AbortSignal.timeout(10000),headers:{'User-Agent':'DNU news collector/1.0'}});
   if(!response.ok) throw Error('HTTP '+response.status);
   const chunks=[];let size=0;

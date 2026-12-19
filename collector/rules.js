@@ -118,8 +118,8 @@ function countryFor_Prior11_(it){
   hits.sort(function(a,b){var ma=h.match(COUNTRY_PATTERNS[a]),mb=h.match(COUNTRY_PATTERNS[b]);return (ma?ma.index:999)-(mb?mb.index:999);});return hits[0];
  }
  hits=countryHits_(d);if(hits.length&&!FOREIGN_SUBJECT.test(h))return hits[0];
- // Use publisher location only for an otherwise local domestic headline.
- return COUNTRY_TO_DESK[it.sourceCountry]&&!FOREIGN_SUBJECT.test(h)&&!/\b(nato|european union|united nations|un security council)\b/i.test(h)?it.sourceCountry:'';
+ // Publisher origin is not evidence of the story's subject.
+ return '';
 }
 
 function remit_Prior11_(it){
