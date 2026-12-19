@@ -189,6 +189,18 @@ test('unlisted outlets are eligible and their headlines determine placement', ()
   ]);
 });
 
+test('collector falls back to a named city in the headline', () => {
+  const { articles, rejected } = adaptSelectedArticles([
+    item('Sarajevo court orders security inquiry after minister detained', { source: 'New Public News', sourceDomain: 'newpublicnews.example', link: 'https://newpublicnews.example/sarajevo-inquiry', category: 'South Caucasus Region', country: 'Azerbaijan' }),
+    item('Bishkek lawmakers approve new defence agreement', { source: 'New Public News', sourceDomain: 'newpublicnews.example', link: 'https://newpublicnews.example/bishkek-agreement', category: 'South Caucasus Region', country: 'Azerbaijan' })
+  ], new Set(), registry);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(articles.map(article => [article.sectionId, article.subsection]), [
+    ['South Eastern Europe', 'Bosnia and Herzegovina'],
+    ['Central Asia', 'Kyrgyzstan']
+  ]);
+});
+
 test('approved regional coverage and named international placements are retained', () => {
   const cases = [
     ['Belsat', 'belsat.eu', 'Belarus', 'Lukashenka confirms US raised issue of replenishing political prisoner exchange fund', 'Eastern Europe', 'Belarus', ''],

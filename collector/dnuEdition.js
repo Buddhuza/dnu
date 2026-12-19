@@ -7,6 +7,7 @@ import { stripFeedTeaser } from '../src/feedHeadline.js';
 import { conciseDnuSummary } from '../src/conciseSummary.js';
 import { ukraineAttackPlacement } from '../src/storyPlacement.js';
 import { matchingEditorialDecision } from '../src/editorialLearning.js';
+import { headlinePlaceFromText } from '../src/weekendPlacement.js';
 
 const routineOrMalformed = /\b(?:bus.truck collision|bus crash|passenger train collision|road accident|highway pileup|motorway pileup|sudden cardiac arrest|child support|film[s]? produced|gas prices|f.gas emissions|Conservation Fund buys|buried today|heart attack in prison|transportation expenses reimbursement|died in (?:a |the )?crash|exhibition on political prisoners|currency dealer|transport, communications sector grows|natural gas production plan|Iran war oil shock drives dip in global emissions|letter of condolence|prime minister.s questions session scheduled|anniversary of the anti.communist revolution|conference on ensuring children.s access to justice|healthcare, tariffs|on priorities of new|on life after release|pay tribute)\b/i;
 const headlineArtefact = /^(?:\W*\d{1,2}:\d{2}\s+\d{1,2}[./]\d{1,2}[./]20\d{2}\s+|\W*\d+\s+(?:hours?|days?)\s+ago\s+)/i;
@@ -110,7 +111,7 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
     const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base);
     const proposed = learnedPlacement || principalHeadlinePlacement(title, source?.name || sourceName, summary, item.link) || (usActor.test(title) && /\b(?:Iran|Iranian|impeach|defence|defense|Pentagon|war|sanction|strikes?|Nvidia|FBI|Putin|Russia|Ukraine)\b/i.test(title)
       ? { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' }
-      : articlePlacement({}, title, summary));
+      : articlePlacement({}, title, summary) || headlinePlaceFromText(title));
     const placement = learnedPlacement || proposed && (proposed.sectionId !== 'Miscellaneous' || MISCELLANEOUS_COUNTRIES[proposed.subsection]?.includes(proposed.country))
       ? proposed : articlePlacement({}, title, summary);
     const malformed = routineOrMalformed.test(title) || title.length > 180 || title.split(/\s+/).length < 4

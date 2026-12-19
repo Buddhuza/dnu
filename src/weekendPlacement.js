@@ -123,6 +123,10 @@ function headlineLocation(title, row) {
   return found[0].place;
 }
 
+export function headlinePlaceFromText(title) {
+  return headlineLocation(String(title || ''), {});
+}
+
 export function weekendPlacementForRow(row, suggested = {}) {
   const title = String(row.heading || '').trim();
   const attackedUkraine = ukraineAttackPlacement(title);
