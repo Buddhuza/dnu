@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export const DELETE_REASONS = [
-  ['not relevant', 'Country not covered in DNU, or unrelated to security or politics'],
-  ['wrong source', 'This source should not be used to cover this country'],
-  ['duplicate', 'Another story with similar or the same content exists in this DNU'],
-  ['already covered', 'Already reported in a previous update'],
-  ['outdated', 'Old news'],
-  ['too broad', 'Not focused on particular news'],
-  ['opinion, analysis', 'Opinion or analytical piece, or feature article']
+  ['Not relevant', 'Country not covered in DNU, or unrelated to security or politics'],
+  ['Wrong source', 'This source should not be used to cover this country'],
+  ['Duplicate', 'Another story with similar or the same content exists in this DNU'],
+  ['Already covered', 'Already reported in a previous update'],
+  ['Outdated', 'Old news'],
+  ['Video, audio - not printed material.', 'Video or audio rather than a printed article'],
+  ['Opinion, analysis', 'Opinion or analytical piece, or feature article']
 ];
 
 export default function DeleteReasonPicker({ title, onDelete, buttonClass = 'import-placement-delete', disabled = false, buttonTitle = 'Delete story' }) {

@@ -308,12 +308,12 @@
 .delete-reason-control.is-open{z-index:20}
 .import-placement-item>.delete-reason-control,.rejected-review-card>.delete-reason-control{position:absolute;top:9px;right:9px;width:30px;height:30px}
 .delete-reason-control>.import-placement-delete{position:static}
-.delete-reason-popover{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:min(220px,calc(100vw - 42px));padding:8px;border:1px solid #9db8cb;border-radius:7px;background:var(--site-surface,#fff);color:var(--site-text,#182a36);box-shadow:0 10px 24px #102e4260;font-family:inherit;font-size:var(--story-reading-size,16px);line-height:1.15;font-weight:400;text-align:left}
+.delete-reason-popover{position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:max-content;max-width:calc(100vw - 42px);padding:8px;border:1px solid #9db8cb;border-radius:7px;background:var(--site-surface,#fff);color:var(--site-text,#182a36);box-shadow:0 10px 24px #102e4260;font-family:inherit;font-size:var(--story-reading-size,16px);line-height:1.15;font-weight:400;text-align:left}
 .story-edit-tools .delete-reason-popover{left:0;right:auto}
 .import-placement-item>.delete-reason-control .delete-reason-popover,.rejected-review-card>.delete-reason-control .delete-reason-popover{top:0;right:calc(100% + 6px)}
 @media(max-width:600px){.import-placement-item>.delete-reason-control .delete-reason-popover,.rejected-review-card>.delete-reason-control .delete-reason-popover{top:calc(100% + 6px);right:0}}
 .delete-reason-popover p{margin:0 0 6px!important;font-family:inherit!important;font-size:var(--story-reading-size,16px)!important;line-height:1.15!important;font-weight:600!important;color:inherit!important}
-.delete-reason-options{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.delete-reason-options{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;text-align:left}
 .delete-reason-popover .delete-reason-options button,.delete-reason-popover form button{width:100%;height:auto;min-height:25px;padding:3px 6px;border:1px solid #a9c5d5;border-radius:4px;background:#e6f3fb;color:#123e60;font-family:inherit!important;font-size:var(--story-reading-size,16px)!important;line-height:1.15!important;font-weight:400!important;text-align:left;white-space:normal}
 .delete-reason-popover .delete-reason-options button:hover,.delete-reason-popover form button:hover{background:#c9e6f5}
 .delete-reason-popover form{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin-top:5px}

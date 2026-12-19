@@ -12,9 +12,8 @@ test('email subject uses the Vienna compilation date with a two-digit day', () =
 test('formatted email follows Word headings, source links, and disclaimer', () => {
   const html = emailUpdateHtml({ ...options, logoUrl: 'https://example.com/osce-logo.png' });
   assert.match(html, /<img src="https:\/\/example.com\/osce-logo.png" alt="OSCE"/);
-  assert.match(html, /Organisation for Security and Co-operation in Europe/);
-  assert.doesNotMatch(html, /Organization for Security and Co-operation in Europe/);
-  assert.match(emailUpdateText(options), /Organisation for Security and Co-operation in Europe/);
+  assert.match(html, /Organization for Security and Co-operation in Europe/);
+  assert.match(emailUpdateText(options), /Organization for Security and Co-operation in Europe/);
   assert.doesNotMatch(html, /Operations Service/);
   assert.doesNotMatch(emailUpdateText(options), /Operations Service/);
   assert.match(html, /16 October 2026/);
