@@ -821,7 +821,7 @@
 .app-shell:not([data-mode="dark"]) .topbar{
   color:#fff;
   border-bottom:1px solid #78badf;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#003b71) 76%,#253b4b 24%) 0%,#286e99 28%,#3385b4 58%,#49a7e0 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#003b71) 76%,#253b4b 24%) 0%,#1a5d89 34%,#307fb1 67%,#49a7e0 100%);
 }
 .app-shell .topbar .brand-text h1,.app-shell .topbar .header-date{color:#fff}
 .app-shell .topbar .header-date-value{opacity:.86}
@@ -1036,7 +1036,7 @@
 }
 
 /* A diagonal masthead gradient and slightly more compact reading controls. */
-.app-shell[data-mode="dark"] .topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#102634) 90%,white 10%) 0%,#294b61 32%,#365a70 100%)}
+.app-shell[data-mode="dark"] .topbar{background:linear-gradient(180deg,color-mix(in srgb,var(--header-top-color,#102634) 90%,white 10%) 0%,#27475d 34%,#304f65 67%,#365a70 100%)}
 @media(min-width:701px){
   .app-shell .daily-section h3{font-size:clamp(20px,calc(var(--section-heading-size,26px) * .9),33px)}
   .app-shell .daily-section-nav a{min-height:39px}
