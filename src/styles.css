@@ -1084,3 +1084,5 @@
 .daily-downloads .daily-action svg.transfer-icon{stroke-width:2.5}
 /* Keep Scrape news compact while leaving the import controls usable. */
 .app-shell .scrape-dialog{width:min(100%,520px)}
+/* Narrow chevrons stay optically centered inside the date controls. */
+.app-shell .topbar .edition-date-arrows button svg{display:block;width:.82em;height:.82em;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
