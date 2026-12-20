@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { adaptSelectedArticles, dedupeNativeEvents, limitBelarusStateAgency } from './dnuEdition.js';
+import { recordAddedArticle } from '../src/editorialLearning.js';
+import { defaultSiteConfig } from '../src/siteConfig.js';
 
 const registry = [{ id: 'source-83', domain: 'bbc.com', name: 'BBC' }];
 const item = (title, extras = {}) => ({
@@ -9,6 +11,14 @@ const item = (title, extras = {}) => ({
   link: 'https://bbc.com/' + encodeURIComponent(title), category: 'International', country: '',
   articleBody: 'Ministers discussed security arrangements and agreed to hold further talks next month. '.repeat(5),
   ...extras
+});
+
+test('added article topic can place a later article without a location clue', () => {
+  const added = { title: 'Serbia investigates factory explosion after blast', sourceName: 'BBC', url: 'https://bbc.com/earlier',
+    sectionId: 'South Eastern Europe', subsection: 'Serbia', country: '' };
+  const learning = recordAddedArticle(defaultSiteConfig(), added).editorialLearning;
+  const result = adaptSelectedArticles([item('Factory explosion investigation after blast')], new Set(), registry, learning);
+  assert.equal(result.articles[0]?.subsection, 'Serbia');
 });
 
 test('AA covers the brief while Trend stays within Azerbaijan and Central Asia', () => {

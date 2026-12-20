@@ -6,7 +6,7 @@ import { adaptSelectedArticles, dedupeNativeEvents, limitBelarusStateAgency } fr
 import { selectWeekendStories, ensureUkraineWarLeads } from '../src/weekendEdition.js';
 import { collectionDataPath, ensureCollectionData } from '../server/dataDirectory.js';
 import { loadEditorialLearning } from './loadEditorialLearning.js';
-import { matchingEditorialDecision } from '../src/editorialLearning.js';
+import { matchingAddedTopic, matchingEditorialDecision } from '../src/editorialLearning.js';
 import { extractDwLiveBlogEntries, isDwLiveBlog } from './dwLiveBlog.js';
 import { extractSkyLiveBlogEntries, SKY_UKRAINE_LIVE_URL, SKY_UKRAINE_LIVE_FEED } from './skyLiveBlog.js';
 import { extractCbsLiveBlogEntries, isCbsLiveBlog } from './cbsLiveBlog.js';
@@ -272,7 +272,8 @@ const inWindow = distinct.filter(x=>Date.parse(x.published)>=+window.start && Da
 const selected=selectArticles_(inWindow);
 const selectedUrls = new Set(selected.map(item => item.link));
 for (const item of inWindow) {
-  if (selectedUrls.has(item.link) || matchingEditorialDecision(item, editorialLearning)?.action !== 'approve') continue;
+  if (selectedUrls.has(item.link) || (matchingEditorialDecision(item, editorialLearning)?.action !== 'approve'
+    && !matchingAddedTopic(item, editorialLearning))) continue;
   selected.push(item);
   selectedUrls.add(item.link);
 }

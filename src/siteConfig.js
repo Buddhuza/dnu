@@ -203,6 +203,9 @@ export function normalizeSiteConfig(input, articles = []) {
       const title = clean(item?.title, '', 400).trim();
       if (!url || !title || !['approve', 'reject'].includes(item.action)) return [];
       return [{ action: item.action, title, url, sourceName: clean(item.sourceName, '', 100),
+        origin: item.action === 'approve' && item.origin === 'add' ? 'add' : '',
+        topicTerms: item.action === 'approve' && item.origin === 'add' && Array.isArray(item.topicTerms)
+          ? item.topicTerms.filter(term => typeof term === 'string' && /^[a-z0-9]{3,30}$/.test(term)).slice(0, 24) : [],
         reason: item.action === 'reject' ? clean(item.reason, '', 300).trim() : '',
         sectionId: item.action === 'approve' && sectionIds.has(item.sectionId) ? item.sectionId : '',
         subsection: item.action === 'approve' ? clean(item.subsection, '', 100) : '',

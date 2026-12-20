@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultSiteConfig, normalizeSiteConfig } from './siteConfig.js';
-import { matchingEditorialDecision, recordEditorialDecision, recordEditorialRejection } from './editorialLearning.js';
+import { matchingAddedTopic, matchingEditorialDecision, recordAddedArticle, recordEditorialDecision, recordEditorialRejection } from './editorialLearning.js';
+
+test('added stories teach topic and placement across sources without matching unrelated stories', () => {
+  const added = { title: 'Serbia investigates factory explosion near Belgrade', sourceName: 'BBC', url: 'https://bbc.com/factory',
+    sectionId: 'South Eastern Europe', subsection: 'Serbia', country: '' };
+  const config = normalizeSiteConfig(recordAddedArticle(defaultSiteConfig(), added));
+  const decision = config.editorialLearning[0];
+  assert.equal(decision.origin, 'add');
+  assert.deepEqual([decision.sectionId, decision.subsection], ['South Eastern Europe', 'Serbia']);
+  assert.equal(matchingAddedTopic({ title: 'Belgrade factory explosion investigation expands', sourceName: 'Reuters' }, config.editorialLearning)?.subsection, 'Serbia');
+  assert.equal(matchingAddedTopic({ title: 'Serbia parliament debates election law', sourceName: 'Reuters' }, config.editorialLearning), null);
+  assert.equal(matchingEditorialDecision({ title: added.title, sourceName: 'Reuters' }, config.editorialLearning)?.action, 'approve');
+});
 
 test('approval learns a placement and survives shared settings normalization', () => {
   const article = { title: 'Turkmen parliament and Russian Federation Council sign 2027 cooperation plan', sourceName: 'Interfax', url: 'https://interfax.com/story' };
