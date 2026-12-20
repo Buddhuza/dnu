@@ -321,13 +321,13 @@ export function addCustomArticleInConfig(config, article, { createSubsection = f
   const section = config.sections.find(item => item.id === article.sectionId && item.visible);
   const subsection = String(article.subsection || '').trim().slice(0, 100);
   const country = article.sectionId === 'Miscellaneous' ? String(article.country || '').trim().slice(0, 100) : '';
-  if (!section || !subsection || (article.sectionId === 'Miscellaneous' && !country) ||
+  if (!section ||
     (section.id === 'Lead stories' && !section.subsections.includes(subsection)) ||
-    (!section.subsections.includes(subsection) && !createSubsection) ||
+    (subsection && !section.subsections.includes(subsection) && !createSubsection) ||
     (!article.manualOverride && blockedPlacementReason(article, { sectionId: section.id, subsection, country })) ||
     (!article.manualOverride && config.customArticles.some(item => canonicalArticleUrl(item.url) === canonicalArticleUrl(article.url)))) return config;
   const alphabetical = new Intl.Collator('en', { sensitivity: 'base', ignorePunctuation: true });
-  const sections = !section.subsections.includes(subsection)
+  const sections = subsection && !section.subsections.includes(subsection)
     ? config.sections.map(item => item.id === section.id ? { ...item, subsections: [...item.subsections, subsection].sort(alphabetical.compare) } : item)
     : config.sections;
   const knownCountries = [...(MISCELLANEOUS_COUNTRIES[subsection] || []), ...(config.customCountries?.[subsection] || [])];

@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { defaultSiteConfig, normalizeSiteConfig, displaySiteContent, displaySources, moveArticleInConfig, toggleLeadStoryInConfig, clearCustomArticlesInConfig } from './siteConfig.js';
+import { defaultSiteConfig, normalizeSiteConfig, displaySiteContent, displaySources, moveArticleInConfig, toggleLeadStoryInConfig, clearCustomArticlesInConfig, addCustomArticleInConfig } from './siteConfig.js';
+
+test('Add article accepts placement directly under a section or subsection', () => {
+  const initial = defaultSiteConfig([]);
+  const base = { title: 'Regional security meeting', sourceName: 'Agency', url: 'https://example.com/security', manualOverride: true, sectionId: 'Miscellaneous' };
+  const section = addCustomArticleInConfig(initial, { ...base, subsection: '', country: '' });
+  assert.equal(section.customArticles.at(-1).subsection, '');
+  const subsection = addCustomArticleInConfig(section, { ...base, url: 'https://example.com/security-2', subsection: 'MIDDLE EAST / NORTH AFRICA', country: '' });
+  assert.equal(subsection.customArticles.at(-1).country, '');
+});
 import { MISCELLANEOUS_COUNTRIES } from './newsSections.js';
 import { duplicateGroups } from './storyDuplicates.js';
 
