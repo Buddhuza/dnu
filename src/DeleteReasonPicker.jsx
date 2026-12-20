@@ -1,16 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { DELETE_REASONS, orderedDeleteReasons } from './deleteReasonOrder.js';
 
-export const DELETE_REASONS = [
-  ['Not relevant', 'Country not covered in DNU, or unrelated to security or politics'],
-  ['Wrong source', 'This source should not be used to cover this country'],
-  ['Duplicate', 'Another story with similar or the same content exists in this DNU'],
-  ['Already covered', 'Already reported in a previous update'],
-  ['Outdated', 'Old news'],
-  ['Video, photo, audio', 'Not printed material'],
-  ['Opinion, analysis', 'Opinion or analytical piece, or feature article']
-];
+export { DELETE_REASONS };
 
-export default function DeleteReasonPicker({ title, onDelete, buttonClass = 'import-placement-delete', disabled = false, buttonTitle = 'Delete story' }) {
+export default function DeleteReasonPicker({ title, onDelete, editorialLearning = [], buttonClass = 'import-placement-delete', disabled = false, buttonTitle = 'Delete story' }) {
   const [open, setOpen] = useState(false);
   const [customReason, setCustomReason] = useState('');
   const root = useRef(null);
@@ -31,7 +24,7 @@ export default function DeleteReasonPicker({ title, onDelete, buttonClass = 'imp
     <button type="button" className={buttonClass} aria-label={`Delete story: ${title}`} aria-expanded={open} title={buttonTitle} disabled={disabled} onClick={() => setOpen(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v6m4-6v6"/></svg></button>
     {open && <div className="delete-reason-popover" role="group" aria-label={`Reason for deleting ${title}`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}>
       <p>Why delete this story?</p>
-      <div className="delete-reason-options">{DELETE_REASONS.map(([reason, meaning]) => <button type="button" key={reason} title={meaning} aria-label={`${reason}: ${meaning}`} onClick={() => choose(reason)}>{reason}</button>)}</div>
+      <div className="delete-reason-options">{orderedDeleteReasons(editorialLearning).map(([reason, meaning]) => <button type="button" key={reason} title={meaning} aria-label={`${reason}: ${meaning}`} onClick={() => choose(reason)}>{reason}</button>)}</div>
       <form onSubmit={event => { event.preventDefault(); choose(customReason); }}><input aria-label="Other reason" placeholder="Enter your reason" maxLength={300} value={customReason} onChange={event => setCustomReason(event.target.value)}/><button type="submit" disabled={!customReason.trim()}>Delete</button></form>
     </div>}
   </div>;

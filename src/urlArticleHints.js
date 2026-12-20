@@ -61,6 +61,13 @@ function decodeHtml(value) {
   }).replace(/\s+/g, ' ').trim();
 }
 
+function visibleHeadline(html) {
+  const page = String(html || '').slice(0, 500_000);
+  const article = page.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
+  const heading = (article || page).match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
+  return decodeHtml(String(heading || '').replace(/<[^>]*>/g, ' '));
+}
+
 export function articleHintsFromHtml(html) {
   const tags = String(html || '').slice(0, 250_000).match(/<meta\b[^>]*>/gi) || [];
   const metadata = new Map();
@@ -70,7 +77,7 @@ export function articleHintsFromHtml(html) {
     if (key && attributes.get('content')) metadata.set(key, attributes.get('content'));
   }
   const titleTag = String(html || '').slice(0, 250_000).match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '';
-  const title = cleanHeadlinePrefix(metadata.get('og:title') || metadata.get('twitter:title') || decodeHtml(titleTag));
+  const title = visibleHeadline(html) || metadata.get('og:title') || metadata.get('twitter:title') || decodeHtml(titleTag);
   const description = metadata.get('og:description') || metadata.get('description') || '';
   const suggested = description.toLowerCase().replace(/[^a-z0-9]/g, '') === title.toLowerCase().replace(/[^a-z0-9]/g, '') ? '' : conciseDnuSummary(description, title);
   const summary = suggested.split(/\s+/).length <= 25 && !suggested.endsWith('?') ? suggested : '';

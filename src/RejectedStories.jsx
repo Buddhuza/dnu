@@ -51,7 +51,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
       const valid = validRejectedPlacement(section, { ...placement, publishedAt: placement.publishedAt || item.publishedAt }, countries);
       const href = /^https:\/\//i.test(item.url || '') ? item.url : '';
       return <article key={item.id} className="rejected-review-card">
-        <DeleteReasonPicker title={item.title} buttonTitle="Delete story from review" disabled={Boolean(busyId)} onDelete={reason => { setConfig(current => dismissRejectedStory(recordEditorialRejection(current, item, reason), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. Reason: ${reason}.`); }}/>
+        <DeleteReasonPicker title={item.title} editorialLearning={config.editorialLearning} buttonTitle="Delete story from review" disabled={Boolean(busyId)} onDelete={reason => { setConfig(current => dismissRejectedStory(recordEditorialRejection(current, item, reason), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. Reason: ${reason}.`); }}/>
         <h4>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{item.title}</a> : item.title}</h4>
         <p className="rejected-review-meta"><strong>{item.sourceName || 'Unknown agency'}</strong> · {item.reason || 'No reason recorded'}</p>
         <div className="cms-fields rejected-review-fields">

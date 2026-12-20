@@ -20,7 +20,12 @@ test('well-known publisher hostnames supply a useful agency name across domains'
 
 test('permitted publisher metadata can supply a headline, description and date directly', async () => {
   const html = '<html><head><meta content="Exclusive: NATO ministers agree new border plan" property="og:title"><meta name="description" content="The ministers will meet in Brussels next month to review the security measures."><meta property="og:site_name" content="Example News"><meta property="article:published_time" content="2026-10-30T09:00:00Z"></head></html>';
-  assert.deepEqual(articleHintsFromHtml(html), { title: 'NATO ministers agree new border plan', sourceName: 'Example News', summary: 'The ministers will meet in Brussels next month to review the security measures', date: '2026-10-30' });
+  assert.deepEqual(articleHintsFromHtml(html), { title: 'Exclusive: NATO ministers agree new border plan', sourceName: 'Example News', summary: 'The ministers will meet in Brussels next month to review the security measures', date: '2026-10-30' });
   const hints = await articleHintsFromPage('https://example.com/article', async () => new Response(html, { headers: { 'content-type': 'text/html' } }));
-  assert.equal(hints.title, 'NATO ministers agree new border plan');
+  assert.equal(hints.title, 'Exclusive: NATO ministers agree new border plan');
+});
+
+test('publisher article heading takes precedence over a different social headline', () => {
+  const html = '<meta property="og:title" content="Short social teaser"><h1>Site banner</h1><article><h1>Original <em>publisher</em> headline &amp; detail</h1></article>';
+  assert.equal(articleHintsFromHtml(html).title, 'Original publisher headline & detail');
 });

@@ -8,7 +8,7 @@ const NEW = '__create_new__';
 const DIRECT = '__directly_under_section__';
 const DIRECT_SUBSECTION = '__directly_under_subsection__';
 
-function PlacementChooser({ item, sections, customCountries, onApply, onDelete }) {
+function PlacementChooser({ item, sections, customCountries, editorialLearning, onApply, onDelete }) {
   const hint = item.suggested || {};
   const initialSectionKnown = sections.some(section => section.id === hint.sectionId);
   const [sectionId, setSectionId] = useState(initialSectionKnown ? hint.sectionId : '');
@@ -34,7 +34,7 @@ function PlacementChooser({ item, sections, customCountries, onApply, onDelete }
   const valid = chosenSection && (direct || chosenSubsection) && (chosenSection !== 'Miscellaneous' || direct || directlyUnderSubsection || chosenCountry);
 
   return <li className="import-placement-item">
-    <DeleteReasonPicker title={item.title} buttonTitle="Delete story from this import" onDelete={reason => onDelete(item.row, reason)}/>
+    <DeleteReasonPicker title={item.title} editorialLearning={editorialLearning} buttonTitle="Delete story from this import" onDelete={reason => onDelete(item.row, reason)}/>
     <strong><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></strong><span>{item.sourceName} · row {item.row}</span>
     {item.reason && <p role="alert">{item.reason}. Choose another placement.</p>}
     <div className="import-placement-controls">
@@ -220,7 +220,7 @@ export default function ImportSpreadsheetDialog({ sections = [], customCountries
         {result.cacheWarning && <p className="import-spreadsheet-note">{result.cacheWarning}</p>}
         {sheetName.endsWith('_Audit') && <p className="import-spreadsheet-note">Audit includes candidates rejected by the source script’s selection rules. Review these stories before using them in the update.</p>}
         {result.tablePreview && <div className="import-technical-preview"><p>This tab has no importable article columns. Its first rows are shown below.</p><table><tbody>{result.tablePreview.map((row, index) => <tr key={index}>{row.slice(0, 8).map((value, column) => <td key={column} title={String(value ?? '').slice(0, 500)}>{String(value ?? '').slice(0, 120)}</td>)}</tr>)}</tbody></table></div>}
-        {result.needsPlacement.length > 0 && <details open className="import-placement-review"><summary>Place {result.needsPlacement.length} stories before importing</summary><ul>{result.needsPlacement.map(item => <PlacementChooser key={item.row} item={item} sections={sections} customCountries={customCountries} onApply={applyPlacement} onDelete={deleteStory}/>)}</ul></details>}
+        {result.needsPlacement.length > 0 && <details open className="import-placement-review"><summary>Place {result.needsPlacement.length} stories before importing</summary><ul>{result.needsPlacement.map(item => <PlacementChooser key={item.row} item={item} sections={sections} customCountries={customCountries} editorialLearning={editorialLearning} onApply={applyPlacement} onDelete={deleteStory}/>)}</ul></details>}
         {result.skipped.length > 0 && <details><summary>Skipped rows</summary><ul>{result.skipped.map(item => <li key={`${item.row}-${item.reason}`}>Row {item.row}: {item.reason}</li>)}</ul></details>}
       </div>}
       <div className="add-dialog-actions">
