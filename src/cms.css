@@ -255,3 +255,7 @@
   .address-book-row{grid-template-columns:22px minmax(0,1fr) auto;gap:4px}
   .address-book-row .cms-danger{grid-column:3}
 }
+.archive-list { display: grid; gap: 8px; }
+.archive-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #edf6fc; border: 1px solid #c5ddec; border-radius: 6px; }
+.archive-row strong { margin-right: auto; }
+.archive-row button { border: 1px solid #81b0d1; border-radius: 5px; background: #fff; color: #06477a; padding: 5px 8px; cursor: pointer; }

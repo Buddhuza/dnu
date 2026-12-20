@@ -6,6 +6,8 @@ import preparedSources from '../sources.json';
 import publishedSiteConfig from '../data/site-config.json';
 import SiteManager from './SiteManager.jsx';
 import NativeCollection from './NativeCollection.jsx';
+import EditionCalendar from './EditionCalendar.jsx';
+import { editionDateKey, listArchives, loadArchive, saveArchive, unlockArchive } from './editionArchive.js';
 import AddArticlesDialog from './AddArticlesDialog.jsx';
 import ImportSpreadsheetDialog from './ImportSpreadsheetDialog.jsx';
 import EditorLoginDialog from './EditorLoginDialog.jsx';
@@ -103,6 +105,13 @@ function App() {
   const [compiledAt, setCompiledAt] = useState(() => sharedEnabled ? null : readStored(importedUpdateKey, null)?.checkedAt || preparedUpdate.checkedAt || new Date().toISOString());
   const [config, setConfig] = useState(null);
   const [daily, setDaily] = useState(() => sharedEnabled ? null : readStored(importedUpdateKey, null));
+  const [archives, setArchives] = useState([]);
+  const [activeArchive, setActiveArchive] = useState(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [clearPromptOpen, setClearPromptOpen] = useState(false);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const liveBackupRef = useRef(null);
+  const archiveActiveRef = useRef(false);
   const [importedMode, setImportedMode] = useState(() => !sharedEnabled && Boolean(readStored(importedUpdateKey, null)?.importedFromSpreadsheet));
   const [editorUser, setEditorUser] = useState(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -175,6 +184,12 @@ function App() {
     return normalizeSiteConfig({ ...stored, fontSize: shouldIncrease ? 18 : stored.fontSize }, preparedUpdate.articles);
   });
   const isEditor = Boolean(editorUser && sharedReady);
+  const isOwner = isEditor && editorUser.editorProfile?.role === 'owner';
+  const archiveEditable = Boolean(activeArchive && !activeArchive.locked && isOwner);
+  const canEditEdition = isEditor && (!activeArchive || archiveEditable);
+  const currentDateKey = activeArchive?.edition_date || editionDateKey(compiledAt);
+  const archiveDates = archives.map(item => item.edition_date);
+  useEffect(() => { if (!sharedClient) return; listArchives().then(setArchives).catch(() => {}); }, []);
   useEffect(() => {
     if (!isEditor || !sharedClient) { setSelectedMailRecipients(null); return; }
     let active = true;
@@ -257,6 +272,7 @@ function App() {
         const normalized = normalizeSiteConfig({ ...settings, darkMode: readStored('dnu-site-settings-v1', publishedSiteConfig)?.darkMode === true }, edition.articles);
         sharedRevisionRef.current = Number(record.revision);
         savedPayloadRef.current = JSON.stringify(sharedPayload(edition, normalized, excluded, date));
+        if (archiveActiveRef.current) return;
         setDaily(edition);
         setSiteConfig(normalized);
         setExcludedStoryIds(excluded);
@@ -323,7 +339,7 @@ function App() {
   useEffect(() => { if (!sharedEnabled && importedModeRef.current && daily?.importedFromSpreadsheet) localStorage.setItem(importedUpdateKey, JSON.stringify(daily)); }, [daily]);
   useEffect(() => { localStorage.setItem('dnu-headline-only-v1', JSON.stringify(headlineOnly)); }, [headlineOnly]);
   useEffect(() => {
-    if (!isEditor || editingStories || !daily) return;
+    if (!isEditor || editingStories || !daily || archiveActiveRef.current) return;
     let cancelled = false;
     const refresh = async () => {
       if (savingRef.current || pendingBodiesRef.current ||
@@ -350,7 +366,7 @@ function App() {
     return () => { cancelled = true; clearInterval(timer); };
   }, [isEditor, editingStories, daily, siteConfig, excludedStoryIds, compiledAt]);
   useEffect(() => {
-    if (!sharedClient || !editorUser || !sharedReady || !daily || editingStories) return;
+    if (!sharedClient || !editorUser || !sharedReady || !daily || editingStories || archiveActiveRef.current) return;
     const payload = sharedPayload(daily, siteConfig, excludedStoryIds, compiledAt);
     const fingerprint = JSON.stringify(payload);
     if (fingerprint === savedPayloadRef.current && !pendingBodiesRef.current) return;
@@ -578,7 +594,60 @@ function App() {
     setToast('Published update restored.');
   }
 
+  async function refreshArchives() { setArchives(await listArchives()); }
+  async function showArchive(date) {
+    if (!date) {
+      archiveActiveRef.current = false;
+      setActiveArchive(null);
+      if (liveBackupRef.current) {
+        const live = liveBackupRef.current;
+        setDaily(live.daily); setSiteConfig(live.siteConfig);
+        setExcludedStoryIds(live.excludedStoryIds); setCompiledAt(live.compiledAt);
+        liveBackupRef.current = null;
+      }
+      return;
+    }
+    try {
+      const record = await loadArchive(date);
+      if (!liveBackupRef.current) liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt };
+      archiveActiveRef.current = true;
+      setActiveArchive(record);
+      setDaily(record.snapshot.edition);
+      setSiteConfig(normalizeSiteConfig({ ...record.snapshot.settings, darkMode: siteConfig.darkMode }, record.snapshot.edition.articles || []));
+      setExcludedStoryIds(new Set(record.snapshot.excluded_story_ids || []));
+      setCompiledAt(record.snapshot.compiled_at);
+      setEditingStories(false); setManaging(false); setScrapingOpen(false); setAddingArticles(false); setCalendarOpen(false);
+      setToast(record.locked ? 'Archived edition · read only' : 'Unlocked archive · owner can edit');
+    } catch (error) { setToast(`Could not open archive: ${error.message}`); }
+  }
+  async function saveAndArchive() {
+    if (!canEditEdition || archiveBusy || !daily || !currentDateKey) return false;
+    setArchiveBusy(true);
+    try {
+      if (!activeArchive && savingRef.current) throw new Error('Wait for the current edition to finish saving.');
+      const snapshot = sharedPayload(daily, siteConfig, excludedStoryIds, activeArchive?.snapshot.compiled_at || compiledAt);
+      const revision = await saveArchive(currentDateKey, snapshot, activeArchive?.revision ?? null);
+      await refreshArchives();
+      if (activeArchive) { setActiveArchive(current => ({ ...current, locked: true, revision, snapshot })); setCompiledAt(snapshot.compiled_at); }
+      else await showArchive(currentDateKey);
+      setEditingStories(false);
+      setToast('Edition saved and archived · read only');
+      return true;
+    } catch (error) { setToast(`Archive not saved: ${error.message}`); return false; }
+    finally { setArchiveBusy(false); }
+  }
+  async function unlockPreviousEdition(date) {
+    if (!isOwner) return;
+    try { await unlockArchive(date); await refreshArchives(); await showArchive(date); }
+    catch (error) { setToast(`Could not unlock edition: ${error.message}`); }
+  }
+  const archiveIndex = archiveDates.indexOf(currentDateKey);
+  const previousDate = archiveDates.find(date => date < currentDateKey);
+  const nextDate = activeArchive ? (archiveIndex > 0 ? archiveDates[archiveIndex - 1] : '') : '';
+  const goNextEdition = () => nextDate ? showArchive(nextDate) : showArchive('');
+
   function clearCurrentUpdate() {
+    if (activeArchive) return;
     if (sharedEnabled) {
       const clearedAt = new Date().toISOString();
       pendingBodiesRef.current = null;
@@ -766,7 +835,7 @@ function App() {
     setSiteConfig(current => applyStoryDrafts(current, drafts));
     setEditingStories(false);
     setMoveStoryId('');
-    setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
   };
   const relocateStory = (storyId, destination) => {
     const drafts = readStoryDrafts();
@@ -776,7 +845,7 @@ function App() {
       const moved = moveArticleInConfig(base, daily?.articles ?? [], storyId, destination, excludedStoryIds);
       return moved === base ? base : markStoryEdited(moved, storyId);
     });
-    setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
     return true;
   };
   const moveStory = destination => relocateStory(moveStoryId, destination);
@@ -788,7 +857,7 @@ function App() {
       const moved = toggleLeadStoryInConfig(base, daily?.articles ?? [], storyId, excludedStoryIds);
       return moved === base ? base : markStoryEdited(moved, storyId);
     });
-    setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
   };
   const deleteStory = (storyId, reason) => {
     const article = displayedArticles.find(item => item.id === storyId);
@@ -806,13 +875,15 @@ function App() {
   };
   const keepStoryTextInline = event => { if (event.key === 'Enter') event.preventDefault(); };
   const updateControls = () => daily && <div className="daily-downloads">
-    {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Open scrape news" title="Scrape news, import, publish and clear stories" disabled={editingStories} onClick={() => setScrapingOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a7 7 0 0 1 12-2L20 12M4 12l2.2 5a7 7 0 0 0 12-2"/></svg></button>}
-    {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Add articles" title="Add article" onClick={() => setAddingArticles(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>}
-    {isEditor && <button className="daily-action daily-edit" type="button" aria-label={editingStories ? 'Save edits' : 'Edit update'} title={editingStories ? 'Save text and story changes' : 'Edit text and stories'} aria-pressed={editingStories} disabled={!displayedArticles.length && !editingStories} onClick={toggleStoryEditing}><svg viewBox="0 0 24 24" aria-hidden="true">{editingStories ? <path d="m4 12 5 5L20 6"/> : <><path d="m4 20 4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20Z"/><path d="m13.9 6.8 3.3 3.3"/></>}</svg></button>}
+    {canEditEdition && !activeArchive && <button className="daily-action daily-edit" type="button" aria-label="Open scrape news" title="Scrape news, import, publish and clear stories" disabled={editingStories} onClick={() => setScrapingOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a7 7 0 0 1 12-2L20 12M4 12l2.2 5a7 7 0 0 0 12-2"/></svg></button>}
+    {canEditEdition && <button className="daily-action daily-edit" type="button" aria-label="Add articles" title="Add article" onClick={() => setAddingArticles(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>}
+    {canEditEdition && <button className="daily-action daily-edit" type="button" aria-label={editingStories ? 'Save edits' : 'Edit update'} title={editingStories ? 'Save text and story changes' : 'Edit text and stories'} aria-pressed={editingStories} disabled={!displayedArticles.length && !editingStories} onClick={toggleStoryEditing}><svg viewBox="0 0 24 24" aria-hidden="true">{editingStories ? <path d="m4 12 5 5L20 6"/> : <><path d="m4 20 4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20Z"/><path d="m13.9 6.8 3.3 3.3"/></>}</svg></button>}
     <button className={`daily-action daily-edit ${headlineOnly ? 'is-active' : ''}`} type="button" aria-label={headlineOnly ? 'Show full view' : 'Show compressed view'} title={editingStories ? 'Save edits before switching views' : headlineOnly ? 'Show full view with summaries' : 'Show compressed view without summaries'} aria-pressed={headlineOnly} disabled={editingStories} onClick={() => { rememberReadingPosition(); setHeadlineOnly(current => !current); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16"/>{!headlineOnly && <path d="M4 15h16"/>}</svg></button>
     <button className="daily-action daily-download" type="button" aria-label="Download update" title="Download Word file" disabled={!selectedArticles.length || editingStories} onClick={downloadManagedDocx}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg></button>
-    {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Send published update by Gmail" title="Send email" disabled={!selectedArticles.length || editingStories || sendingGmail} onClick={() => setSendDialogOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/><path d="M10.5 13.5 21 3"/></svg></button>}
+    {isEditor && !activeArchive && <button className="daily-action daily-edit" type="button" aria-label="Send published update by Gmail" title="Send email" disabled={!selectedArticles.length || editingStories || sendingGmail} onClick={() => setSendDialogOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/><path d="M10.5 13.5 21 3"/></svg></button>}
     <button className="daily-action daily-edit" type="button" aria-label="Export spreadsheet" title="Export to spreadsheet" disabled={!selectedArticles.length || editingStories || exportingSheet} onClick={exportSpreadsheet}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M10 9v11M16 9v11"/></svg></button>
+    {canEditEdition && <button className="daily-action daily-edit" type="button" aria-label="Save and archive" title="Save and archive" disabled={archiveBusy || editingStories} onClick={saveAndArchive}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM7 3v7h10V3M7 21v-8h10v8M10 16h4"/></svg></button>}
+    <div className="edition-calendar-anchor"><button className="daily-action daily-edit" type="button" aria-label="Calendar" title="Calendar" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg></button>{calendarOpen && <EditionCalendar dates={archiveDates} currentDate={currentDateKey} onSelect={showArchive} onClose={() => setCalendarOpen(false)}/>}</div>
     <button className="daily-action daily-edit daily-search-toggle" type="button" aria-label="Search update" title="Search within the update" aria-expanded={updateSearchOpen} onClick={() => setUpdateSearchOpen(current => !current)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg></button>
     {updateSearchOpen && <div className="update-search" role="search" aria-label="Search update"><input autoFocus type="search" value={updateSearchText} onChange={event => setUpdateSearchText(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setUpdateSearchOpen(false); if (event.key === 'Enter' && updateSearchResults.length) { event.preventDefault(); setActiveSearchResult(current => (current + (event.shiftKey ? -1 : 1) + updateSearchResults.length) % updateSearchResults.length); } }} placeholder="Find text in update" aria-label="Find text in update"/>{updateSearchQuery && <span role="status">{updateSearchResults.length ? `${Math.min(activeSearchResult + 1, updateSearchResults.length)} of ${updateSearchResults.length} stories` : 'No matches'}</span>}<button type="button" aria-label="Previous match" disabled={!updateSearchResults.length} onClick={() => setActiveSearchResult(current => (current - 1 + updateSearchResults.length) % updateSearchResults.length)}>↑</button><button type="button" aria-label="Next match" disabled={!updateSearchResults.length} onClick={() => setActiveSearchResult(current => (current + 1) % updateSearchResults.length)}>↓</button><button type="button" aria-label="Close search" onClick={() => setUpdateSearchOpen(false)}>×</button></div>}
   </div>;
@@ -949,7 +1020,7 @@ function App() {
   const notice = editionNotice(daily?.publicationMode);
 
   return <div className="app-shell" data-mode={viewConfig.darkMode ? 'dark' : 'light'} style={themeStyle}>
-    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{daily && compiledAt && <><span className="header-date-value">{reportEndDateLabel(compiledAt)}</span> {selectedArticles.length > 0 && <span className="edition-notice"><strong>{notice.label}</strong> {notice.detail}{notice.caution && <><br/>{notice.caution}</>}</span>}</>}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && <button className="site-utility" type="button" aria-label="Manage site" title="Settings" onClick={() => { setManagerTab('Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => isEditor ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M7 12h10"/></svg></button></div></div>
+    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{daily && compiledAt && <><span className="header-date-value">{reportEndDateLabel(compiledAt)}</span><span className="edition-date-arrows"><button type="button" aria-label="Previous edition" title="Previous edition" disabled={!previousDate} onClick={() => showArchive(previousDate)}>‹</button><button type="button" aria-label="Next edition" title="Next edition" disabled={!activeArchive} onClick={goNextEdition}>›</button></span> {selectedArticles.length > 0 && <span className="edition-notice"><strong>{notice.label}</strong> {notice.detail}{notice.caution && <><br/>{notice.caution}</>}</span>}</>}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && (!activeArchive || isOwner) && <button className="site-utility" type="button" aria-label="Manage site" title="Settings" onClick={() => { setManagerTab(activeArchive ? 'Previous editions' : 'Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => isEditor ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M7 12h10"/></svg></button></div></div>
     <div className="header-feedback" title={toast || (isEditor ? saveStatus : '')}>
       {toast ? <div className={`toast ${toast.startsWith('Not published:') ? 'toast-error' : toast.includes('Publishing for everyone…') ? 'toast-pending' : ''}`} role={toast.startsWith('Not published:') ? 'alert' : 'status'} onClick={() => setToast('')}>{toast} ×</div> : isEditor && saveStatus ? <span className="shared-save-status" role="status">{saveStatus}</span> : null}
     </div>
@@ -1000,10 +1071,11 @@ function App() {
     </div>
     {isEditor && showScrapeNotice(scrapeStatus, { dialogOpen: scrapingOpen, dismissedRunId: dismissedScrapeRunId, hiddenBefore: scrapeNoticeHiddenBefore, now: scrapeNoticeClock }) && <button type="button" className="scrape-live-status" role="status" onClick={() => { dismissCompletedScrape(); setScrapingOpen(true); }}><strong>{scrapeStatus.state === 'complete' ? 'Scrape complete' : 'Scraping news'}</strong><span>{scrapeStatus.message}</span><small>{scrapeStatus.state === 'complete' ? 'Publish draft' : 'Open progress'}</small></button>}
     {spreadsheetResults && <div className="add-backdrop" onClick={() => setSpreadsheetResults(null)}><section className="add-dialog spreadsheet-results" role="dialog" aria-modal="true" aria-labelledby="spreadsheet-results-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="spreadsheet-results-title">Spreadsheet export results</h2><button type="button" aria-label="Close export results" onClick={() => setSpreadsheetResults(null)}>×</button></div><p>{spreadsheetResults.downloaded ? `Downloaded ${spreadsheetResults.exported} of ${spreadsheetResults.attempted} visible full articles.` : `No spreadsheet downloaded. ${spreadsheetResults.exported} of ${spreadsheetResults.attempted} articles available.`}</p>{spreadsheetResults.error && <p role="alert">{spreadsheetResults.error}</p>}{spreadsheetResults.failures.length > 0 && <><h3>{spreadsheetResults.failures.length} unavailable</h3><ul>{spreadsheetResults.failures.map((failure, index) => <li key={index}>{failure}</li>)}</ul></>}<div className="add-dialog-actions"><button type="button" onClick={() => setSpreadsheetResults(null)}>Close</button></div></section></div>}
-    {isEditor && managing && <SiteManager initialTab={managerTab} config={siteConfig} appearanceConfig={viewConfig} onAppearanceChange={changePersonalAppearance} onAppearanceReset={resetPersonalAppearance} setConfig={setSiteConfig} articles={daily?.articles ?? preparedUpdate.articles} baseSources={config?.sources ?? []} accountProfile={editorUser.editorProfile} onApproveRejected={approveRejectedStory} onRecipientsChange={setSelectedMailRecipients} onClose={() => setManaging(false)}/>}
+    {isEditor && managing && <SiteManager archiveOnly={Boolean(activeArchive)} archives={archives} onOpenArchive={showArchive} onUnlockArchive={unlockPreviousEdition} initialTab={managerTab} config={siteConfig} appearanceConfig={viewConfig} onAppearanceChange={changePersonalAppearance} onAppearanceReset={resetPersonalAppearance} setConfig={setSiteConfig} articles={daily?.articles ?? preparedUpdate.articles} baseSources={config?.sources ?? []} accountProfile={editorUser.editorProfile} onApproveRejected={approveRejectedStory} onRecipientsChange={setSelectedMailRecipients} onClose={() => setManaging(false)}/>}
     {isEditor && sendDialogOpen && <SendGmailDialog recipients={selectedMailRecipients || []} loading={selectedMailRecipients === null} subject={`[TEST] ${emailSubject(compiledAt)}`} articleCount={selectedArticles.length} onSave={saveGmailRecipients} onSend={sendPublishedGmail} onClose={() => setSendDialogOpen(false)}/>}
-    {isEditor && scrapingOpen && <div className="add-backdrop" onClick={closeScrapeDialog}><section className="add-dialog scrape-dialog" role="dialog" aria-modal="true" aria-labelledby="scrape-dialog-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="scrape-dialog-title">Scrape news</h2><button type="button" aria-label="Close scrape status" onClick={closeScrapeDialog} disabled={importBusy}>×</button></div><NativeCollection onPublish={publishNativeDraft} onClear={clearCurrentUpdate} hasStories={Boolean((daily?.articles.length || 0) + (siteConfig.customArticles?.length || 0))} interactionDisabled={importBusy}/><hr className="scrape-import-divider"/><ImportSpreadsheetDialog sections={siteConfig.sections} customCountries={siteConfig.customCountries} existingArticles={[...archivedImportReference.articles, ...preparedUpdate.articles, ...(daily?.articles ?? [])]} sources={configuredSources} editorialLearning={siteConfig.editorialLearning} importedMode={importedMode} sharedMode={sharedEnabled} onImport={importSpreadsheet} onRestore={restorePublishedUpdate} onReviewReject={(item, reason) => setSiteConfig(current => recordEditorialRejection(current, item, reason))} onBusyChange={setImportBusy}/><details className="scrape-log-details"><summary>Scrape log</summary><ScrapeLog/></details></section></div>}
-    {isEditor && addingArticles && daily && <AddArticlesDialog sections={siteConfig.sections} sources={configuredSources} customCountries={siteConfig.customCountries} existingArticles={selectedArticles} remainingSlots={100 - siteConfig.customArticles.length} onAdd={async (article, placement, body) => { if (body?.body) { try { await storeArticleBodies([body]); } catch (error) { if (!sharedEnabled) throw error; } if (sharedEnabled) { const prior = pendingBodiesRef.current?.bodies || []; pendingBodiesRef.current = { replace: false, bodies: [...new Map([...prior, body].map(item => [item.url, item])).values()] }; } } setSiteConfig(current => addCustomArticleInConfig(current, { ...article, addedBy: contributor }, placement)); setCompiledAt(new Date().toISOString()); }} onClose={() => setAddingArticles(false)}/>}
+    {clearPromptOpen && <div className="add-backdrop" onClick={() => setClearPromptOpen(false)}><section className="add-dialog archive-clear-dialog" role="dialog" aria-modal="true" aria-labelledby="archive-clear-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="archive-clear-title">Clear stories</h2><button type="button" aria-label="Close" onClick={() => setClearPromptOpen(false)}>×</button></div><p>Save and archive this edition before clearing all stories?</p><div className="add-dialog-actions"><button type="button" disabled={archiveBusy} onClick={async () => { if (await saveAndArchive()) { await showArchive(''); setClearPromptOpen(false); clearCurrentUpdate(); } }}>Save and archive, then clear</button><button type="button" onClick={() => { setClearPromptOpen(false); clearCurrentUpdate(); }}>Clear without archiving</button><button type="button" onClick={() => setClearPromptOpen(false)}>Cancel</button></div></section></div>}
+    {isEditor && scrapingOpen && <div className="add-backdrop" onClick={closeScrapeDialog}><section className="add-dialog scrape-dialog" role="dialog" aria-modal="true" aria-labelledby="scrape-dialog-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="scrape-dialog-title">Scrape news</h2><button type="button" aria-label="Close scrape status" onClick={closeScrapeDialog} disabled={importBusy}>×</button></div><NativeCollection onPublish={publishNativeDraft} onClear={() => setClearPromptOpen(true)} hasStories={Boolean((daily?.articles.length || 0) + (siteConfig.customArticles?.length || 0))} interactionDisabled={importBusy}/><hr className="scrape-import-divider"/><ImportSpreadsheetDialog sections={siteConfig.sections} customCountries={siteConfig.customCountries} existingArticles={[...archivedImportReference.articles, ...preparedUpdate.articles, ...(daily?.articles ?? [])]} sources={configuredSources} editorialLearning={siteConfig.editorialLearning} importedMode={importedMode} sharedMode={sharedEnabled} onImport={importSpreadsheet} onRestore={restorePublishedUpdate} onReviewReject={(item, reason) => setSiteConfig(current => recordEditorialRejection(current, item, reason))} onBusyChange={setImportBusy}/><details className="scrape-log-details"><summary>Scrape log</summary><ScrapeLog/></details></section></div>}
+    {isEditor && addingArticles && daily && <AddArticlesDialog sections={siteConfig.sections} sources={configuredSources} customCountries={siteConfig.customCountries} existingArticles={selectedArticles} remainingSlots={100 - siteConfig.customArticles.length} onAdd={async (article, placement, body) => { if (body?.body) { try { await storeArticleBodies([body]); } catch (error) { if (!sharedEnabled) throw error; } if (sharedEnabled) { const prior = pendingBodiesRef.current?.bodies || []; pendingBodiesRef.current = { replace: false, bodies: [...new Map([...prior, body].map(item => [item.url, item])).values()] }; } } setSiteConfig(current => addCustomArticleInConfig(current, { ...article, addedBy: contributor }, placement)); if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString()); }} onClose={() => setAddingArticles(false)}/>}
     {isEditor && editingStories && storyToMove && <MoveStoryDialog story={storyToMove} sections={siteConfig.sections} articles={displayedArticles} customCountries={siteConfig.customCountries} onMove={moveStory} onClose={() => setMoveStoryId('')}/>}
     {loginOpen && <EditorLoginDialog onLogin={user => { setEditorUser(user); setLoginOpen(false); }} onClose={() => setLoginOpen(false)}/>}
   </div>;

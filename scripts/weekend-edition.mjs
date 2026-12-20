@@ -1,3 +1,4 @@
+import { archiveSharedEdition } from './archive-shared-edition.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -77,7 +78,7 @@ async function latestReady(date) {
 }
 
 async function readState(client) {
-  const { data, error } = await client.from('dnu_state').select('revision,edition,settings,excluded_story_ids').eq('id', 'main').single();
+  const { data, error } = await client.from('dnu_state').select('revision,edition,settings,excluded_story_ids,compiled_at').eq('id', 'main').single();
   if (error) throw error;
   return data;
 }
@@ -187,6 +188,7 @@ if (publishAt && Date.now() < publishAt) {
     process.exit(0);
   }
 }
+await archiveSharedEdition(client, state);
 await updateState(client, state, { edition, settings: newSettings, excluded_story_ids: [], compiled_at: edition.checkedAt });
 console.log(`Published the ${now.date} weekend edition with ${edition.articles.length} stories.`);
 if (mailDelivery !== 'graph') {

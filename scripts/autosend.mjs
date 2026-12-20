@@ -7,6 +7,7 @@ import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../s
 import { gmailMessageFromState } from './build-gmail-message.mjs';
 import { ensureRequiredLeads } from '../src/weekendEdition.js';
 import { loadSelectedRecipients } from '../src/recipientStore.js';
+import { archiveSharedEdition } from './archive-shared-edition.mjs';
 
 const supabaseUrl = 'https://epghsyajgspcywqqbfso.supabase.co';
 
@@ -55,11 +56,12 @@ async function serviceRoleKey() {
 
 export async function autosend(draft, status, client) {
   const { data: current, error: readError } = await client.from('dnu_state')
-    .select('revision,edition,settings,excluded_story_ids').eq('id', 'main').single();
+    .select('revision,edition,settings,excluded_story_ids,compiled_at').eq('id', 'main').single();
   if (readError) throw readError;
   const recipients = await loadSelectedRecipients(client);
   if (!recipients.length || recipients.length > 400) throw new Error('Choose between 1 and 400 recipients in the address book before autosend.');
   const next = autosendEdition(draft, status, current.settings);
+  await archiveSharedEdition(client, current);
   if (next.bodies.length) {
     const { error } = await client.from('dnu_bodies').upsert(next.bodies, { onConflict: 'url' });
     if (error) throw error;

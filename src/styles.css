@@ -1052,3 +1052,20 @@
 .app-shell :is(.add-dialog,.move-dialog,.cms-dialog) :is(p,label,input,select,textarea,button,summary,li,small,option,output,h3,h4){font-size:var(--story-reading-size,16px)!important}
 .app-shell :is(.add-dialog-heading,.move-dialog-heading,.cms-header)>button{font-size:27px!important}
 
+/* Edition navigation and archive calendar */
+.edition-date-arrows { display: inline-flex; gap: 2px; margin-left: 9px; vertical-align: middle; }
+.edition-date-arrows button { width: 18px; height: 19px; padding: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 4px; background: rgba(255,255,255,.15); color: #fff; font: inherit; font-size: 15px; line-height: 15px; cursor: pointer; }
+.edition-date-arrows button:disabled { opacity: .4; cursor: default; }
+.edition-calendar-anchor { position: relative; display: inline-flex; }
+.edition-calendar { position: absolute; z-index: 70; top: calc(100% + 9px); right: 0; width: 262px; padding: 12px; border: 1px solid #a9c5de; border-radius: 12px; background: #f7fbff; color: #173a5d; box-shadow: 0 12px 30px #001c3d55; font-size: 14px; }
+.edition-calendar-bar { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.edition-calendar-bar select { min-width: 0; flex: 1; background: white; border: 1px solid #b7cde0; border-radius: 5px; color: #123d69; padding: 3px; }
+.edition-calendar-bar button, .edition-calendar-close { border: 0; border-radius: 5px; color: #06477a; background: #e4f2fb; cursor: pointer; }
+.edition-calendar-bar button { width: 24px; height: 26px; font-size: 20px; }
+.edition-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.edition-calendar-weekday { font-weight: 700; opacity: .7; }
+.edition-calendar-grid button { aspect-ratio: 1; border: 0; border-radius: 50%; background: #dcedf9; color: #073f71; cursor: pointer; }
+.edition-calendar-grid button:hover, .edition-calendar-grid button.selected { background: #07508c; color: #fff; }
+.edition-calendar-grid button:disabled { background: transparent; color: #8c9fb0; cursor: default; }
+.edition-calendar-close { display: block; margin: 10px 0 0 auto; padding: 4px 8px; }
+.archive-clear-dialog { max-width: 480px; }

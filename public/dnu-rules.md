@@ -207,3 +207,10 @@ Use the latest direct instruction from the editor when it changes a rule. Record
 - In narrow and mobile layouts, put “Saved for everyone” and other header status messages below the section shortcuts. Reserve a small, fixed-height space there so messages do not shift the header.
 
 - On mobile, reduce the main section heading size enough for “SOUTH EASTERN EUROPE” to fit on one line without shrinking story text.
+
+### Archived daily editions
+
+- Save and archive stores a dated snapshot of the visible DNU in shared storage. Archived editions are read only for visitors and editors by default. The current live edition remains a separate working edition.
+- Small arrows beside the date move through archived daily editions and back to the live edition. The Calendar action before Search opens a compact month and year calendar; days without a saved edition cannot be selected.
+- Clear all in Scrape news first asks whether to save and archive the current edition. The editor may save then clear, clear without archiving, or cancel. Do not silently overwrite an existing archived date.
+- Only the owner sees Previous editions in Settings, after Rejected. The owner may unlock a dated archive for editing and use Save and archive to lock the revised snapshot again. Enforce archive writes and unlocking in Supabase, not merely by hiding controls in the browser.
