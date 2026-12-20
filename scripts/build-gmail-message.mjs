@@ -26,7 +26,8 @@ export function gmailMessageFromState(state, expectedRevision, headlineOnly = fa
       edition,
       settings: state.settings,
       excluded_story_ids: state.excluded_story_ids || [],
-      compiled_at: content.compiledAt
+      compiled_at: content.compiledAt,
+      headline_only: headlineOnly
     },
     articleCount: articles.length,
     recipients: recipients ?? settings.gmailRecipients,

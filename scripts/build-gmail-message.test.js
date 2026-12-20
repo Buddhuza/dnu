@@ -23,6 +23,8 @@ test('Gmail message contains only the visible published update and inline logo',
   assert.doesNotMatch(full.html, /Old talks end/);
   const compressed = gmailMessageFromState(state, 7, true);
   assert.doesNotMatch(compressed.html, /Delegates met in Vienna/);
+  assert.equal(compressed.archiveSnapshot.headline_only, true);
+  assert.equal(full.archiveSnapshot.headline_only, false);
   assert.equal(compressed.subject, full.subject);
 });
 

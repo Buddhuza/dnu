@@ -12,10 +12,11 @@ test('a sent edition is archived under its Vienna date and cannot replace a diff
       select: () => ({ eq: (_, date) => ({ single: async () => ({ data: { snapshot: stored.get(date).snapshot } }) }) })
     };
   } };
-  const state = { edition: { articles: [{ id: 'one' }] }, settings: { version: 1, gmailRecipients: ['private@example.org'] }, excluded_story_ids: [], compiled_at: '2026-12-19T23:30:00Z' };
+  const state = { edition: { articles: [{ id: 'one' }] }, settings: { version: 1, gmailRecipients: ['private@example.org'] }, excluded_story_ids: [], compiled_at: '2026-12-19T23:30:00Z', headline_only: true };
   assert.equal(await archiveSharedEdition(client, state), true);
   assert.equal(stored.get('2026-12-20').source_compiled_at, state.compiled_at);
   assert.equal('gmailRecipients' in stored.get('2026-12-20').snapshot.settings, false);
+  assert.equal(stored.get('2026-12-20').snapshot.headline_only, true);
   assert.equal(await archiveSharedEdition(client, state), true);
   await assert.rejects(archiveSharedEdition(client, { ...state, edition: { articles: [{ id: 'different' }] } }), /already archived/);
 });

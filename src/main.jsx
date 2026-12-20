@@ -173,6 +173,7 @@ function App() {
   useEscapeToClose('scrape-dialog-title', closeScrapeDialog, scrapingOpen && !importBusy && !clearPromptOpen);
   const [editingStories, setEditingStories] = useState(false);
   const [headlineOnly, setHeadlineOnly] = useState(() => readStored('dnu-headline-only-v1', false) === true);
+  const liveHeadlineOnlyRef = useRef(null);
   const [moveStoryId, setMoveStoryId] = useState('');
   const [dropTarget, setDropTarget] = useState('');
   const pointerDragRef = useRef(null);
@@ -619,6 +620,10 @@ function App() {
     if (!date) {
       archiveActiveRef.current = false;
       setActiveArchive(null);
+      if (liveHeadlineOnlyRef.current !== null) {
+        setHeadlineOnly(liveHeadlineOnlyRef.current);
+        liveHeadlineOnlyRef.current = null;
+      }
       if (liveBackupRef.current) {
         const live = liveBackupRef.current;
         setDaily(live.daily); setSiteConfig(live.siteConfig);
@@ -629,9 +634,13 @@ function App() {
     }
     try {
       const record = await loadArchive(date);
-      if (!liveBackupRef.current) liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt };
+      if (!liveBackupRef.current) {
+        liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt };
+        liveHeadlineOnlyRef.current = headlineOnly;
+      }
       archiveActiveRef.current = true;
       setActiveArchive(record);
+      setHeadlineOnly(record.snapshot.headline_only === true);
       setDaily(record.snapshot.edition);
       setSiteConfig(normalizeSiteConfig({ ...record.snapshot.settings, darkMode: siteConfig.darkMode }, record.snapshot.edition.articles || []));
       setExcludedStoryIds(new Set(record.snapshot.excluded_story_ids || []));
@@ -646,6 +655,7 @@ function App() {
     try {
       if (!activeArchive && savingRef.current) throw new Error('Wait for the current edition to finish saving.');
       const snapshot = sharedPayload(daily, siteConfig, excludedStoryIds, activeArchive?.snapshot.compiled_at || compiledAt);
+      snapshot.headline_only = headlineOnly;
       const liveBackup = liveBackupRef.current;
       if (activeArchive && liveBackup && Date.parse(activeArchive.source_compiled_at) === Date.parse(liveBackup.compiledAt)) {
         const revision = await publishSharedEdition(sharedRevisionRef.current, snapshot, pendingBodiesRef.current);

@@ -22,7 +22,8 @@ export async function archiveSharedEdition(client, state) {
   const { gmailRecipients, ...settings } = state.settings || {};
   const snapshot = {
     edition: state.edition, settings,
-    excluded_story_ids: state.excluded_story_ids || [], compiled_at: compiledAt
+    excluded_story_ids: state.excluded_story_ids || [], compiled_at: compiledAt,
+    headline_only: state.headline_only === true
   };
   const { error } = await client.from('dnu_archives').upsert({
     edition_date: date, source_compiled_at: compiledAt, snapshot
