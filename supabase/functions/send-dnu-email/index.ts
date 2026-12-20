@@ -45,9 +45,10 @@ Deno.serve(async request => {
     const revision = state?.revision;
     if (Number(revision) !== input.expectedRevision)
       return reply(409, { error: 'The published update has changed. Reload the page before sending.' });
-    const editionDate = state?.compiled_at && new Intl.DateTimeFormat('en-CA', {
+    const dateParts = state?.compiled_at && Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).format(new Date(state.compiled_at));
+    }).formatToParts(new Date(state.compiled_at)).map(part => [part.type, part.value]));
+    const editionDate = dateParts && `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
     if (!editionDate) return reply(409, { error: 'The current edition has no valid date.' });
     const archiveResponse = await fetch(`${supabaseUrl}/rest/v1/dnu_archives?edition_date=eq.${editionDate}&select=edition_date`, { headers });
     if (!archiveResponse.ok) return reply(502, { error: 'Could not check the edition archive.' });
