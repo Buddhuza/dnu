@@ -259,3 +259,5 @@
 .archive-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 10px; background: #edf6fc; border: 1px solid #c5ddec; border-radius: 6px; }
 .archive-row strong { margin-right: auto; }
 .archive-row button { border: 1px solid #81b0d1; border-radius: 5px; background: #fff; color: #06477a; padding: 5px 8px; cursor: pointer; }
+/* Use the exact blue at the top of the Settings title gradient for the selected tab. */
+.app-shell .cms-dialog .cms-tabs button.active{background:#17649a;color:#fff}
