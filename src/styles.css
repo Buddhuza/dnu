@@ -1101,3 +1101,8 @@
 .scrape-dialog .import-file-divider{border:0;border-top:1px solid color-mix(in srgb,var(--site-text) 35%,transparent);margin:13px 0 9px}
 .scrape-dialog .import-file-fallback{margin-top:0}
 .scrape-dialog .import-file-fallback>summary{font-weight:800}
+
+/* Keep the principal action dialogs at the same width as Scrape news. */
+.app-shell .add-article-dialog,
+.app-shell .send-gmail-dialog,
+.app-shell .spreadsheet-results{width:min(100%,520px)}
