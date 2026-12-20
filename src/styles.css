@@ -1086,3 +1086,9 @@
 .app-shell .scrape-dialog{width:min(100%,520px)}
 /* Narrow chevrons stay optically centered inside the date controls. */
 .app-shell .topbar .edition-date-arrows button svg{display:block;width:.82em;height:.82em;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+/* Clear confirmation sits above Scrape news and keeps all choices in one row. */
+.app-shell .archive-clear-backdrop{z-index:1400}
+.archive-clear-dialog .add-dialog-actions{display:flex;flex-wrap:nowrap;gap:6px;justify-content:space-between}
+.archive-clear-dialog .add-dialog-actions button{flex:1 1 0;min-width:0;padding:7px 4px;line-height:1.1}
+.archive-clear-dialog .add-dialog-actions button:first-child{background:var(--site-primary,#084776);color:#fff}
+.archive-clear-dialog .add-dialog-actions button:nth-child(2){background:#a53d39;border-color:#a53d39;color:#fff}
