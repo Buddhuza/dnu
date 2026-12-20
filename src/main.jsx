@@ -8,6 +8,7 @@ import SiteManager from './SiteManager.jsx';
 import NativeCollection from './NativeCollection.jsx';
 import EditionCalendar from './EditionCalendar.jsx';
 import { editionDateKey, listArchives, loadArchive, saveArchive, unlockArchive, deleteArchive } from './editionArchive.js';
+import { keepPlannedEditionDate, nextWorkingEditionTimestamp } from './workingEditionDate.js';
 import AddArticlesDialog from './AddArticlesDialog.jsx';
 import ImportSpreadsheetDialog from './ImportSpreadsheetDialog.jsx';
 import EditorLoginDialog from './EditorLoginDialog.jsx';
@@ -542,7 +543,7 @@ function App() {
     return () => { observer?.disconnect(); window.removeEventListener('resize', update); };
   }, [dailySections, sectionColumns, headlineOnly, editingStories, websiteSourceId]);
   async function importSpreadsheet(result, fileName) {
-    const importedAt = new Date().toISOString();
+    const importedAt = keepPlannedEditionDate(compiledAt);
     const currentArticles = [...(daily?.articles || []), ...(siteConfig.customArticles || [])];
     const existingKeys = new Set(currentArticles.map(article => canonicalArticleUrl(article.url)));
     const newArticles = result.articles.filter(article => !existingKeys.has(canonicalArticleUrl(article.url)))
@@ -686,7 +687,7 @@ function App() {
   function clearCurrentUpdate() {
     if (activeArchive) return;
     if (sharedEnabled) {
-      const clearedAt = new Date().toISOString();
+      const clearedAt = liveArchive ? nextWorkingEditionTimestamp(compiledAt) : keepPlannedEditionDate(compiledAt);
       pendingBodiesRef.current = null;
       pendingPublishNoticeRef.current = 'All stories cleared. Saved for everyone.';
       setSaveStatus('Saving…');
@@ -873,7 +874,7 @@ function App() {
     setSiteConfig(current => applyStoryDrafts(current, drafts));
     setEditingStories(false);
     setMoveStoryId('');
-    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(current => keepPlannedEditionDate(current));
   };
   const relocateStory = (storyId, destination) => {
     const drafts = readStoryDrafts();
@@ -883,7 +884,7 @@ function App() {
       const moved = moveArticleInConfig(base, daily?.articles ?? [], storyId, destination, excludedStoryIds);
       return moved === base ? base : markStoryEdited(moved, storyId);
     });
-    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(current => keepPlannedEditionDate(current));
     return true;
   };
   const moveStory = destination => relocateStory(moveStoryId, destination);
@@ -895,7 +896,7 @@ function App() {
       const moved = toggleLeadStoryInConfig(base, daily?.articles ?? [], storyId, excludedStoryIds);
       return moved === base ? base : markStoryEdited(moved, storyId);
     });
-    if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString());
+    if (!archiveActiveRef.current) setCompiledAt(current => keepPlannedEditionDate(current));
   };
   const deleteStory = (storyId, reason) => {
     const article = displayedArticles.find(item => item.id === storyId);
@@ -1006,7 +1007,8 @@ function App() {
       const update = appendScrapedEdition(daily || {}, { ...edition, articles: incoming, leadOrigins: leadSelection.leadOrigins, publicationMode: 'manual' }, (siteConfig.customArticles || []).map(item => item.url));
       const added = update.articles.length - (daily?.articles?.length || 0);
       const nextSiteConfig = { ...extendSiteConfigForImportedPlacements(siteConfig, incoming), leadOrigins: { ...siteConfig.leadOrigins, ...leadSelection.leadOrigins } };
-      const payload = sharedPayload(update, nextSiteConfig, excludedStoryIds, edition.checkedAt);
+      const nextCompiledAt = keepPlannedEditionDate(compiledAt, edition.checkedAt);
+      const payload = sharedPayload(update, nextSiteConfig, excludedStoryIds, nextCompiledAt);
       const bodies = [...new Map([...(pending?.bodies || []), ...incoming.filter(item => item.url && item.body).map(item => ({ url: item.url, heading: item.title || '', body: item.body, translated: item.translated === true }))].map(item => [item.url, item])).values()];
       const revision = await publishSharedEdition(sharedRevisionRef.current, payload, { replace: false, bodies });
       sharedRevisionRef.current = revision;
@@ -1014,7 +1016,7 @@ function App() {
       if (pendingBodiesRef.current === pending) pendingBodiesRef.current = null;
       setDaily(update);
       setSiteConfig(nextSiteConfig);
-      setCompiledAt(edition.checkedAt);
+      setCompiledAt(nextCompiledAt);
       importedModeRef.current = false;
       setImportedMode(false);
       setStaticPreview(false);
@@ -1115,7 +1117,7 @@ function App() {
     {archiveConfirmOpen && <div className="add-backdrop" onClick={() => { if (!archiveBusy) setArchiveConfirmOpen(false); }}><section className="add-dialog archive-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="archive-confirm-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="archive-confirm-title">Archive edition</h2><button type="button" aria-label="Close archive confirmation" disabled={archiveBusy} onClick={() => setArchiveConfirmOpen(false)}>×</button></div><p>Archive this edition? You will not be able to edit it or add stories after archiving.</p><div className="add-dialog-actions"><button type="button" className="archive-confirm-action" disabled={archiveBusy} onClick={async () => { if (await saveAndArchive()) setArchiveConfirmOpen(false); }}>Archive</button><button type="button" disabled={archiveBusy} onClick={() => setArchiveConfirmOpen(false)}>Cancel</button></div></section></div>}
     {isEditor && scrapingOpen && <div className="add-backdrop" onClick={closeScrapeDialog}><section className="add-dialog scrape-dialog" role="dialog" aria-modal="true" aria-labelledby="scrape-dialog-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="scrape-dialog-title">Scrape news</h2><button type="button" aria-label="Close scrape status" onClick={closeScrapeDialog} disabled={importBusy}>×</button></div><NativeCollection onPublish={publishNativeDraft} onClear={() => setClearPromptOpen(true)} hasStories={Boolean((daily?.articles.length || 0) + (siteConfig.customArticles?.length || 0))} interactionDisabled={importBusy}/><hr className="scrape-import-divider"/><ImportSpreadsheetDialog sections={siteConfig.sections} customCountries={siteConfig.customCountries} existingArticles={[...archivedImportReference.articles, ...preparedUpdate.articles, ...(daily?.articles ?? [])]} sources={configuredSources} editorialLearning={siteConfig.editorialLearning} importedMode={importedMode} sharedMode={sharedEnabled} onImport={importSpreadsheet} onRestore={restorePublishedUpdate} onReviewReject={(item, reason) => setSiteConfig(current => recordEditorialRejection(current, item, reason))} onBusyChange={setImportBusy}/><details className="scrape-log-details"><summary>Scrape log</summary><ScrapeLog/></details></section></div>}
     {clearPromptOpen && <div className="add-backdrop archive-clear-backdrop" onClick={() => setClearPromptOpen(false)}><section className="add-dialog archive-clear-dialog" role="dialog" aria-modal="true" aria-labelledby="archive-clear-title" onClick={event => event.stopPropagation()}><div className="add-dialog-heading"><h2 id="archive-clear-title">Clear stories</h2><button type="button" aria-label="Close" onClick={() => setClearPromptOpen(false)}>×</button></div><p>Save and archive this edition before clearing all stories?</p><div className="add-dialog-actions"><button type="button" disabled={archiveBusy} onClick={async () => { if (await saveAndArchive()) { await showArchive(''); setClearPromptOpen(false); clearCurrentUpdate(); } }}>Save and archive</button><button type="button" disabled={archiveBusy} onClick={() => { setClearPromptOpen(false); clearCurrentUpdate(); }}>Clear</button><button type="button" disabled={archiveBusy} onClick={() => setClearPromptOpen(false)}>Cancel</button></div></section></div>}
-    {isEditor && addingArticles && daily && <AddArticlesDialog sections={siteConfig.sections} sources={configuredSources} customCountries={siteConfig.customCountries} existingArticles={selectedArticles} remainingSlots={100 - siteConfig.customArticles.length} onAdd={async (article, placement, body) => { if (body?.body) { try { await storeArticleBodies([body]); } catch (error) { if (!sharedEnabled) throw error; } if (sharedEnabled) { const prior = pendingBodiesRef.current?.bodies || []; pendingBodiesRef.current = { replace: false, bodies: [...new Map([...prior, body].map(item => [item.url, item])).values()] }; } } setSiteConfig(current => addCustomArticleInConfig(current, { ...article, addedBy: contributor }, placement)); if (!archiveActiveRef.current) setCompiledAt(new Date().toISOString()); }} onClose={() => setAddingArticles(false)}/>}
+    {isEditor && addingArticles && daily && <AddArticlesDialog sections={siteConfig.sections} sources={configuredSources} customCountries={siteConfig.customCountries} existingArticles={selectedArticles} remainingSlots={100 - siteConfig.customArticles.length} onAdd={async (article, placement, body) => { if (body?.body) { try { await storeArticleBodies([body]); } catch (error) { if (!sharedEnabled) throw error; } if (sharedEnabled) { const prior = pendingBodiesRef.current?.bodies || []; pendingBodiesRef.current = { replace: false, bodies: [...new Map([...prior, body].map(item => [item.url, item])).values()] }; } } setSiteConfig(current => addCustomArticleInConfig(current, { ...article, addedBy: contributor }, placement)); if (!archiveActiveRef.current) setCompiledAt(current => keepPlannedEditionDate(current)); }} onClose={() => setAddingArticles(false)}/>}
     {isEditor && editingStories && storyToMove && <MoveStoryDialog story={storyToMove} sections={siteConfig.sections} articles={displayedArticles} customCountries={siteConfig.customCountries} onMove={moveStory} onClose={() => setMoveStoryId('')}/>}
     {loginOpen && <EditorLoginDialog onLogin={user => { setEditorUser(user); setLoginOpen(false); }} onClose={() => setLoginOpen(false)}/>}
   </div>;

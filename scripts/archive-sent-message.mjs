@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { archiveSharedEdition } from './archive-shared-edition.mjs';
+import { startNextWorkingEdition } from './start-next-working-edition.mjs';
 
 const messagePath = process.argv[2];
 if (!messagePath) throw new Error('Usage: archive-sent-message.mjs MESSAGE_JSON');
@@ -18,3 +19,5 @@ await archiveSharedEdition(client, {
   compiled_at: message.archiveSnapshot.compiled_at
 });
 console.log('Sent DNU saved and locked in the archive.');
+const started = await startNextWorkingEdition(client, message);
+console.log(started ? 'Started the next dated working edition.' : 'The live edition changed during delivery; left it unchanged.');
