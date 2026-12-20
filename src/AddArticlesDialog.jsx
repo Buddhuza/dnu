@@ -60,8 +60,8 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
     finally { setAddingId(''); }
   }
 
-  async function useArticleUrl() {
-    const typed = manual.url.trim();
+  async function useArticleUrl(inputUrl = manual.url) {
+    const typed = inputUrl.trim();
     const url = publicArticleUrl(typed);
     if (!url) { setManualError('Enter a public HTTPS article URL first.'); return; }
     setManualError('');
@@ -121,7 +121,7 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
       {remainingSlots < 1 && <p className="add-unavailable" role="status">The update has reached its 100 added-story limit. Remove an added story in Manage site → Stories before adding another.</p>}
       <form onSubmit={addManual}>
         <label htmlFor="add-link">Article URL</label>
-        <div className="add-url-tools"><input id="add-link" type="url" value={manual.url} onChange={event => { setManual(current => ({ ...current, url: event.target.value })); setUrlNotice(''); }} placeholder="https://example.com/article" autoFocus/><button type="button" onClick={useArticleUrl} disabled={urlBusy || !manual.url.trim()}>{urlBusy ? 'Reading page…' : 'Use URL'}</button></div>
+        <div className="add-url-tools"><input id="add-link" type="url" value={manual.url} onChange={event => { setManual(current => ({ ...current, url: event.target.value })); setUrlNotice(''); }} onPaste={event => { const pasted = event.clipboardData.getData('text').trim(); if (urlBusy || !publicArticleUrl(pasted)) return; event.preventDefault(); setManual(current => ({ ...current, url: pasted })); void useArticleUrl(pasted); }} placeholder="https://example.com/article" autoFocus/><button type="button" onClick={() => useArticleUrl()} disabled={urlBusy || !manual.url.trim()}>{urlBusy ? 'Reading page…' : 'Use URL'}</button></div>
         {urlNotice && <p className="add-url-notice" role="status">{urlNotice}</p>}
         <label htmlFor="add-headline">Headline</label><input id="add-headline" value={manual.title} maxLength="400" onChange={event => setManual(current => ({ ...current, title: event.target.value }))}/>
         <label htmlFor="add-summary">Text</label><textarea id="add-summary" rows="4" value={manual.summary} onChange={event => setManual(current => ({ ...current, summary: event.target.value }))}/>
