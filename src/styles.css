@@ -1082,3 +1082,5 @@
 .app-shell .archive-confirm-dialog .archive-confirm-action{background:var(--site-primary,#084776);color:#fff}
 /* Match the bold rounded import/export symbols in the header controls. */
 .daily-downloads .daily-action svg.transfer-icon{stroke-width:2.5}
+/* Keep Scrape news compact while leaving the import controls usable. */
+.app-shell .scrape-dialog{width:min(100%,520px)}
