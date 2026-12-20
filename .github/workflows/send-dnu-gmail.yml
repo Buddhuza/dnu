@@ -75,3 +75,8 @@ jobs:
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python3 scripts/send-dnu-gmail.py "$RUNNER_TEMP/dnu-gmail-message.json"
+      - name: Save and lock the sent DNU
+        if: steps.delivery.outputs.send == 'true'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/archive-sent-message.mjs "$RUNNER_TEMP/dnu-gmail-message.json"

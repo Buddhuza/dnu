@@ -10,14 +10,14 @@ export function editionDateKey(value) {
 
 export async function listArchives() {
   const { data, error } = await sharedClient.from('dnu_archives')
-    .select('edition_date,locked,revision,archived_at,updated_at').order('edition_date', { ascending: false });
+    .select('edition_date,locked,revision,source_compiled_at,archived_at,updated_at').order('edition_date', { ascending: false });
   if (error) throw error;
   return data || [];
 }
 
 export async function loadArchive(date) {
   const { data, error } = await sharedClient.from('dnu_archives')
-    .select('edition_date,snapshot,locked,revision,archived_at').eq('edition_date', date).single();
+    .select('edition_date,snapshot,locked,revision,source_compiled_at,archived_at').eq('edition_date', date).single();
   if (error) throw error;
   return data;
 }
@@ -34,4 +34,9 @@ export async function unlockArchive(date) {
   const { data, error } = await sharedClient.rpc('unlock_dnu_archive', { p_date: date });
   if (error) throw error;
   return Number(data);
+}
+
+export async function deleteArchive(date) {
+  const { error } = await sharedClient.rpc('delete_dnu_archive', { p_date: date });
+  if (error) throw error;
 }

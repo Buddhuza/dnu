@@ -131,6 +131,11 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           DNU_AUTOSEND_TEST_RECIPIENT: ${{ inputs.test_recipient }}
         run: python3 scripts/send-dnu-gmail.py "$RUNNER_TEMP/dnu-gmail-message.json"
+      - name: Save and lock the sent DNU
+        if: steps.due.outputs.run == 'true' && steps.email.outcome == 'success'
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/archive-sent-message.mjs "$RUNNER_TEMP/dnu-gmail-message.json"
       - name: Record a failed AUTOSEND scrape in the site log
         if: ${{ always() && steps.scrape.outcome == 'failure' }}
         env:

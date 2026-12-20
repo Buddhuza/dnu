@@ -29,7 +29,8 @@ test('AUTOSEND email includes story summaries', async () => {
   const withSummary = { ...draft, articles: [{ ...draft.articles[0], summary: 'Delegates will meet in Vienna next week.', sourceName: 'Reuters' }] };
   const client = { from(table) {
     if (table === 'dnu_address_book') return { select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [{ email: 'buddhuza@gmail.com' }] }) }) }) }) };
-    if (table === 'dnu_bodies' || table === 'dnu_archives') return { upsert: async () => ({}) };
+    if (table === 'dnu_bodies') return { upsert: async () => ({}) };
+    if (table === 'dnu_archives') return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) };
     return {
       select: () => ({ eq: () => ({ single: async () => ({ data: { revision: 1, settings: {}, edition: draft, excluded_story_ids: [] } }) }) }),
       update: () => ({ eq: () => ({ eq: () => ({ select: () => ({ maybeSingle: async () => ({ data: { revision: 2 } }) }) }) }) })

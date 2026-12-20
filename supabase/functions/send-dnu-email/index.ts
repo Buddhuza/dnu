@@ -39,11 +39,19 @@ Deno.serve(async request => {
     if (!(editor?.active === true && ['owner', 'editor'].includes(editor.role)) && !legacyOwner)
       return reply(403, { error: 'Only an active DNU editor can send this email.' });
 
-    const stateResponse = await fetch(`${supabaseUrl}/rest/v1/dnu_state?id=eq.main&select=revision`, { headers });
+    const stateResponse = await fetch(`${supabaseUrl}/rest/v1/dnu_state?id=eq.main&select=revision,compiled_at`, { headers });
     if (!stateResponse.ok) return reply(502, { error: 'Could not check the published update.' });
-    const revision = (await stateResponse.json())?.[0]?.revision;
+    const state = (await stateResponse.json())?.[0];
+    const revision = state?.revision;
     if (Number(revision) !== input.expectedRevision)
       return reply(409, { error: 'The published update has changed. Reload the page before sending.' });
+    const editionDate = state?.compiled_at && new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date(state.compiled_at));
+    if (!editionDate) return reply(409, { error: 'The current edition has no valid date.' });
+    const archiveResponse = await fetch(`${supabaseUrl}/rest/v1/dnu_archives?edition_date=eq.${editionDate}&select=edition_date`, { headers });
+    if (!archiveResponse.ok) return reply(502, { error: 'Could not check the edition archive.' });
+    if ((await archiveResponse.json()).length) return reply(409, { error: 'This edition is already archived. The owner must unarchive it before another send.' });
 
     const requestId = crypto.randomUUID();
     const dispatch = await fetch(`${workflowApi}/dispatches`, {

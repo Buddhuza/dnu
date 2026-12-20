@@ -1,3 +1,4 @@
+import { archiveSharedEdition, assertArchiveSlotFree } from './archive-shared-edition.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -178,6 +179,7 @@ const edition = {
   articles: selection.articles, sourceOutcomes: [], publicationMode: 'automatic',
   weekendAutomation: { date: now.date, status: mailDelivery === 'none' ? 'published' : 'prepared', delivery: mailDelivery, worksheet: sheet.sheetName }
 };
+if (mailDelivery !== 'none') await assertArchiveSlotFree(client, edition.checkedAt);
 if (publishAt && Date.now() < publishAt) {
   console.log(`Edition prepared. Waiting until ${new Date(publishAt).toISOString()} to publish.`);
   await sleep(publishAt - Date.now());
@@ -211,4 +213,6 @@ state = await readState(client);
 if (state.edition?.weekendAutomation?.date === now.date && state.edition?.weekendAutomation?.status === 'sending') {
   await updateState(client, state, { edition: { ...state.edition, weekendAutomation: { ...state.edition.weekendAutomation, status: 'accepted' } } });
 }
+state = await readState(client);
+await archiveSharedEdition(client, state);
 console.log(`Microsoft Graph accepted the ${now.date} weekend email at ${new Date().toISOString()}.`);

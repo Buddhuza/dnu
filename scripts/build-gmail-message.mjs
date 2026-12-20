@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emailSubject, emailUpdateHtml, emailUpdateText } from '../src/emailUpdate.js';
 import { displaySiteContent, normalizeSiteConfig } from '../src/siteConfig.js';
+import { viennaEditionDate } from './archive-shared-edition.mjs';
 
 export function gmailMessageFromState(state, expectedRevision, headlineOnly = false, recipients = null) {
   if (!Number.isSafeInteger(expectedRevision) || Number(state?.revision) !== expectedRevision)
@@ -21,6 +22,12 @@ export function gmailMessageFromState(state, expectedRevision, headlineOnly = fa
   };
   return {
     revision: expectedRevision,
+    archiveSnapshot: {
+      edition,
+      settings: state.settings,
+      excluded_story_ids: state.excluded_story_ids || [],
+      compiled_at: content.compiledAt
+    },
     articleCount: articles.length,
     recipients: recipients ?? settings.gmailRecipients,
     subject: `[TEST] ${emailSubject(content.compiledAt)}`,
@@ -48,6 +55,12 @@ async function main() {
   });
   if (!response.ok) throw new Error(`Could not read the published update: HTTP ${response.status}.`);
   const state = (await response.json())?.[0];
+  const date = viennaEditionDate(state?.compiled_at || state?.edition?.checkedAt);
+  const archiveResponse = await fetch(`https://epghsyajgspcywqqbfso.supabase.co/rest/v1/dnu_archives?edition_date=eq.${date}&select=edition_date`, {
+    headers: { apikey: key, authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000)
+  });
+  if (!archiveResponse.ok) throw new Error(`Could not check the edition archive: HTTP ${archiveResponse.status}.`);
+  if ((await archiveResponse.json()).length) throw new Error(`The ${date} edition is already archived. The owner must unarchive it before another send.`);
   const publishedRevision = revisionText === 'latest' ? Number(state?.revision) : revision;
   const recipientResponse = await fetch('https://epghsyajgspcywqqbfso.supabase.co/rest/v1/dnu_address_book?selected=eq.true&select=email&order=email&limit=401', {
     headers: { apikey: key, authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000)

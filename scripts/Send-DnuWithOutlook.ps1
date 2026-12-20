@@ -12,6 +12,7 @@ $config = Get-Content -LiteralPath $ConfigPath -Raw -Encoding UTF8 | ConvertFrom
 $recipients = @($config.mailingLists | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() } | Select-Object -Unique)
 if ($recipients.Count -eq 0) { throw 'Add at least one mailing-list address to the config.' }
 if ($Send -and -not ([string]$config.senderAccount).Trim()) { throw 'Set senderAccount to the intended Outlook mailbox before sending.' }
+if ($Send -and -not $env:SUPABASE_SERVICE_ROLE_KEY) { throw 'Set SUPABASE_SERVICE_ROLE_KEY in the Windows task environment so the sent DNU can be archived.' }
 
 $viennaZone = [TimeZoneInfo]::FindSystemTimeZoneById('W. Europe Standard Time')
 $viennaNow = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $viennaZone)
@@ -23,6 +24,7 @@ if ($AtEight) {
 
 $node = Get-Command node -ErrorAction Stop
 $builder = Join-Path $PSScriptRoot 'windows-outlook-message.mjs'
+$env:DNU_SEND_INTENT = if ($Send) { 'true' } else { 'false' }
 $temporaryMessage = Join-Path ([IO.Path]::GetTempPath()) ("dnu-outlook-{0}.json" -f [guid]::NewGuid())
 try {
     while ($true) {
@@ -92,6 +94,9 @@ try {
     @{ editionDate = $message.editionDate; revision = $message.revision; status = 'claimed'; at = [DateTime]::UtcNow.ToString('o') } |
         ConvertTo-Json | Set-Content -LiteralPath $statePath -Encoding UTF8
     $mail.Send()
+    $archiveScript = Join-Path $PSScriptRoot 'archive-sent-message.mjs'
+    & $node.Source $archiveScript $temporaryMessage
+    if ($LASTEXITCODE -ne 0) { throw 'Outlook submitted the DNU, but archiving failed. Restore database access before another send.' }
     @{ editionDate = $message.editionDate; revision = $message.revision; status = 'submitted'; at = [DateTime]::UtcNow.ToString('o') } |
         ConvertTo-Json | Set-Content -LiteralPath $statePath -Encoding UTF8
     Write-Host "Outlook submitted $($message.articleCount) DNU stories to $($recipients.Count) mailing lists at $([DateTime]::UtcNow.ToString('o'))."

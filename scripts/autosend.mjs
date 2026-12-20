@@ -7,6 +7,7 @@ import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../s
 import { gmailMessageFromState } from './build-gmail-message.mjs';
 import { ensureRequiredLeads } from '../src/weekendEdition.js';
 import { loadSelectedRecipients } from '../src/recipientStore.js';
+import { assertArchiveSlotFree } from './archive-shared-edition.mjs';
 
 const supabaseUrl = 'https://epghsyajgspcywqqbfso.supabase.co';
 
@@ -60,6 +61,7 @@ export async function autosend(draft, status, client) {
   const recipients = await loadSelectedRecipients(client);
   if (!recipients.length || recipients.length > 400) throw new Error('Choose between 1 and 400 recipients in the address book before autosend.');
   const next = autosendEdition(draft, status, current.settings);
+  await assertArchiveSlotFree(client, draft.checkedAt);
   if (next.bodies.length) {
     const { error } = await client.from('dnu_bodies').upsert(next.bodies, { onConflict: 'url' });
     if (error) throw error;
@@ -84,7 +86,7 @@ async function main() {
   const client = createClient(supabaseUrl, await serviceRoleKey(), { auth: { persistSession: false, autoRefreshToken: false } });
   const result = await autosend(draft, status, client);
   writeFileSync(outputPath, JSON.stringify(result.message), { mode: 0o600 });
-  console.log(`Cleared the old edition and published ${result.storyCount} latest-scrape stories in revision ${result.message.revision}; cached ${result.cachedBodies} article bodies. Ready to email ${result.message.recipients.length} saved recipients.`);
+  console.log(`Published ${result.storyCount} latest-scrape stories in revision ${result.message.revision}; cached ${result.cachedBodies} article bodies. Ready to email ${result.message.recipients.length} saved recipients.`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
