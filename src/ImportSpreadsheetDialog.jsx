@@ -206,13 +206,13 @@ export default function ImportSpreadsheetDialog({ sections = [], customCountries
   }
 
   return <section className="import-spreadsheet-content" aria-labelledby="import-spreadsheet-heading">
-      <h3 id="import-spreadsheet-heading">Import spreadsheet</h3>
-      <label className="import-file-label" htmlFor="import-google-sheet-url">Google Sheet URL</label>
-      <div className="import-google-controls"><input id="import-google-sheet-url" type="url" value={googleUrl} onChange={event => { setGoogleUrl(event.target.value); setResult(null); setSheetNames([]); setSheetName(''); setCopyMessage(''); }} disabled={busy}/><button type="button" className="import-copy-url" onClick={copyGoogleUrl} disabled={busy || !googleUrl} aria-label="Copy Google Sheet URL">Copy</button><button type="button" onClick={loadGoogleSheet} disabled={busy}>Load</button></div>
+      <h3 id="import-spreadsheet-heading">Import spreadsheet from URL</h3>
+      <div className="import-google-controls"><input id="import-google-sheet-url" type="url" aria-label="Spreadsheet URL" value={googleUrl} onChange={event => { setGoogleUrl(event.target.value); setResult(null); setSheetNames([]); setSheetName(''); setCopyMessage(''); }} disabled={busy}/><button type="button" className="import-copy-url" onClick={copyGoogleUrl} disabled={busy || !googleUrl} aria-label="Copy Google Sheet URL">Copy</button><button type="button" onClick={loadGoogleSheet} disabled={busy}>Load</button></div>
       {copyMessage && <p className="import-copy-message" role="status">{copyMessage}</p>}
+      {busy && <p className="import-load-status" role="status">Preparing spreadsheet…</p>}
+      <hr className="import-file-divider"/>
       <details className="import-file-fallback"><summary>Use an Excel or CSV file instead</summary><label className="import-file-label" htmlFor="import-spreadsheet-file">Spreadsheet file</label><input id="import-spreadsheet-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange={chooseFile} disabled={busy}/></details>
       {sheetNames.length > 1 && <label className="import-file-label" htmlFor="import-spreadsheet-sheet">Worksheet (exact tab name)<select id="import-spreadsheet-sheet" value={sheetName} onChange={chooseSheet} disabled={busy}>{sheetNames.map(name => <option key={name} value={name}>{name}</option>)}</select></label>}
-      {busy && <p role="status">Preparing spreadsheet…</p>}
       {error && <p className="add-manual-error" role="alert">{error}</p>}
       {result && <div className="import-spreadsheet-preview" aria-live="polite">
         <p><strong>{result.articles.length} of {result.total}</strong> rows ready · {result.needsPlacement.length} need placement · {result.skipped.length} skipped · {result.articles.filter(article => !article.summary).length} without a short summary · {result.bodies.length} full bodies available for database export</p>

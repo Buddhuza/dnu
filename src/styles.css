@@ -1092,3 +1092,12 @@
 .archive-clear-dialog .add-dialog-actions button{flex:1 1 0;min-width:0;padding:7px 4px;line-height:1.1}
 .archive-clear-dialog .add-dialog-actions button:first-child{background:var(--site-primary,#084776);color:#fff}
 .archive-clear-dialog .add-dialog-actions button:nth-child(2){background:#a53d39;border-color:#a53d39;color:#fff}
+
+/* Make the spreadsheet export arrow clear at toolbar size. */
+.daily-downloads .daily-action svg.export-icon{stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* Keep URL progress next to the URL and separate the local-file alternative. */
+.scrape-dialog .import-load-status{margin:7px 0 0}
+.scrape-dialog .import-file-divider{border:0;border-top:1px solid color-mix(in srgb,var(--site-text) 35%,transparent);margin:13px 0 9px}
+.scrape-dialog .import-file-fallback{margin-top:0}
+.scrape-dialog .import-file-fallback>summary{font-weight:800}
