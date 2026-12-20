@@ -7,7 +7,6 @@ import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../s
 import { gmailMessageFromState } from './build-gmail-message.mjs';
 import { ensureRequiredLeads } from '../src/weekendEdition.js';
 import { loadSelectedRecipients } from '../src/recipientStore.js';
-import { archiveSharedEdition } from './archive-shared-edition.mjs';
 
 const supabaseUrl = 'https://epghsyajgspcywqqbfso.supabase.co';
 
@@ -61,7 +60,6 @@ export async function autosend(draft, status, client) {
   const recipients = await loadSelectedRecipients(client);
   if (!recipients.length || recipients.length > 400) throw new Error('Choose between 1 and 400 recipients in the address book before autosend.');
   const next = autosendEdition(draft, status, current.settings);
-  await archiveSharedEdition(client, current);
   if (next.bodies.length) {
     const { error } = await client.from('dnu_bodies').upsert(next.bodies, { onConflict: 'url' });
     if (error) throw error;
