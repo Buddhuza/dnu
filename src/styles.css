@@ -1080,3 +1080,5 @@
 @media(max-width:980px){.app-shell .topbar .header-date-line{justify-content:center}}
 .archive-confirm-dialog{max-width:480px}
 .app-shell .archive-confirm-dialog .archive-confirm-action{background:var(--site-primary,#084776);color:#fff}
+/* Match the bold rounded import/export symbols in the header controls. */
+.daily-downloads .daily-action svg.transfer-icon{stroke-width:2.5}
