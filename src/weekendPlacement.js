@@ -65,7 +65,7 @@ const aliases = {
   'Yemen': ['Yemeni', 'Houthi', 'Sanaa', "Sana'a", 'Taiz', 'Aden'],
   'Russia': ['Russian', 'Moscow', 'Kremlin', 'St Petersburg'],
   'Afghanistan': ['Afghan', 'Kabul'],
-  'China': ['Chinese', 'Beijing'],
+  'China': ['Chinese', 'Beijing', 'Taiwan', 'Taiwanese', 'Taipei'],
   'Japan': ['Japanese', 'Tokyo'],
   'Mongolia': ['Mongolian', 'Ulaanbaatar'],
   'South Korea': ['Seoul', 'South Korean'],

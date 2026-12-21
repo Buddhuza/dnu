@@ -55,7 +55,7 @@ test('a country explicitly named in the headline is placed instead of rejected f
   const { articles, rejected } = adaptSelectedArticles([item('Taiwan president orders probe after navy frigate blaze')], new Set(), registry);
   assert.equal(rejected.length, 0);
   assert.deepEqual([articles[0].sectionId, articles[0].subsection, articles[0].country],
-    ['Miscellaneous', 'NORTH EAST ASIA', 'Taiwan']);
+    ['Miscellaneous', 'NORTH EAST ASIA', 'China']);
 });
 
 test('native adapter drops live blogs and direct OSCE publications', () => {

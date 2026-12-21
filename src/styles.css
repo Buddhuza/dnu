@@ -1115,3 +1115,7 @@
 .app-shell .add-article-dialog,
 .app-shell .send-gmail-dialog,
 .app-shell .spreadsheet-results{width:min(100%,520px)}
+
+/* Rejected placement controls stay compact even when reading text is enlarged. */
+.app-shell .cms-dialog .rejected-review-fields :is(label,select,input,button,option){font-size:13px!important;line-height:1.2!important}
+.app-shell .cms-dialog .rejected-review-fields :is(select,input,button){height:36px!important;min-height:36px!important;padding:5px 8px}
