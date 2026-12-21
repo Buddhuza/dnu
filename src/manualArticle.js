@@ -17,16 +17,22 @@ export function detectManualLanguage(headline, body, chosen = 'auto') {
 }
 
 export function manualSummary(body, headline) {
+  const isPublisherMetadata = value => /^(?:(?:last\s+)?updated(?:\s+on)?|published(?:\s+on)?|posted(?:\s+on)?|by\s+[A-Z]|(?:photo|image|video|audio)\s*(?:credit|caption)?\s*:)/i.test(value)
+    || /^(?=.*\b(?:AM|PM|GMT|UTC|EST|EDT|CET|CEST)\b)(?=.*\b\d{1,2}:\d{2}\b).{0,140}$/i.test(value)
+    || /^(?:[A-Z]{2,}(?:\s*\/\s*[A-Z]{2,})?\s*\/\s*)?\d{1,2}\s+[A-Z][a-z]+\s+20\d{2}.{0,80}$/i.test(value);
   const paragraphs = String(body || '').replace(/\r\n?/g, '\n').split(/\n\s*\n|\n/)
-    .map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2);
+    .map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).filter(paragraph => paragraph && !isPublisherMetadata(paragraph)).slice(0, 2);
   const terms = value => (String(value || '').toLowerCase().match(/[a-z]{4,}/g) || [])
     .filter(word => !['that', 'this', 'with', 'from', 'their', 'there', 'which', 'would', 'could', 'about', 'after', 'before', 'while', 'said', 'says'].includes(word))
     .map(word => word.replace(/(?:ing|ed|es|s)$/, '').replace(/e$/, ''));
   const headlineTerms = new Set(terms(headline));
   const sentences = paragraphs.flatMap(paragraph => [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(paragraph)]
-    .map(({ segment }) => segment.trim()).filter(Boolean)).slice(0, 10);
+    .map(({ segment }) => segment.trim()).filter(sentence => sentence && !isPublisherMetadata(sentence))).slice(0, 10);
   const candidates = sentences.flatMap((sentence, index) => {
-    const summary = conciseDnuSummary(sentence, headline);
+    const subject = sentence.match(/^(The\s+[a-z-]+|[A-Z][a-z-]+)\b/)?.[0];
+    const evidence = sentence.match(/\b(?:found|reported) no evidence that ([^.]+)\./i);
+    const shorter = subject && evidence ? `${subject} found no evidence that ${evidence[1]}.` : '';
+    const summary = conciseDnuSummary(shorter, headline) || conciseDnuSummary(sentence, headline);
     if (!summary) return [];
     const content = [...new Set(terms(summary))];
     const novel = content.filter(term => !headlineTerms.has(term)).length;
