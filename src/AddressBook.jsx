@@ -115,8 +115,7 @@ export default function AddressBook({ onSelectedChange }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return <section className="address-book">
-    <div className="address-book-heading"><div><h3>Contacts</h3><p className="cms-help">{contacts.length} contacts · {selected.length} selected for BCC. The update is addressed to sitroom.github@gmail.com.</p></div><div className="address-book-actions"><label className="cms-primary address-book-file">Import Outlook CSV or vCard<input type="file" accept=".csv,.vcf,text/csv,text/vcard" disabled={busy} onChange={event => { const file = event.target.files?.[0]; run(() => importFile(file)); event.target.value = ''; }}/></label><button type="button" className="cms-primary" disabled={busy || !contacts.length} onClick={exportFile}>Export CSV</button></div></div>
-    <p className="cms-help">Outlook: People → Manage contacts → Export contacts → CSV. Imported contacts are added to the book; choose which ones receive the update.</p>
+    <div className="address-book-heading"><div><h3>Contacts</h3><p className="cms-help">{contacts.length} contacts · {selected.length} selected for BCC. The update is addressed to sitroom.github@gmail.com.</p></div><div className="address-book-actions"><label className="cms-primary address-book-file" title="Import Outlook CSV or vCard">Import<input type="file" accept=".csv,.vcf,text/csv,text/vcard" disabled={busy} onChange={event => { const file = event.target.files?.[0]; run(() => importFile(file)); event.target.value = ''; }}/></label><button type="button" className="cms-primary" disabled={busy || !contacts.length} onClick={exportFile} title="Export Outlook CSV">Export</button></div></div>
     {loading && <p role="status">Loading Contacts…</p>}
     {error && <p role="alert" className="add-manual-error">{error}</p>}
     {message && <p role="status" className="cms-message">{message}</p>}

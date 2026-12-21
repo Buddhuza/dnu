@@ -38,7 +38,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
     finally { setBusyId(''); }
   }
   return <section className="rejected-review">
-    <div className="rejected-review-header"><div><h3>Rejected stories</h3><p className="cms-help">Latest completed scrape. Open a headline to check the article before approving. Approval teaches similar future stories their placement; deletion teaches the collector to exclude repeats.</p></div><button type="button" className="cms-primary" onClick={refresh} disabled={loading}>Refresh</button></div>
+    <div className="rejected-review-header"><button type="button" className="cms-primary" onClick={refresh} disabled={loading}>Refresh</button></div>
     {loading && <p role="status">Loading rejected stories…</p>}
     {error && <p role="alert" className="rejected-review-error">{error}</p>}
     {message && <p role="status" className="cms-message">{message}</p>}

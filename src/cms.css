@@ -289,3 +289,12 @@
   .app-shell .cms-dialog .cms-layout .archive-row button{font-size:11px!important;padding:2px 3px}
   .app-shell .cms-dialog .cms-layout .archive-row .cms-danger{padding:2px 3px}
 }
+
+/* Settings tabs already name their contents; keep source entry compact. */
+.cms-dialog .rejected-review-header{justify-content:flex-end;margin-bottom:8px}
+.app-shell .cms-dialog .cms-layout .source-add-fields{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:8px 10px}
+.app-shell .cms-dialog .cms-layout .source-add-fields :is(label,input,button){font-size:14px!important;line-height:1.2!important}
+.app-shell .cms-dialog .cms-layout .source-add-fields label{min-width:0;gap:4px}
+.app-shell .cms-dialog .cms-layout .source-add-fields :is(input,button){box-sizing:border-box;min-width:0;height:34px;min-height:34px;padding:5px 8px}
+.app-shell .cms-dialog .cms-layout .source-add-fields button{align-self:end}
+@media(max-width:520px){.app-shell .cms-dialog .cms-layout .source-add-fields{grid-template-columns:1fr}}
