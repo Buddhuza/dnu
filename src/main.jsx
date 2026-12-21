@@ -7,6 +7,7 @@ import publishedSiteConfig from '../data/site-config.json';
 import SiteManager from './SiteManager.jsx';
 import NativeCollection from './NativeCollection.jsx';
 import EditionCalendar from './EditionCalendar.jsx';
+import { archiveSnapshotFromPayload } from './archiveSnapshot.js';
 import { editionDateKey, listArchives, loadArchive, saveArchive, unlockArchive, deleteArchive } from './editionArchive.js';
 import { keepPlannedEditionDate, nextWorkingEditionTimestamp } from './workingEditionDate.js';
 import AddArticlesDialog from './AddArticlesDialog.jsx';
@@ -634,6 +635,7 @@ function App() {
     }
     try {
       const record = await loadArchive(date);
+      if (!Array.isArray(record.snapshot?.edition?.articles)) throw new Error('The saved edition is incomplete.');
       if (!liveBackupRef.current) {
         liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt };
         liveHeadlineOnlyRef.current = headlineOnly;
@@ -654,13 +656,13 @@ function App() {
     setArchiveBusy(true);
     try {
       if (!activeArchive && savingRef.current) throw new Error('Wait for the current edition to finish saving.');
-      const snapshot = sharedPayload(daily, siteConfig, excludedStoryIds, activeArchive?.snapshot.compiled_at || compiledAt);
-      snapshot.headline_only = headlineOnly;
+      const payload = sharedPayload(daily, siteConfig, excludedStoryIds, activeArchive?.snapshot.compiled_at || compiledAt);
+      const snapshot = archiveSnapshotFromPayload(payload, headlineOnly);
       const liveBackup = liveBackupRef.current;
       if (activeArchive && liveBackup && Date.parse(activeArchive.source_compiled_at) === Date.parse(liveBackup.compiledAt)) {
-        const revision = await publishSharedEdition(sharedRevisionRef.current, snapshot, pendingBodiesRef.current);
+        const revision = await publishSharedEdition(sharedRevisionRef.current, payload, pendingBodiesRef.current);
         sharedRevisionRef.current = revision;
-        savedPayloadRef.current = JSON.stringify(snapshot);
+        savedPayloadRef.current = JSON.stringify(payload);
         pendingBodiesRef.current = null;
         liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt: snapshot.compiled_at };
       }
@@ -668,9 +670,12 @@ function App() {
       const revision = await saveArchive(currentDateKey, snapshot, activeArchive?.revision ?? unlockedLiveArchive?.revision ?? null);
       await refreshArchives();
       if (activeArchive) { setActiveArchive(current => ({ ...current, locked: true, revision, snapshot })); setCompiledAt(snapshot.compiled_at); }
-      else await showArchive(currentDateKey);
+      else {
+        try { await startNewWorkingEdition(); }
+        catch (error) { await showArchive(currentDateKey); setToast(`Edition archived, but the next edition could not start: ${error.message}`); return true; }
+      }
       setEditingStories(false);
-      setToast('Edition saved and archived · read only');
+      setToast(activeArchive ? 'Edition saved and archived · read only' : 'Edition archived. A new working edition is ready.');
       return true;
     } catch (error) { setToast(`Archive not saved: ${error.message}`); return false; }
     finally { setArchiveBusy(false); }
@@ -693,6 +698,40 @@ function App() {
   const previousDate = archiveDates.find(date => date < currentDateKey);
   const nextDate = activeArchive ? (archiveIndex > 0 ? archiveDates[archiveIndex - 1] : '') : '';
   const goNextEdition = () => nextDate ? showArchive(nextDate) : showArchive('');
+
+  async function startNewWorkingEdition() {
+    if (!isEditor || !sharedClient) return;
+    const record = await loadSharedEdition();
+    const savedArchives = await listArchives();
+    let update = record.edition;
+    let settings = record.settings;
+    let excluded = new Set(record.excluded_story_ids || []);
+    let date = record.compiled_at;
+    let revision = Number(record.revision);
+    const locked = savedArchives.some(item => item.locked && item.source_compiled_at && Date.parse(item.source_compiled_at) === Date.parse(date));
+    if (locked) {
+      date = nextWorkingEditionTimestamp(date);
+      update = emptyEdition(update, date);
+      settings = { ...settings, showUpdate: true, customArticles: [], articleEdits: {}, articleOrder: [], leadOrigins: {} };
+      excluded = new Set();
+      revision = await publishSharedEdition(revision, sharedPayload(update, settings, excluded, date));
+    }
+    const normalized = normalizeSiteConfig({ ...settings, darkMode: siteConfig.darkMode }, update.articles || []);
+    sharedRevisionRef.current = revision;
+    savedPayloadRef.current = JSON.stringify(sharedPayload(update, normalized, excluded, date));
+    pendingBodiesRef.current = null;
+    archiveActiveRef.current = false;
+    liveBackupRef.current = null;
+    setActiveArchive(null);
+    if (liveHeadlineOnlyRef.current !== null) {
+      setHeadlineOnly(liveHeadlineOnlyRef.current);
+      liveHeadlineOnlyRef.current = null;
+    }
+    setDaily(update); setSiteConfig(normalized); setExcludedStoryIds(excluded); setCompiledAt(date);
+    setEditingStories(false); setManaging(false); setCalendarOpen(false);
+    setArchives(savedArchives);
+    setToast(locked ? 'New working edition ready.' : 'Working edition opened.');
+  }
 
   function clearCurrentUpdate() {
     if (activeArchive) return;
@@ -924,7 +963,7 @@ function App() {
   };
   const keepStoryTextInline = event => { if (event.key === 'Enter') event.preventDefault(); };
   const updateControls = () => daily && <div className="daily-downloads">
-    {liveArchive && <button className="daily-action daily-edit" type="button" aria-label="Start new edition" title="Start new edition" onClick={clearCurrentUpdate}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a7 7 0 0 1 12-2L20 12M4 12l2.2 5a7 7 0 0 0 12-2"/></svg></button>}
+    {isEditor && (liveArchive || activeArchive) && <button className="daily-action daily-edit" type="button" aria-label="Start or open working edition" title="Start or open working edition" onClick={() => startNewWorkingEdition().catch(error => setToast(`Could not open working edition: ${error.message}`))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.8 9a7 7 0 0 1 12-2L20 12M4 12l2.2 5a7 7 0 0 0 12-2"/></svg></button>}
     {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Open scrape news" title={!canEditEdition ? "This edition is archived and read-only" : "Scrape news, import, publish and clear stories"} disabled={!canEditEdition || editingStories} onClick={() => setScrapingOpen(true)}><svg className="transfer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5v-2a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2"/><path d="M3.5 12h12m-4-4 4 4-4 4"/></svg></button>}
     {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Add articles" title={!canEditEdition ? "This edition is archived and read-only" : "Add article"} disabled={!canEditEdition} onClick={() => setAddingArticles(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>}
     {isEditor && <button className="daily-action daily-edit" type="button" aria-label={editingStories ? 'Save edits' : 'Edit update'} title={!canEditEdition ? 'This edition is archived and read-only' : editingStories ? 'Save text and story changes' : 'Edit text and stories'} aria-pressed={editingStories} disabled={!canEditEdition || (!displayedArticles.length && !editingStories)} onClick={toggleStoryEditing}><svg viewBox="0 0 24 24" aria-hidden="true">{editingStories ? <path d="m4 12 5 5L20 6"/> : <><path d="m4 20 4.2-.9L19 8.3 15.7 5 4.9 15.8 4 20Z"/><path d="m13.9 6.8 3.3 3.3"/></>}</svg></button>}
