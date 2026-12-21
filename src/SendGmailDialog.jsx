@@ -21,7 +21,7 @@ export default function SendGmailDialog({ recipients, loading = false, subject, 
       await (action === 'send' ? onSend(parsed) : onSave(parsed));
       setRecipientText(parsed.join('\n'));
       if (action === 'send') onClose();
-      else setMessage('Recipients saved to the shared address book.');
+      else setMessage('Recipients saved to shared Contacts.');
     } catch (failure) { setError(failure.message || 'Could not save the recipients.'); }
     finally { setBusy(false); }
   }
@@ -33,7 +33,7 @@ export default function SendGmailDialog({ recipients, loading = false, subject, 
       <p>{articleCount} published {articleCount === 1 ? 'story' : 'stories'} will be sent from OSCE SitRoom to <strong>sitroom.github@gmail.com</strong>.</p>
       <label htmlFor="send-gmail-recipients">BCC recipients</label>
       <textarea id="send-gmail-recipients" rows="6" value={recipientText} onChange={event => setRecipientText(event.target.value)} placeholder="name@example.com" disabled={busy || loading}/>
-      <p className="send-gmail-hint">One BCC address per line. Save or Send updates the main address book for everyone.</p>
+      <p className="send-gmail-hint">One BCC address per line. Save or Send updates Contacts for everyone.</p>
       {loading && <p role="status">Loading saved recipients…</p>}
       {error && <p role="alert" className="add-manual-error">{error}</p>}
       {message && <p role="status">{message}</p>}

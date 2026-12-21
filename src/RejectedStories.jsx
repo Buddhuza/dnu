@@ -47,7 +47,9 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
     <div className="rejected-review-list">{pending.map(item => {
       const placement = { ...initialPlacement(config), ...placements[item.id] };
       const section = config.sections.find(entry => entry.id === placement.sectionId);
-      const countries = [...new Set([...(MISCELLANEOUS_COUNTRIES[placement.subsection] || []), ...(config.customCountries?.[placement.subsection] || [])])];
+      const subsectionNames = new Set((section?.subsections || []).map(name => name.trim().toLocaleLowerCase()));
+      const countries = [...new Set([...(MISCELLANEOUS_COUNTRIES[placement.subsection] || []), ...(config.customCountries?.[placement.subsection] || [])])]
+        .filter(name => !subsectionNames.has(String(name).trim().toLocaleLowerCase()));
       const valid = validRejectedPlacement(section, { ...placement, publishedAt: placement.publishedAt || item.publishedAt }, countries);
       const href = /^https:\/\//i.test(item.url || '') ? item.url : '';
       return <article key={item.id} className="rejected-review-card">

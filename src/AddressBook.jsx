@@ -39,14 +39,14 @@ export default function AddressBook({ onSelectedChange }) {
   useEffect(() => {
     let active = true;
     readContacts().then(rows => { if (active) { setContacts(rows); onSelectedChange(rows.filter(item => item.selected).map(item => item.email)); } })
-      .catch(failure => { if (active) setError(`Could not load the address book: ${failure.message}`); })
+      .catch(failure => { if (active) setError(`Could not load Contacts: ${failure.message}`); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
   async function run(action) {
     setBusy(true); setError(''); setMessage('');
     try { await action(); }
-    catch (failure) { setError(failure.message || 'The address book could not be changed.'); }
+    catch (failure) { setError(failure.message || 'Contacts could not be changed.'); }
     finally { setBusy(false); }
   }
   async function choose(emails) {
@@ -62,7 +62,7 @@ export default function AddressBook({ onSelectedChange }) {
   async function saveContact() {
     const contact = normaliseContact(form);
     if (!contact) throw new Error('Enter a valid email address.');
-    if (!editing && contacts.length >= MAX_ADDRESS_BOOK_CONTACTS) throw new Error(`The address book holds up to ${MAX_ADDRESS_BOOK_CONTACTS} contacts.`);
+    if (!editing && contacts.length >= MAX_ADDRESS_BOOK_CONTACTS) throw new Error(`Contacts holds up to ${MAX_ADDRESS_BOOK_CONTACTS} entries.`);
     if (editing && editing !== contact.email && contacts.some(item => item.email === contact.email)) throw new Error('That address is already in the book.');
     const prior = contacts.find(item => item.email === editing || item.email === contact.email);
     const { error: failure } = await sharedClient.from('dnu_address_book').upsert({ ...contact, selected: prior?.selected || false, updated_at: new Date().toISOString() }, { onConflict: 'email' });
@@ -95,7 +95,7 @@ export default function AddressBook({ onSelectedChange }) {
     const result = /\.vcf$/i.test(file.name) ? parseVCardContacts(text) : parseOutlookContacts(text);
     const known = new Map(contacts.map(item => [item.email, item]));
     const additions = result.contacts.filter(item => !known.has(item.email));
-    if (contacts.length + additions.length > MAX_ADDRESS_BOOK_CONTACTS) throw new Error(`The address book holds up to ${MAX_ADDRESS_BOOK_CONTACTS} contacts.`);
+    if (contacts.length + additions.length > MAX_ADDRESS_BOOK_CONTACTS) throw new Error(`Contacts holds up to ${MAX_ADDRESS_BOOK_CONTACTS} entries.`);
     for (let start = 0; start < result.contacts.length; start += 100) {
       const rows = result.contacts.slice(start, start + 100).map(item => {
         const existing = known.get(item.email);
@@ -115,13 +115,13 @@ export default function AddressBook({ onSelectedChange }) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return <section className="address-book">
-    <div className="address-book-heading"><div><h3>Address book</h3><p className="cms-help">{contacts.length} contacts · {selected.length} selected for BCC. The update is addressed to sitroom.github@gmail.com.</p></div><div className="address-book-actions"><label className="cms-primary address-book-file">Import Outlook CSV or vCard<input type="file" accept=".csv,.vcf,text/csv,text/vcard" disabled={busy} onChange={event => { const file = event.target.files?.[0]; run(() => importFile(file)); event.target.value = ''; }}/></label><button type="button" className="cms-primary" disabled={busy || !contacts.length} onClick={exportFile}>Export CSV</button></div></div>
+    <div className="address-book-heading"><div><h3>Contacts</h3><p className="cms-help">{contacts.length} contacts · {selected.length} selected for BCC. The update is addressed to sitroom.github@gmail.com.</p></div><div className="address-book-actions"><label className="cms-primary address-book-file">Import Outlook CSV or vCard<input type="file" accept=".csv,.vcf,text/csv,text/vcard" disabled={busy} onChange={event => { const file = event.target.files?.[0]; run(() => importFile(file)); event.target.value = ''; }}/></label><button type="button" className="cms-primary" disabled={busy || !contacts.length} onClick={exportFile}>Export CSV</button></div></div>
     <p className="cms-help">Outlook: People → Manage contacts → Export contacts → CSV. Imported contacts are added to the book; choose which ones receive the update.</p>
-    {loading && <p role="status">Loading address book…</p>}
+    {loading && <p role="status">Loading Contacts…</p>}
     {error && <p role="alert" className="add-manual-error">{error}</p>}
     {message && <p role="status" className="cms-message">{message}</p>}
     <div className="address-book-add"><h4>{editing ? 'Edit contact' : 'Add contact'}</h4><div className="address-book-form"><label>Name<input value={form.display_name} onChange={event => setForm(current => ({ ...current, display_name: event.target.value }))}/></label><label>Email<input type="email" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))}/></label><label>Organisation<input value={form.company} onChange={event => setForm(current => ({ ...current, company: event.target.value }))}/></label><label>Group<input value={form.category} onChange={event => setForm(current => ({ ...current, category: event.target.value }))}/></label><button type="button" className="cms-primary" disabled={busy || loading} onClick={() => run(saveContact)}>{editing ? 'Save contact' : 'Add contact'}</button>{editing && <button type="button" onClick={() => { setEditing(''); setForm({ email: '', display_name: '', company: '', category: '' }); }}>Cancel</button>}</div></div>
-    <div className="address-book-filters"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name, email, organisation or group" aria-label="Search address book"/><select value={category} onChange={event => setCategory(event.target.value)} aria-label="Filter address book group">{categories.map(name => <option key={name}>{name}</option>)}</select><select value={view} onChange={event => setView(event.target.value)} aria-label="Filter selected contacts"><option>All</option><option>Selected</option></select></div>
+    <div className="address-book-filters"><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search name, email, organisation or group" aria-label="Search contacts"/><select value={category} onChange={event => setCategory(event.target.value)} aria-label="Filter contact group">{categories.map(name => <option key={name}>{name}</option>)}</select><select value={view} onChange={event => setView(event.target.value)} aria-label="Filter selected contacts"><option>All</option><option>Selected</option></select></div>
     <div className="address-book-bulk"><span>{filtered.length} matching contacts</span><button type="button" disabled={busy || !filtered.length} onClick={() => run(() => choose([...new Set([...selected, ...filtered.map(item => item.email)])]))}>Select all matching</button><button type="button" disabled={busy || !filtered.length} onClick={() => run(() => choose(selected.filter(email => !filtered.some(item => item.email === email))))}>Deselect matching</button></div>
     <div className="address-book-list">{visible.map(contact => <div className="address-book-row" key={contact.email}><label className="address-book-select"><input type="checkbox" checked={contact.selected} disabled={busy} onChange={() => run(() => choose(contact.selected ? selected.filter(email => email !== contact.email) : [...selected, contact.email]))} aria-label={`Send to ${contact.display_name || contact.email}`}/></label><div className="address-book-contact"><strong>{contact.display_name || contact.email}</strong><span>{contact.email}</span><small>{[contact.company, contact.category].filter(Boolean).join(' · ')}</small></div><button type="button" disabled={busy} onClick={() => { setEditing(contact.email); setForm({ email: contact.email, display_name: contact.display_name, company: contact.company, category: contact.category }); }}>Edit</button><button type="button" className="cms-danger" disabled={busy} onClick={() => run(() => removeContact(contact))} aria-label={`Remove ${contact.email}`}>Delete</button></div>)}{!loading && !visible.length && <p className="cms-help">No contacts match this search.</p>}</div>
     {filtered.length > PAGE_SIZE && <div className="address-book-pages"><button type="button" disabled={page === 0} onClick={() => setPage(current => current - 1)}>Previous</button><span>Page {page + 1} of {Math.ceil(filtered.length / PAGE_SIZE)}</span><button type="button" disabled={(page + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage(current => current + 1)}>Next</button></div>}

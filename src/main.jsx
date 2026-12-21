@@ -216,7 +216,7 @@ function App() {
     if (!isEditor || !sharedClient) { setSelectedMailRecipients(null); return; }
     let active = true;
     loadSelectedRecipients(sharedClient).then(recipients => { if (active) setSelectedMailRecipients(recipients); })
-      .catch(error => { if (active) setToast(`Could not load the address book: ${error.message}`); });
+      .catch(error => { if (active) setToast(`Could not load Contacts: ${error.message}`); });
     return () => { active = false; };
   }, [isEditor, editorUser?.id]);
   const contributor = contributorFromUser(editorUser);

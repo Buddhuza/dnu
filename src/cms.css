@@ -274,3 +274,11 @@
 .cms-dialog .rejected-learned-rules .cms-help{margin:2px 0 5px}
 .cms-dialog .rejected-learned-rule{gap:7px;padding:5px 0}
 .app-shell .cms-dialog .rejected-learned-rule .cms-danger{min-height:32px;padding:4px 8px;font-size:var(--story-reading-size,16px)!important}
+
+/* Archive cards fill each row from left to right, then continue on the next row. */
+.cms-dialog .archive-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:8px}
+.cms-dialog .archive-row{align-content:start;min-width:0}
+.cms-dialog .archive-row strong{flex-basis:100%;margin-right:0}
+.cms-dialog .archive-row > span{flex-basis:100%}
+.cms-dialog .archive-list > p{grid-column:1/-1}
+@media(max-width:600px){.cms-dialog .archive-list{grid-template-columns:1fr}}
