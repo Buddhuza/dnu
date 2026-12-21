@@ -52,3 +52,12 @@ test('Add article keeps a factual sentence when strict shortening would leave no
   const body = 'Updated on: December 21, 2026 / 10:57 AM EST / CBS/AP\n\nThe interior ministry will deploy additional patrol officers and install surveillance cameras at six remote border crossings over the next year as part of the agreement announced on Monday.';
   assert.match(manualSummary(body, headline), /additional patrol officers/);
 });
+
+test('NPR file photo captions are skipped before choosing news paragraphs', async () => {
+  const headline = "Trump calls Taiwan chips 'made in China,' raising U.S. policy questions";
+  const body = 'FILE - In this file photo, Donald Trump speaks during a news conference. Evan Vucci/AP hide caption\n\nBEIJING — U.S. President Donald Trump described chips manufactured in Taiwan as "made in China."\n\nHis choice of words has left some wondering whether it was a slip of the tongue or a sign of a shift in how his administration views Taiwan, the self-governing island that China claims as its own.\n\nThe distinction is important: Washington acknowledges Beijing’s position that Taiwan is part of China but does not explicitly endorse it.';
+  const prepared = await prepareManualArticle(headline, body, 'en');
+  assert.match(prepared.summary, /slip of the tongue|shift in how his administration views Taiwan/);
+  assert.doesNotMatch(prepared.summary, /Evan Vucci|hide caption|file photo/);
+  assert.equal(prepared.body, body);
+});

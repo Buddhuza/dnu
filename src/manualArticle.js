@@ -17,7 +17,8 @@ export function detectManualLanguage(headline, body, chosen = 'auto') {
 }
 
 export function manualSummary(body, headline) {
-  const isPublisherMetadata = value => /^(?:(?:last\s+)?updated(?:\s+on)?|published(?:\s+on)?|posted(?:\s+on)?|by\s+[A-Z]|(?:photo|image|video|audio)\s*(?:credit|caption)?\s*:)/i.test(value)
+  const isPublisherMetadata = value => /^(?:(?:last\s+)?updated(?:\s+on)?|published(?:\s+on)?|posted(?:\s+on)?|by\s+[A-Z]|(?:photo|image|video|audio)\s*(?:credit|caption)?\s*:|file\s*[–—-])/i.test(value)
+    || /\b(?:hide|show|toggle)\s+caption\b/i.test(value)
     || /^(?:[A-Z]{2,}(?:\s*\/\s*[A-Z]{2,})?\s*\/\s*)?\d{1,2}\s+[A-Z][a-z]+\s+20\d{2}.{0,80}$/i.test(value);
   const paragraphs = String(body || '').replace(/\r\n?/g, '\n').split(/\n\s*\n|\n/)
     .map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).filter(paragraph => paragraph && !isPublisherMetadata(paragraph)).slice(0, 2);
@@ -39,16 +40,17 @@ export function manualSummary(body, headline) {
     const content = [...new Set(terms(summary))];
     const novel = content.filter(term => !headlineTerms.has(term)).length;
     const repeated = content.length - novel;
-    if (novel < 2 || novel < repeated && novel < 4) return [];
+    if (novel < 2 || (novel < repeated && (novel < 4 || repeated >= 5))) return [];
     return [{ summary, score: novel / Math.max(content.length, 1) + Math.min(novel, 6) * .03 - index * .035 }];
   }).sort((a, b) => b.score - a.score);
   if (candidates.length) return candidates[0].summary;
   for (const sentence of sentences) {
-    const firstClause = sentence.split(/[,;]\s+(?=(?:including|while|although|according to|after|before)\b)/i)[0];
+    const firstClause = sentence.split(/[,;]\s+(?=(?:including|while|although|according to|after|before|the\s+[a-z-]+\s+(?:island|region|city|country))\b)/i)[0];
     const fallback = (firstClause.length < sentence.length ? firstClause : sentence).replace(/[.!]+$/, '').trim();
     const count = fallback.split(/\s+/).length;
     const novel = [...new Set(terms(fallback))].filter(term => !headlineTerms.has(term)).length;
-    if (count >= 7 && count <= 32 && novel >= 3 && !fallback.endsWith('?')) return fallback;
+    const repeated = [...new Set(terms(fallback))].filter(term => headlineTerms.has(term)).length;
+    if (count >= 7 && count <= 32 && novel >= 3 && (novel >= repeated || repeated < 5) && !fallback.endsWith('?')) return fallback;
   }
   return '';
 }
