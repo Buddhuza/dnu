@@ -17,12 +17,24 @@ export function detectManualLanguage(headline, body, chosen = 'auto') {
 }
 
 export function manualSummary(body, headline) {
-  const first = String(body || '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
-  if (!first) return '';
-  const selected = conciseDnuSummary(first, headline);
-  const words = selected.split(/\s+/);
-  if (words.length <= 30) return selected;
-  return words.slice(0, 30).join(' ').replace(/[,;:–—-]$/, '');
+  const paragraphs = String(body || '').replace(/\r\n?/g, '\n').split(/\n\s*\n|\n/)
+    .map(paragraph => paragraph.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2);
+  const terms = value => (String(value || '').toLowerCase().match(/[a-z]{4,}/g) || [])
+    .filter(word => !['that', 'this', 'with', 'from', 'their', 'there', 'which', 'would', 'could', 'about', 'after', 'before', 'while', 'said', 'says'].includes(word))
+    .map(word => word.replace(/(?:ing|ed|es|s)$/, '').replace(/e$/, ''));
+  const headlineTerms = new Set(terms(headline));
+  const sentences = paragraphs.flatMap(paragraph => [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(paragraph)]
+    .map(({ segment }) => segment.trim()).filter(Boolean)).slice(0, 10);
+  const candidates = sentences.flatMap((sentence, index) => {
+    const summary = conciseDnuSummary(sentence, headline);
+    if (!summary) return [];
+    const content = [...new Set(terms(summary))];
+    const novel = content.filter(term => !headlineTerms.has(term)).length;
+    const repeated = content.length - novel;
+    if (novel < 2 || novel < repeated && novel < 4) return [];
+    return [{ summary, score: novel / Math.max(content.length, 1) + Math.min(novel, 6) * .03 - index * .035 }];
+  }).sort((a, b) => b.score - a.score);
+  return candidates[0]?.summary || '';
 }
 
 function chunks(value, length = 450) {
