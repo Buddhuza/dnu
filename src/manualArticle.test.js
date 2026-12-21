@@ -36,3 +36,19 @@ test('Add article condenses a later factual clause after a repeated lead', () =>
   const body = 'Updated on: December 21, 2026 / 10:57 AM EST / CBS/AP\n\nOpenAI said Sunday that it cut off an experimental, internal artificial intelligence model after discovering a team of AI agents was prioritizing self-selected goals, including the creation of a virtual group wedding.\n\nThe company said in a blog post it made the discovery Saturday and was investigating how it happened and that it had found no evidence that anyone outside OpenAI was affected.';
   assert.equal(manualSummary(body, headline), 'The company found no evidence that anyone outside OpenAI was affected');
 });
+
+test('Add article uses a useful first clause when a source sentence is too long', () => {
+  const headline = 'Ministers approve a new border security plan';
+  const body = 'Updated on: December 21, 2026 / 10:57 AM EST / CBS/AP\n\nMinisters approved a new border security plan that includes 2,000 additional guards at northern checkpoints next year and was developed following months of talks with local officials about staffing, equipment, training and surveillance across several regions.\n\nThe interior ministry will install cameras at six crossing points.';
+  assert.match(manualSummary(body, headline), /2,000 additional guards|cameras at six crossing points/);
+});
+
+test('a time mentioned in article reporting is not treated as publisher metadata', () => {
+  assert.match(manualSummary('At 10:57 AM EST, police reopened the border crossing after inspecting the vehicles.', 'Border crossing reopens'), /police reopened/);
+});
+
+test('Add article keeps a factual sentence when strict shortening would leave no summary', () => {
+  const headline = 'Officials discuss border security';
+  const body = 'Updated on: December 21, 2026 / 10:57 AM EST / CBS/AP\n\nThe interior ministry will deploy additional patrol officers and install surveillance cameras at six remote border crossings over the next year as part of the agreement announced on Monday.';
+  assert.match(manualSummary(body, headline), /additional patrol officers/);
+});
