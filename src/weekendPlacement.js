@@ -1,5 +1,5 @@
 import { NEWS_SECTIONS, MISCELLANEOUS_COUNTRIES } from './newsSections.js';
-import { preferredRegionalPlacement, sourceHomeCountry, ukraineAttackPlacement } from './storyPlacement.js';
+import { preferredRegionalPlacement, sourceHomeCountry, territoryHeadlinePlacement, ukraineAttackPlacement } from './storyPlacement.js';
 
 const regional = NEWS_SECTIONS.slice(1, 5);
 const regionalCountry = new Map(regional.flatMap(section => section.subsections.map(country => [country, section.id])));
@@ -124,16 +124,15 @@ function headlineLocation(title, row) {
 }
 
 export function headlinePlaceFromText(title) {
-  return headlineLocation(String(title || ''), {});
+  return territoryHeadlinePlacement(title) || headlineLocation(String(title || ''), {});
 }
 
 export function weekendPlacementForRow(row, suggested = {}) {
   const title = String(row.heading || '').trim();
+  const territory = territoryHeadlinePlacement(title);
+  if (territory) return territory;
   const attackedUkraine = ukraineAttackPlacement(title);
   if (attackedUkraine) return attackedUkraine;
-  if (/\b(?:Abkhazia|Abkhaz|South Ossetia|Tskhinvali|Sukhumi)\b/i.test(title)) {
-    return { sectionId: 'South Caucasus', subsection: 'Georgia / Abkhazia / South Ossetia', country: '' };
-  }
   const location = headlineLocation(title, row);
   const organisation = organisationAliases.find(([, pattern]) => pattern.test(title));
   if (organisation && (!location || !matches(title, location.country || location.subsection))) {

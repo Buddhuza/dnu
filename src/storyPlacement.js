@@ -1,5 +1,14 @@
 const regionalSections = new Set(['South Eastern Europe', 'Eastern Europe', 'South Caucasus', 'Central Asia']);
 
+export function territoryHeadlinePlacement(title) {
+  const headline = String(title || '');
+  if (/\b(?:Crimea|Crimean|Donbas|Donbass|Luhansk|Lugansk)\b/i.test(headline))
+    return { sectionId: 'Eastern Europe', subsection: 'Ukraine', country: '' };
+  if (/\b(?:Abkhazia|Abkhaz|South Ossetia|South Ossetian|Tskhinvali|Sukhumi)\b/i.test(headline))
+    return { sectionId: 'South Caucasus', subsection: 'Georgia', country: '' };
+  return null;
+}
+
 // An attack on Ukraine belongs under the place attacked, even when Russia is
 // named first in the headline. Keep attacks launched from Ukraine against
 // Russian territory out of this rule.

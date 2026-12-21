@@ -1,6 +1,6 @@
 import { NEWS_SECTIONS, MISCELLANEOUS_COUNTRIES, isBelarusPrisonerStory } from '../src/newsSections.js';
 import { excludedHeadlineReason } from '../src/headlinePolicy.js';
-import { preferredRegionalPlacement, ukraineAttackPlacement } from '../src/storyPlacement.js';
+import { preferredRegionalPlacement, territoryHeadlinePlacement, ukraineAttackPlacement } from '../src/storyPlacement.js';
 import { isUkrainianOutlet } from '../src/sourcePolicy.js';
 import { viennaWallTimeToIso, wallTimeToIso } from '../src/viennaTime.js';
 import { isEnglishArticle, isEnglishListingText, isRussianSource, isRussiaFocused } from './editorialPolicy.js';
@@ -82,6 +82,8 @@ function inferredPlacement(text) {
 }
 
 export function articlePlacement(extracted, title, summary) {
+  const territory = territoryHeadlinePlacement(title);
+  if (territory) return territory;
   extracted = extracted?.classification && typeof extracted.classification === 'object' ? extracted.classification : extracted;
   const sectionId = String(extracted.section ?? '').trim();
   const subsection = String(extracted.subsection ?? '').trim();

@@ -58,6 +58,19 @@ test('a country explicitly named in the headline is placed instead of rejected f
     ['Miscellaneous', 'NORTH EAST ASIA', 'China']);
 });
 
+test('territory headlines stay under Ukraine or Georgia even when Russia is named first', () => {
+  const cases = [
+    ['Russia strikes Crimea bridge after overnight attack', 'Eastern Europe', 'Ukraine'],
+    ['Russian officials discuss security in Donbas', 'Eastern Europe', 'Ukraine'],
+    ['Russia reports new fighting near Luhansk', 'Eastern Europe', 'Ukraine'],
+    ['Russia and Abkhazia hold security talks', 'South Caucasus', 'Georgia'],
+    ['Russian officials visit South Ossetia', 'South Caucasus', 'Georgia']
+  ];
+  const { articles, rejected } = adaptSelectedArticles(cases.map(([title]) => item(title)), new Set(), registry);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual(articles.map(article => [article.sectionId, article.subsection]), cases.map(([, section, subsection]) => [section, subsection]));
+});
+
 test('native adapter drops live blogs and direct OSCE publications', () => {
   const { articles, rejected } = adaptSelectedArticles([
     item('LIVE: US security talks begin'),

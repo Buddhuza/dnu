@@ -5,7 +5,7 @@ import { excludedHeadlineReason } from '../src/headlinePolicy.js';
 import { displaySourceName } from '../src/sourceNames.js';
 import { stripFeedTeaser } from '../src/feedHeadline.js';
 import { conciseDnuSummary } from '../src/conciseSummary.js';
-import { ukraineAttackPlacement } from '../src/storyPlacement.js';
+import { territoryHeadlinePlacement, ukraineAttackPlacement } from '../src/storyPlacement.js';
 import { matchingAddedTopic, matchingEditorialDecision } from '../src/editorialLearning.js';
 import { headlinePlaceFromText } from '../src/weekendPlacement.js';
 
@@ -22,6 +22,8 @@ function cleanedHeadline(value) {
 }
 
 function principalHeadlinePlacement(title, sourceName, summary = '', url = '') {
+  const territory = territoryHeadlinePlacement(title);
+  if (territory) return territory;
   if (/^(?:The Record|SecurityWeek|DefenseScoop|The Defense Post)$/i.test(sourceName)
     && /^(?:FBI\b|NSA\b|CISA\b|GAO\b|West Virginia Legislature\b|Cyber Director\b|National Cyber Director\b|White House\b|(?:U\.S\.|US)\s+(?:Army|Navy|Air Force|Space Force)\b|Army\b|Navy\b)/i.test(title))
     return { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' };
@@ -67,7 +69,6 @@ function principalHeadlinePlacement(title, sourceName, summary = '', url = '') {
     return { sectionId: 'Miscellaneous', subsection: 'MIDDLE EAST / NORTH AFRICA', country: 'Yemen' };
   if (/\bSilicon Valley\b/i.test(title) && /\b(?:spy|spying|agent|arrest)\b/i.test(title))
     return { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' };
-  if (/\bCrimea(?:n)? Bridge\b/i.test(title)) return { sectionId: 'Miscellaneous', subsection: 'RUSSIA / EURASIA', country: 'Russia' };
   if (/^(?:Dutch|Netherlands)\b/i.test(title) || /^Asylum minister\b/i.test(title) && /^NL Times$/i.test(sourceName))
     return { sectionId: 'Miscellaneous', subsection: 'WESTERN / CENTRAL EUROPE', country: 'Netherlands' };
   return null;
