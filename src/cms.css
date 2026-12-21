@@ -298,3 +298,10 @@
 .app-shell .cms-dialog .cms-layout .source-add-fields :is(input,button){box-sizing:border-box;min-width:0;height:34px;min-height:34px;padding:5px 8px}
 .app-shell .cms-dialog .cms-layout .source-add-fields button{align-self:end}
 @media(max-width:520px){.app-shell .cms-dialog .cms-layout .source-add-fields{grid-template-columns:1fr}}
+
+/* Four contact fields and their action fit in two desktop rows. */
+.cms-dialog .address-book-form{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.app-shell .cms-dialog .cms-layout .address-book-form :is(label,input,button){font-size:14px!important;line-height:1.2!important}
+.app-shell .cms-dialog .cms-layout .address-book-form :is(input,button){box-sizing:border-box;height:34px;min-height:34px;padding:5px 8px}
+@media(max-width:700px){.cms-dialog .address-book-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.cms-dialog .address-book-form{grid-template-columns:1fr}}

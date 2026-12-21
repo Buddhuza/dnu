@@ -33,7 +33,7 @@ export default function EditorLoginDialog({ onLogin, onClose }) {
 
   return <div className="add-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <form className="add-dialog editor-login-dialog" role="dialog" aria-modal="true" aria-labelledby="editor-login-title" onSubmit={submit}>
-      <div className="add-dialog-heading"><h2 id="editor-login-title">Editor login</h2><button type="button" onClick={onClose} aria-label="Close login">×</button></div>
+      <div className="add-dialog-heading"><h2 id="editor-login-title">Login</h2><button type="button" onClick={onClose} aria-label="Close login">×</button></div>
       <label>Username<input type="text" autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} required/></label>
       <label>Password<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required/></label>
       {error && <p role="alert" className="add-manual-error">{error}</p>}

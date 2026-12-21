@@ -1127,3 +1127,5 @@
   line-height:var(--story-line-height,1.1)!important;
   font-weight:400;
 }
+
+.app-shell .editor-login-dialog[aria-labelledby="editor-login-title"]{width:min(100%,340px)}
