@@ -17,10 +17,23 @@ function directPostUrl(value, parentUrl) {
   try {
     const url = new URL(value);
     const parent = new URL(parentUrl);
+    if (!url.search && /^\?page=\d+$/i.test(parent.search)) url.search = parent.search;
     return isIndependentLiveBlog(url.href) && url.pathname === parent.pathname
       && /^#post-\d+$/i.test(url.hash) && (!url.search || /^\?page=\d+$/i.test(url.search))
       ? url.href : '';
   } catch { return ''; }
+}
+
+export function independentLiveBlogPageUrls(html, parentUrl) {
+  if (!isIndependentLiveBlog(parentUrl)) return [];
+  const $ = load(html);
+  const base = new URL(parentUrl);
+  base.search = '';
+  base.hash = '';
+  const pages = $('a[href^="?page="]').toArray().map(node => Number(new URL($(node).attr('href'), base).searchParams.get('page')))
+    .filter(page => Number.isInteger(page) && page > 1 && page <= 12);
+  const last = Math.max(1, ...pages);
+  return Array.from({ length: last }, (_, index) => index ? `${base.href}?page=${index + 1}` : base.href);
 }
 
 export function extractIndependentLiveBlogEntries(html, parent = {}) {

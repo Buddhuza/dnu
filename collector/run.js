@@ -14,7 +14,7 @@ import { extractAlJazeeraLiveBlogEntries, isAlJazeeraLiveBlog, alJazeeraAmpUrl, 
 import { extractBbcLiveBlogEntries, isBbcLiveBlog } from './bbcLiveBlog.js';
 import { extractGuardianLiveBlogEntries, isGuardianLiveBlog, guardianNextPageUrl, guardianOldestPostTime } from './guardianLiveBlog.js';
 import { extractFrance24LiveBlogEntries, isFrance24LiveBlog } from './france24LiveBlog.js';
-import { extractIndependentLiveBlogEntries, isIndependentLiveBlog } from './independentLiveBlog.js';
+import { extractIndependentLiveBlogEntries, independentLiveBlogPageUrls, isIndependentLiveBlog } from './independentLiveBlog.js';
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
 import { findFreeReprint } from './freeReprints.js';
@@ -183,11 +183,17 @@ if (!filter || filter === 'independent.co.uk') {
     .map(item => [new URL(item.link).pathname, item])).values()].slice(0, 8);
   await parallel(parents, async parent => {
     try {
-      const entries = extractIndependentLiveBlogEntries(await request(parent.link, true), parent)
-        .filter(item => Date.parse(item.published) >= +window.start && Date.parse(item.published) <= +end);
+      const firstPage = await request(parent.link, true);
+      const pages = independentLiveBlogPageUrls(firstPage, parent.link);
+      const entries = [];
+      for (const [index, pageUrl] of pages.entries()) {
+        const html = index ? await request(pageUrl, true) : firstPage;
+        entries.push(...extractIndependentLiveBlogEntries(html, { ...parent, link: pageUrl })
+          .filter(item => Date.parse(item.published) >= +window.start && Date.parse(item.published) <= +end));
+      }
       candidates.push(...entries);
       outcomes.push({ id: source?.id, url: parent.link, status: 'checked', count: entries.length });
-      console.log(`Independent live blog ${parent.link}: ${entries.length} dated individual updates in window.`);
+      console.log(`Independent live blog ${parent.link}: ${entries.length} dated individual updates across ${pages.length} pages in window.`);
     } catch (error) {
       outcomes.push({ id: source?.id, url: parent.link, status: 'failed', reason: error.message });
       console.warn(`Independent live blog ${parent.link}: ${error.message}`);

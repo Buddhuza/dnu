@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractIndependentLiveBlogEntries, isIndependentLiveBlog } from './independentLiveBlog.js';
+import { extractIndependentLiveBlogEntries, independentLiveBlogPageUrls, isIndependentLiveBlog } from './independentLiveBlog.js';
 import { baselineScore_, listingCandidates_, selectArticles_ } from './rules.js';
 import { excludedHeadlineReason } from '../src/headlinePolicy.js';
 import { canonicalArticleUrl } from '../src/siteConfig.js';
@@ -52,4 +52,20 @@ test('Independent daily live URL is discovered from its current world listing', 
   assert.equal(rows.length, 1);
   assert.equal(rows[0].link, next);
   assert.ok(isIndependentLiveBlog(next));
+});
+
+test('Independent entries on older pages link to their page and post anchor', () => {
+  const blog = 'https://www.independent.co.uk/news/world/europe/ukraine-russia-war-live-kerch-bridge-attack-crimea-putin-zelensky-b3106111.html';
+  const page = `${blog}?page=2`;
+  const posts = [
+    { '@type': 'BlogPosting', headline: 'Russia says industrial hub targeted in drone attack', url: `${blog}#post-2437202`, datePublished: '2026-12-21T05:54:48.000Z', articleBody: `${first} ${second}` },
+    { '@type': 'BlogPosting', headline: 'Russia says it is repelling drone attack on major chemical production hub', url: `${blog}#post-2437191`, datePublished: '2026-12-21T02:44:36.000Z', articleBody: `${first} ${second}` }
+  ];
+  const html = `<a href="?page=1">Newer</a><a href="?page=3">Older</a><a href="?page=4">Last</a>
+    <script type="application/ld+json">${JSON.stringify({ '@type': 'LiveBlogPosting', liveBlogUpdate: posts })}</script>
+    ${posts.map(post => `<div class="liveblog-post" id="${new URL(post.url).hash.slice(1)}"><h2>${post.headline}</h2><p>${first}</p><p>${second}</p></div>`).join('')}`;
+  assert.deepEqual(independentLiveBlogPageUrls(html, blog), [blog, `${blog}?page=2`, `${blog}?page=3`, `${blog}?page=4`]);
+  const entries = extractIndependentLiveBlogEntries(html, { ...parent, link: page });
+  assert.deepEqual(entries.map(entry => entry.link), [`${page}#post-2437202`, `${page}#post-2437191`]);
+  assert.notEqual(canonicalArticleUrl(entries[0].link), canonicalArticleUrl(entries[1].link));
 });
