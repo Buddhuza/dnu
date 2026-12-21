@@ -277,8 +277,15 @@
 
 /* Archive cards fill each row from left to right, then continue on the next row. */
 .cms-dialog .archive-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:8px}
-.cms-dialog .archive-row{align-content:start;min-width:0}
-.cms-dialog .archive-row strong{flex-basis:100%;margin-right:0}
-.cms-dialog .archive-row > span{flex-basis:100%}
+.cms-dialog .archive-row{align-content:center;flex-wrap:nowrap;gap:3px;min-width:0}
+.app-shell .cms-dialog .cms-layout .archive-row strong{flex:1 1 auto;min-width:0;margin-right:2px;white-space:nowrap;font-size:13px!important}
+.app-shell .cms-dialog .cms-layout .archive-row button{flex:0 0 auto;min-height:28px;padding:3px 5px;font-size:12px!important;white-space:nowrap}
+.app-shell .cms-dialog .cms-layout .archive-row .cms-danger{min-height:28px;padding:3px 5px}
+.cms-dialog .archive-row > span{display:none}
 .cms-dialog .archive-list > p{grid-column:1/-1}
-@media(max-width:600px){.cms-dialog .archive-list{grid-template-columns:1fr}}
+@media(max-width:900px){.cms-dialog .archive-list{grid-template-columns:1fr}}
+@media(max-width:420px){
+  .app-shell .cms-dialog .cms-layout .archive-row strong{font-size:11px!important}
+  .app-shell .cms-dialog .cms-layout .archive-row button{font-size:11px!important;padding:2px 3px}
+  .app-shell .cms-dialog .cms-layout .archive-row .cms-danger{padding:2px 3px}
+}
