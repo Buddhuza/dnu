@@ -1054,6 +1054,13 @@
 .app-shell :is(.add-dialog,.move-dialog,.cms-dialog) :is(p,label,input,select,textarea,button,summary,li,small,option,output,h3,h4){font-size:var(--story-reading-size,16px)!important}
 .app-shell :is(.add-dialog-heading,.move-dialog-heading,.cms-header)>button{font-size:27px!important}
 
+/* Settings text follows the same reading size and line spacing as story summaries. */
+.app-shell .cms-dialog .cms-layout,
+.app-shell .cms-dialog .cms-layout *{
+  font-size:var(--story-reading-size,16px)!important;
+  line-height:var(--story-line-height,1.1)!important;
+}
+
 /* Edition navigation and archive calendar */
 .edition-date-arrows { display: inline-flex; gap: 2px; margin-left: 9px; vertical-align: middle; }
 .edition-date-arrows button { width: 18px; height: 19px; padding: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 4px; background: rgba(255,255,255,.15); color: #fff; font: inherit; font-size: 15px; line-height: 15px; cursor: pointer; }
