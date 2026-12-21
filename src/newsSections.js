@@ -32,7 +32,7 @@ export const MISCELLANEOUS_COUNTRIES = {
   'MIDDLE EAST / NORTH AFRICA': ['Bahrain', 'Iran', 'Israel', 'Jordan', 'Lebanon', 'Libya', 'Qatar', 'Saudi Arabia', 'Syria', 'Türkiye', 'Yemen'],
   'RUSSIA / EURASIA': ['Russia'],
   'AFGHANISTAN / PAKISTAN': ['Afghanistan'],
-  'NORTH EAST ASIA': ['China', 'Japan', 'Mongolia', 'South Korea', 'North Korea'],
+  'NORTH EAST ASIA': ['China', 'Japan', 'Mongolia', 'South Korea', 'North Korea', 'Taiwan'],
   'SOUTH PACIFIC': ['Australia', 'New Zealand'],
   'NORTH AMERICA': ['Canada', 'United States'],
   'INTERNATIONAL ORGANISATIONS': ['OSCE', 'EU', 'UN', 'NATO', 'IMF', 'ECB', 'G7', 'G20', 'ICC', 'WTO', 'CIS', 'CSTO', 'BRICS']

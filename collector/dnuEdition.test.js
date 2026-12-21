@@ -51,6 +51,13 @@ test('native articles use DNU country and lead headings with stable source IDs',
   assert.ok(articles[0].body.length > 25);
 });
 
+test('a country explicitly named in the headline is placed instead of rejected for lack of heading', () => {
+  const { articles, rejected } = adaptSelectedArticles([item('Taiwan president orders probe after navy frigate blaze')], new Set(), registry);
+  assert.equal(rejected.length, 0);
+  assert.deepEqual([articles[0].sectionId, articles[0].subsection, articles[0].country],
+    ['Miscellaneous', 'NORTH EAST ASIA', 'Taiwan']);
+});
+
 test('native adapter drops live blogs and direct OSCE publications', () => {
   const { articles, rejected } = adaptSelectedArticles([
     item('LIVE: US security talks begin'),
