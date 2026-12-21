@@ -261,3 +261,16 @@
 .archive-row button { border: 1px solid #81b0d1; border-radius: 5px; background: #fff; color: #06477a; padding: 5px 8px; cursor: pointer; }
 /* Use the midpoint blue of the Settings title gradient for the selected tab. */
 .app-shell .cms-dialog .cms-tabs button.active{background:#1f72a6;color:#fff}
+
+/* Keep archive actions aligned and compact at the story reading size. */
+.cms-dialog .archive-list{gap:5px}
+.cms-dialog .archive-row{gap:5px;padding:4px 8px}
+.cms-dialog .archive-row button{box-sizing:border-box;min-height:32px;padding:4px 8px;align-self:center}
+.app-shell .cms-dialog .archive-row .cms-danger{min-height:32px;padding:4px 8px;border-color:#ad2f3b;background:#ad2f3b;color:#fff}
+.app-shell .cms-dialog .archive-row .cms-danger:hover{background:#8e202d;border-color:#8e202d}
+
+/* Editorial learning rows use the same compact rhythm as report summaries. */
+.cms-dialog .rejected-learned-rules{margin-top:12px;padding-top:8px}
+.cms-dialog .rejected-learned-rules .cms-help{margin:2px 0 5px}
+.cms-dialog .rejected-learned-rule{gap:7px;padding:5px 0}
+.app-shell .cms-dialog .rejected-learned-rule .cms-danger{min-height:32px;padding:4px 8px;font-size:var(--story-reading-size,16px)!important}
