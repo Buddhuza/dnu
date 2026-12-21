@@ -17,3 +17,9 @@ export function nextWorkingEditionTimestamp(sentAt) {
 export function keepPlannedEditionDate(current, candidate = new Date().toISOString()) {
   return viennaDateKey(current) > viennaDateKey(candidate) ? current : candidate;
 }
+
+export function keepWorkingEditionAfterArchive(current, candidate, latestArchivedDate = '') {
+  const planned = keepPlannedEditionDate(current, candidate);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(latestArchivedDate) || viennaDateKey(planned) > latestArchivedDate) return planned;
+  return nextWorkingEditionTimestamp(`${latestArchivedDate}T12:00:00.000Z`);
+}

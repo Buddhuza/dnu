@@ -8,6 +8,7 @@ import { articleJson } from '../src/articleTranslation.js';
 import { appendScrapedEdition, latestCollectionArticles } from '../src/editionActions.js';
 import { extendSiteConfigForImportedPlacements, normalizeSiteConfig } from '../src/siteConfig.js';
 import { ensureRequiredLeads } from '../src/weekendEdition.js';
+import { keepWorkingEditionAfterArchive } from '../src/workingEditionDate.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const url = process.env.SUPABASE_URL;
@@ -31,8 +32,11 @@ if (bodies.length) {
 let published;
 for (let attempt = 0; attempt < 3; attempt++) {
   const { data: state, error: readError } = await client.from('dnu_state')
-    .select('revision,edition,settings,excluded_story_ids').eq('id', 'main').single();
+    .select('revision,edition,settings,excluded_story_ids,compiled_at').eq('id', 'main').single();
   if (readError) throw readError;
+  const { data: latestArchive, error: archiveError } = await client.from('dnu_archives')
+    .select('edition_date').eq('locked', true).order('edition_date', { ascending: false }).limit(1).maybeSingle();
+  if (archiveError) throw archiveError;
   const customUrls = (state.settings?.customArticles || []).map(article => article.url);
   const leads = ensureRequiredLeads(incoming, edition.leadOrigins);
   const update = appendScrapedEdition(state.edition?.articles ? state.edition : {}, { ...edition, articles: leads.articles.map(({ body, ...article }) => article), leadOrigins: leads.leadOrigins, publicationMode: 'manual' }, customUrls);
@@ -42,7 +46,7 @@ for (let attempt = 0; attempt < 3; attempt++) {
     revision: Number(state.revision) + 1,
     edition: update,
     settings,
-    compiled_at: edition.checkedAt,
+    compiled_at: keepWorkingEditionAfterArchive(state.compiled_at, edition.checkedAt, latestArchive?.edition_date),
     updated_at: new Date().toISOString()
   }).eq('id', 'main').eq('revision', state.revision).select('revision').maybeSingle();
   if (error) throw error;

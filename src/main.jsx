@@ -9,7 +9,7 @@ import NativeCollection from './NativeCollection.jsx';
 import EditionCalendar from './EditionCalendar.jsx';
 import { archiveSnapshotFromPayload } from './archiveSnapshot.js';
 import { editionDateKey, listArchives, loadArchive, saveArchive, unlockArchive, deleteArchive } from './editionArchive.js';
-import { keepPlannedEditionDate, nextWorkingEditionTimestamp } from './workingEditionDate.js';
+import { keepPlannedEditionDate, keepWorkingEditionAfterArchive, nextWorkingEditionTimestamp } from './workingEditionDate.js';
 import AddArticlesDialog from './AddArticlesDialog.jsx';
 import ImportSpreadsheetDialog from './ImportSpreadsheetDialog.jsx';
 import EditorLoginDialog from './EditorLoginDialog.jsx';
@@ -1056,7 +1056,8 @@ function App() {
       const update = appendScrapedEdition(daily || {}, { ...edition, articles: incoming, leadOrigins: leadSelection.leadOrigins, publicationMode: 'manual' }, (siteConfig.customArticles || []).map(item => item.url));
       const added = update.articles.length - (daily?.articles?.length || 0);
       const nextSiteConfig = { ...extendSiteConfigForImportedPlacements(siteConfig, incoming), leadOrigins: { ...siteConfig.leadOrigins, ...leadSelection.leadOrigins } };
-      const nextCompiledAt = keepPlannedEditionDate(compiledAt, edition.checkedAt);
+      const latestArchive = (await listArchives()).find(item => item.locked);
+      const nextCompiledAt = keepWorkingEditionAfterArchive(compiledAt, edition.checkedAt, latestArchive?.edition_date);
       const payload = sharedPayload(update, nextSiteConfig, excludedStoryIds, nextCompiledAt);
       const bodies = [...new Map([...(pending?.bodies || []), ...incoming.filter(item => item.url && item.body).map(item => ({ url: item.url, heading: item.title || '', body: item.body, translated: item.translated === true }))].map(item => [item.url, item])).values()];
       const revision = await publishSharedEdition(sharedRevisionRef.current, payload, { replace: false, bodies });
