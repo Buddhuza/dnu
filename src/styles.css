@@ -1119,3 +1119,11 @@
 /* Rejected placement controls stay compact even when reading text is enlarged. */
 .app-shell .cms-dialog .rejected-review-fields :is(label,select,input,button,option){font-size:13px!important;line-height:1.2!important}
 .app-shell .cms-dialog .rejected-review-fields :is(select,input,button){height:36px!important;min-height:36px!important;padding:5px 8px}
+
+/* Rejected review confirmations read like story summaries. */
+.app-shell .cms-dialog .cms-content .rejected-review > p.cms-message{
+  font-family:var(--site-font,'Lato',Arial,sans-serif);
+  font-size:var(--story-reading-size,16px)!important;
+  line-height:var(--story-line-height,1.1)!important;
+  font-weight:400;
+}
