@@ -1132,3 +1132,34 @@
 }
 
 .app-shell .editor-login-dialog[aria-labelledby="editor-login-title"]{width:min(100%,340px)}
+
+/* Soft ceramic+ header controls: raised glaze with symbols filling more of each tile. */
+.app-shell .header-actions .daily-downloads .daily-action,
+.app-shell .header-actions .daily-downloads .daily-action.daily-download,
+.app-shell .header-actions .site-utilities .site-utility{
+  border:1px solid #d5ecfa;
+  border-radius:10px;
+  background:linear-gradient(180deg,#fff 0%,#edf8fe 43%,#c4e3f3 100%);
+  box-shadow:inset 0 1px 0 #fff,0 2px 0 #7daac6,0 3px 4px #002a4a55;
+  color:#075083;
+  padding:3px;
+}
+.app-shell .header-actions .daily-downloads .daily-action:hover:not(:disabled),
+.app-shell .header-actions .site-utilities .site-utility:hover{
+  border-color:#fff;
+  background:linear-gradient(180deg,#fff 0%,#e0f3fd 42%,#9dd2ee 100%);
+  color:#003f70;
+}
+.app-shell .header-actions .daily-downloads .daily-action.is-active{
+  background:linear-gradient(180deg,#d9f0fc,#a9d8f0);
+  color:#003f70;
+}
+.app-shell .header-actions .daily-downloads .daily-action svg,
+.app-shell .header-actions .site-utilities .site-utility svg{
+  width:clamp(20px,2vw,25px);
+  height:clamp(20px,2vw,25px);
+}
+@media(max-width:980px){
+  .app-shell .header-actions .daily-downloads .daily-action svg,
+  .app-shell .header-actions .site-utilities .site-utility svg{width:clamp(16px,5vw,22px);height:clamp(16px,5vw,22px)}
+}
