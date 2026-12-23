@@ -849,9 +849,9 @@
 .app-shell .header-actions .daily-downloads .daily-action.daily-download,
 .app-shell .header-actions .site-utilities .site-utility{
   border:1px solid #b8d7e9;
-  border-radius:5px;
-  background:#f7fbff;
-  box-shadow:0 1px 3px #001c3d55;
+  border-radius:6px;
+  background:linear-gradient(180deg,#fff,#eef6fb);
+  box-shadow:0 1px 2px #001c3d38;
   color:#064879;
 }
 .app-shell .header-actions .daily-downloads .daily-action:hover:not(:disabled),
@@ -1090,8 +1090,10 @@
 @media(max-width:980px){.app-shell .topbar .header-date-line{justify-content:center}}
 .archive-confirm-dialog{max-width:480px}
 .app-shell .archive-confirm-dialog .archive-confirm-action{background:var(--site-primary,#084776);color:#fff}
-/* Match the bold rounded import/export symbols in the header controls. */
-.daily-downloads .daily-action svg.transfer-icon{stroke-width:2.5}
+/* Give the header symbols one rounded, even-weight drawing style. */
+.app-shell .header-actions .daily-downloads .daily-action svg:not(.transfer-icon):not(.icon-undo-preserved),
+.app-shell .header-actions .site-utilities .site-utility svg{stroke-width:1.9}
+.daily-downloads .daily-action svg.transfer-icon{stroke-width:2.4}
 /* Keep Scrape news compact while leaving the import controls usable. */
 .app-shell .scrape-dialog{width:min(100%,520px)}
 /* Narrow chevrons stay optically centered inside the date controls. */
@@ -1104,7 +1106,7 @@
 .archive-clear-dialog .add-dialog-actions button:nth-child(2){background:#a53d39;border-color:#a53d39;color:#fff}
 
 /* Make the spreadsheet export arrow clear at toolbar size. */
-.daily-downloads .daily-action svg.export-icon{stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.daily-downloads .daily-action svg.export-icon{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* Keep URL progress next to the URL and separate the local-file alternative. */
 .scrape-dialog .import-load-status{margin:7px 0 0}
