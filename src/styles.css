@@ -1165,3 +1165,35 @@
 }
 /* Make Word download distinct from Add: a larger arrow landing in an open tray. */
 .app-shell .header-actions .daily-downloads .daily-action svg.download-tray-icon{stroke-width:2.5}
+
+/* Crystal edge is the shared default; the former ceramic treatment is Plain. */
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action,
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action.daily-download,
+.app-shell[data-button-style="crystal"] .header-actions .site-utilities .site-utility{
+  position:relative;
+  border-color:#effbff;
+  background:linear-gradient(180deg,#fff 0%,#e9faff 35%,#b5e5fb 67%,#6dbfe9 100%);
+  box-shadow:inset 0 1px 0 #fff,0 2px 0 #4e97bd,0 3px 4px #002a4a55;
+  color:#064b7b;
+}
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action::after,
+.app-shell[data-button-style="crystal"] .header-actions .site-utilities .site-utility::after{
+  content:"";
+  position:absolute;
+  inset:2px;
+  border:1px solid #65bde9;
+  border-radius:clamp(2px,.3vw,4px);
+  pointer-events:none;
+}
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action svg,
+.app-shell[data-button-style="crystal"] .header-actions .site-utilities .site-utility svg{position:relative;z-index:1}
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action:hover:not(:disabled),
+.app-shell[data-button-style="crystal"] .header-actions .site-utilities .site-utility:hover{
+  border-color:#fff;
+  background:linear-gradient(180deg,#fff 0%,#ddf5ff 35%,#9ddaf7 67%,#56b2e3 100%);
+  color:#003d6c;
+}
+.app-shell[data-button-style="crystal"] .header-actions .daily-downloads .daily-action.is-active{
+  background:linear-gradient(180deg,#d9f4ff,#84ceef);
+  color:#003d6c;
+}

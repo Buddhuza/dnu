@@ -20,6 +20,12 @@ test('personal appearance rejects unsupported fields and invalid colours', () =>
   assert.deepEqual(normalizePersonalAppearance({ theme: { primary: 'red; background:black' }, showUpdate: false }), {});
 });
 
+test('button style stays personal and accepts only the available styles', () => {
+  assert.equal(normalizePersonalAppearance({ buttonStyle: 'plain' }).buttonStyle, 'plain');
+  assert.equal(normalizePersonalAppearance({ buttonStyle: 'crystal' }).buttonStyle, 'crystal');
+  assert.deepEqual(normalizePersonalAppearance({ buttonStyle: 'other' }), {});
+});
+
 test('reading columns stay personal and are clamped to one through four', () => {
   const shared = { columnCount: 2, theme: {}, darkTheme: {} };
   assert.equal(withPersonalAppearance(shared, normalizePersonalAppearance({ columnCount: 4 })).columnCount, 4);
