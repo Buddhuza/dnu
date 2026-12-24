@@ -1210,5 +1210,13 @@
 .story-duplicate-flag .story-duplicate-dismiss:focus-visible{background:color-mix(in srgb,currentColor 14%,transparent);outline:1px solid currentColor}
 
 /* Keep the save status inside the masthead when the edition has no stories. */
-@media(min-width:981px){.app-shell[data-empty-edition="true"] .topbar{min-height:145px}}
-@media(max-width:980px){.app-shell[data-empty-edition="true"] .topbar{min-height:120px}}
+@media(min-width:981px){.app-shell[data-empty-edition="true"] .topbar{min-height:108px}}
+@media(max-width:980px){.app-shell[data-empty-edition="true"] .topbar{min-height:100px}}
+
+/* The custom-reason Delete action uses the section-title blue. */
+.app-shell .delete-reason-popover form button[type="submit"],
+.app-shell .daily-story .story-edit-tools .delete-reason-popover form button[type="submit"]{
+  border-color:#17649a;background:linear-gradient(180deg,#17649a,#2780b2);color:#fff;
+}
+.app-shell .delete-reason-popover form button[type="submit"]:hover:not(:disabled),
+.app-shell .daily-story .story-edit-tools .delete-reason-popover form button[type="submit"]:hover:not(:disabled){background:linear-gradient(180deg,#105887,#1f70a1);color:#fff}
