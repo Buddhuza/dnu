@@ -1230,3 +1230,28 @@
 }
 .app-shell .delete-reason-popover form button[type="submit"]:hover:not(:disabled),
 .app-shell .daily-story .story-edit-tools .delete-reason-popover form button[type="submit"]:hover:not(:disabled){background:linear-gradient(180deg,#105887,#1f70a1);color:#fff}
+
+/* Mobile toolbar: six centered columns with equal horizontal and vertical gaps. */
+@media(max-width:700px){
+  .app-shell .header-actions{
+    display:grid;
+    grid-template-columns:repeat(6,var(--compact-action-size,30px));
+    justify-content:center;
+    align-items:center;
+    gap:5px;
+    width:100%;
+    margin-inline:0;
+  }
+  .app-shell .header-actions .daily-downloads,
+  .app-shell .header-actions .site-utilities{
+    display:contents;
+  }
+  .app-shell .header-actions .daily-downloads .daily-action,
+  .app-shell .header-actions .daily-downloads .daily-action.daily-download,
+  .app-shell .header-actions .site-utilities .site-utility{
+    width:var(--compact-action-size,30px);
+    height:var(--compact-action-size,30px);
+    min-width:var(--compact-action-size,30px);
+    margin:0;
+  }
+}
