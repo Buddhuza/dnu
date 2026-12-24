@@ -639,7 +639,7 @@
 /* Use the reading size for empty states, footer notes and editorial dialogs. */
 .daily-empty,.daily-disclaimer,.daily-coverage{font-size:var(--story-text-size);line-height:1.4}
 .daily-disclaimer,.daily-coverage{font-size:calc(var(--story-text-size) - 2px)}
-.daily-empty{padding:16px 0;color:var(--site-text)}
+.daily-empty{padding:4px 0 16px;color:var(--site-text)}
 .daily-disclaimer{padding-top:10px;margin-top:20px}
 .daily-disclaimer p{margin-bottom:8px}
 .daily-coverage{padding:8px 10px;margin-top:14px}
@@ -746,6 +746,16 @@
   .daily-section-nav a{min-height:33px;padding:4px 2px;font-size:15px}
 }
 @media(max-width:980px){.header-actions{flex:1 0 100%;width:100%;margin-left:0}}
+
+/* On narrow screens let the toolbar form a real second row instead of squeezing
+   icons into each other. The six remaining actions naturally continue there. */
+@media(max-width:700px){
+  .app-shell .header-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px;width:100%;}
+  .app-shell .header-actions .daily-downloads{display:flex;flex:1 1 100%;width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-start;gap:5px;}
+  .app-shell .header-actions .daily-downloads .daily-action,
+  .app-shell .header-actions .daily-downloads .daily-action.daily-download{flex:0 0 var(--compact-action-size,30px);}
+  .app-shell .header-actions .site-utilities{flex:1 1 100%;width:100%;justify-content:flex-end;gap:5px;}
+}
 @media(max-width:700px){.daily-section-nav a{min-height:30px;padding:3px 2px;font-size:14px}}
 @media(max-width:400px){.daily-section-nav a{min-height:28px;padding:3px 1px;font-size:12.5px}}
 

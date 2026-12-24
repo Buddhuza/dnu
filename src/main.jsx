@@ -1151,7 +1151,7 @@ function App() {
                 </React.Fragment>)}
               </div>)}
             </div>)}</div>)}</div>
-            {!readingArticles.length && <p className="daily-empty">{displayedArticles.length ? isEditor ? 'No stories are selected. Press Edit to choose stories for this update.' : 'No stories are selected for this update.' : isEditor ? 'No stories yet. Open Scrape news to import a spreadsheet.' : 'No stories have been published yet.'}</p>}
+            {!readingArticles.length && <p className="daily-empty">{displayedArticles.length ? isEditor ? 'No stories are selected. Press Edit to choose stories for this update.' : 'No stories are selected for this update.' : isEditor ? 'No stories yet. Open Scrape news to import articles.' : 'No stories have been published yet.'}</p>}
             {selectedArticles.length > 0 && <div className="daily-disclaimer"><p><strong>Disclaimer:</strong> {disclaimerFirst}</p><p>{disclaimerSecond}</p></div>}
             {coverageNote && selectedArticles.length > 0 && <p className="daily-coverage">{coverageNote}</p>}
           </div>}
