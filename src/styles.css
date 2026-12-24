@@ -1197,3 +1197,18 @@
   background:linear-gradient(180deg,#d9f4ff,#84ceef);
   color:#003d6c;
 }
+
+/* A duplicate hint is advisory and can be dismissed independently per story. */
+.story-duplicate-flag .story-duplicate-dismiss{
+  display:inline-grid;place-items:center;
+  width:1.2em;height:1.2em;margin-left:.4em;padding:0;
+  border:0;border-radius:3px;background:transparent;color:inherit;
+  font:700 1.1em/1 var(--site-font,'Lato',Arial,sans-serif);
+  cursor:pointer;vertical-align:middle;
+}
+.story-duplicate-flag .story-duplicate-dismiss:hover,
+.story-duplicate-flag .story-duplicate-dismiss:focus-visible{background:color-mix(in srgb,currentColor 14%,transparent);outline:1px solid currentColor}
+
+/* Keep the save status inside the masthead when the edition has no stories. */
+@media(min-width:981px){.app-shell[data-empty-edition="true"] .topbar{min-height:145px}}
+@media(max-width:980px){.app-shell[data-empty-edition="true"] .topbar{min-height:120px}}

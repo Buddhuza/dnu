@@ -306,3 +306,16 @@
 .app-shell .cms-dialog .cms-layout .address-book-form :is(input,button){box-sizing:border-box;height:34px;min-height:34px;padding:5px 8px}
 @media(max-width:700px){.cms-dialog .address-book-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cms-dialog .address-book-form{grid-template-columns:1fr}}
+
+/* Settings is narrower while all ordinary tabs retain the story reading scale. */
+.app-shell .cms-dialog{width:min(816px,100%)}
+.app-shell .cms-dialog .cms-layout :is(.cms-content,.cms-content p,.cms-content label,.cms-content input,.cms-content select,.cms-content textarea,.cms-content button,.cms-content li,.cms-content small,.cms-content h3,.cms-source-row,.cms-help){font-size:var(--story-reading-size,16px)!important;line-height:var(--story-line-height,1.1)!important}
+.app-shell .cms-dialog .cms-layout .source-add-fields :is(label,input,button){font-size:var(--story-reading-size,16px)!important}
+.app-shell .cms-dialog .rejected-review-header{justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.app-shell .cms-dialog .rejected-review-status{min-width:0;display:grid;gap:2px}
+.app-shell .cms-dialog .rejected-review-status p{margin:0;padding:0;line-height:1.1}
+.app-shell .cms-dialog .rejected-review-status .cms-message{padding:3px 5px}
+.app-shell .cms-dialog .rejected-review-header>.cms-primary{flex:none;font-size:var(--story-reading-size,16px)!important}
+@media(max-width:520px){.app-shell .cms-dialog .rejected-review-header{flex-wrap:wrap}}
+.app-shell .cms-dialog .cms-layout .rejected-review-fields :is(label,select,input,button,option){font-size:14px!important;line-height:1.2!important}
+.app-shell .cms-dialog .cms-layout .archive-row button{font-size:12px!important}
