@@ -115,9 +115,20 @@ test('an Afghan school blast is not assigned to an Azerbaijani or Montenegrin pu
     { id: 'source-55', domain: 'apa.az', name: 'APA', country: 'Azerbaijan' },
     { id: 'source-12', domain: 'vijesti.me', name: 'Vijesti.me', country: 'Montenegro' }
   ]);
-  assert.equal(result.articles.length, 0);
-  assert.equal(result.rejected.length, 2);
-  assert.ok(result.rejected.every(story => /outside the DNU brief/.test(story.reason)));
+  assert.ok(result.articles.every(story => story.sectionId === 'Miscellaneous' && story.subsection === 'AFGHANISTAN / PAKISTAN' && story.country === 'Afghanistan'));
+  assert.ok(result.rejected.every(story => !/outside the DNU brief/.test(story.reason)));
+});
+
+test('Afghanistan border airstrikes are placed under Afghanistan', () => {
+  const title = 'Afghanistan says 12 civilians killed in Pakistani airstrikes as Islamabad reports 19 militants dead';
+  const source = { id: 'euronews', domain: 'euronews.com', name: 'Euronews', country: 'International' };
+  const { articles, rejected } = adaptSelectedArticles([item(title, {
+    source: 'Euronews', sourceDomain: 'euronews.com',
+    link: 'https://www.euronews.com/2026/12/23/afghanistan-says-12-civilians-killed-in-pakistani-airstrikes-as-islamabad-reports-19-milit'
+  })], new Set(), [source]);
+  assert.equal(rejected.length, 0);
+  assert.deepEqual([articles[0].sectionId, articles[0].subsection, articles[0].country],
+    ['Miscellaneous', 'AFGHANISTAN / PAKISTAN', 'Afghanistan']);
 });
 
 test('a saved editor decision overrides rejection and places the next matching story', () => {

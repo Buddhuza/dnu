@@ -13,8 +13,7 @@ import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
 const routineOrMalformed = /\b(?:bus.truck collision|bus crash|passenger train collision|road accident|highway pileup|motorway pileup|sudden cardiac arrest|child support|film[s]? produced|gas prices|f.gas emissions|Conservation Fund buys|buried today|heart attack in prison|transportation expenses reimbursement|died in (?:a |the )?crash|exhibition on political prisoners|currency dealer|transport, communications sector grows|natural gas production plan|Iran war oil shock drives dip in global emissions|letter of condolence|prime minister.s questions session scheduled|anniversary of the anti.communist revolution|conference on ensuring children.s access to justice|healthcare, tariffs|on priorities of new|on life after release|pay tribute)\b/i;
 const headlineArtefact = /^(?:\W*\d{1,2}:\d{2}\s+\d{1,2}[./]\d{1,2}[./]20\d{2}\s+|\W*\d+\s+(?:hours?|days?)\s+ago\s+)/i;
 const usActor = /^(?:US[:\s]|U\.S\.[:\s]|Trump\b|Rubio\b|Hegseth\b|Pentagon\b|House\b|Republican\b|Democrat(?:ic)? senator\b|Congress(?:man|woman)?\b|Massie\b)/i;
-const outsideBriefLocation = /\b(?:Afghanistan|Afghan|Kunar|Kabul|Haiti|Haitian|Indonesia|Indonesian|Jakarta)\b/i;
-const afghanistanConnection = /\b(?:Russia|Russian|Central Asia|Kazakh\w*|Kyrgyz\w*|Tajik\w*|Turkmen\w*|Uzbek\w*)\b/i;
+const outsideBriefLocation = /\b(?:Haiti|Haitian|Indonesia|Indonesian|Jakarta)\b/i;
 
 function cleanedHeadline(value) {
   const headline = String(value || '').trim().replace(headlineArtefact, '')
@@ -110,8 +109,7 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
     const topicalPlacement = topical ? { sectionId: topical.sectionId, subsection: topical.subsection, country: topical.country || '' } : null;
     const learnedPlacement = learned?.action === 'approve' && learned.sectionId
       ? { sectionId: learned.sectionId, subsection: learned.subsection, country: learned.country || '' } : null;
-    const foreignEventOutsideBrief = !learnedPlacement && outsideBriefLocation.test(title)
-      && (!/\b(?:Afghanistan|Afghan|Kunar|Kabul)\b/i.test(title) || !afghanistanConnection.test(`${title} ${summary}`));
+    const foreignEventOutsideBrief = !learnedPlacement && outsideBriefLocation.test(title);
     const headlineReason = excludedHeadlineReason(title, summary, item.link);
     const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base);
     const proposed = learnedPlacement || principalHeadlinePlacement(title, source?.name || sourceName, summary, item.link) || (usActor.test(title) && /\b(?:Iran|Iranian|impeach|defence|defense|Pentagon|war|sanction|strikes?|Nvidia|FBI|Putin|Russia|Ukraine)\b/i.test(title)
