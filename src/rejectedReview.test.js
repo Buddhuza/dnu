@@ -21,3 +21,11 @@ test('already published rejected stories are removed from review by original URL
   ] };
   assert.deepEqual(pendingRejectedStories(draft, defaultSiteConfig(), [{ url: 'https://example.com/first' }]).map(item => item.id), ['two']);
 });
+
+test('temporarily ignored .ua publisher stories are absent from review', () => {
+  const draft = { checkedAt: '2026-11-21T07:00:00Z', editorialRejections: [
+    { id: 'ua', title: 'Ukraine headline', url: 'https://news.example.ua/story' },
+    { id: 'other', title: 'Other headline', url: 'https://example.com/story' }
+  ] };
+  assert.deepEqual(pendingRejectedStories(draft, defaultSiteConfig()).map(item => item.id), ['other']);
+});

@@ -84,7 +84,8 @@
 .cms-guidance summary{cursor:pointer;font-weight:800}
 .cms-guidance li{margin:8px 0;line-height:1.45}
 .app-shell[data-mode="dark"] .cms-guidance{border-color:#3b555d}
-.rejected-review-header{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.rejected-review-header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.rejected-review-header .cms-message{margin:0 auto 0 0;min-width:0}
 .rejected-review-header .cms-primary{flex:none}
 .rejected-review-list{display:grid;gap:12px}
 .rejected-review-card{border:1px solid #dce5de;border-radius:9px;padding:16px;background:var(--site-background,#f8f8f5)}
@@ -224,7 +225,7 @@
 .address-book-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .address-book-heading h3{margin:0}
 .address-book-heading .cms-help{margin:4px 0 0}
-.address-book-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.address-book-actions{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-end}
 .address-book-actions button,.address-book-file{min-height:34px;padding:6px 9px;white-space:nowrap}
 .address-book-file{position:relative;cursor:pointer}
 .address-book-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}

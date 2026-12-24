@@ -38,10 +38,9 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
     finally { setBusyId(''); }
   }
   return <section className="rejected-review">
-    <div className="rejected-review-header"><button type="button" className="cms-primary" onClick={refresh} disabled={loading}>Refresh</button></div>
+    <div className="rejected-review-header">{message && <p role="status" className="cms-message">{message}</p>}<button type="button" className="cms-primary" onClick={refresh} disabled={loading}>Refresh</button></div>
     {loading && <p role="status">Loading rejected stories…</p>}
     {error && <p role="alert" className="rejected-review-error">{error}</p>}
-    {message && <p role="status" className="cms-message">{message}</p>}
     {draft && <p className="cms-help">Scrape completed {new Date(draft.checkedAt).toLocaleString('en-GB', { timeZone: 'Europe/Vienna', dateStyle: 'medium', timeStyle: 'short' })} · {pending.length} awaiting review</p>}
     {draft && !pending.length && <p role="status">No rejected stories awaiting review.</p>}
     <div className="rejected-review-list">{pending.map(item => {

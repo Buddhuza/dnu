@@ -13,7 +13,6 @@ export default function PersonalTheme({ config, onChange, onReset }) {
     <p className="cms-help">These choices follow your login and do not change the shared update for other users.</p>
     <div className="personal-theme-controls">
       <label className="cms-check"><input type="checkbox" checked={config.darkMode} onChange={event => onChange({ darkMode: event.target.checked })}/> Dark mode</label>
-      <label className="cms-font-label">Header buttons<select value={config.buttonStyle || 'crystal'} onChange={event => onChange({ buttonStyle: event.target.value })}><option value="crystal">Crystal edge</option><option value="plain">Plain</option></select></label>
       <label className="cms-font-label">Story text: {config.fontSize} px<input type="range" min="14" max="24" value={config.fontSize} onChange={event => onChange({ fontSize: Number(event.target.value) })}/></label>
       <label className="cms-font-label">Section heading: {config.sectionHeadingSize} px<input type="range" min="20" max="40" value={config.sectionHeadingSize} onChange={event => onChange({ sectionHeadingSize: Number(event.target.value) })}/></label>
       <label className="cms-font-label">Country / organisation headings: {config.countryHeadingSize ?? 18} px<input type="range" min="14" max="24" value={config.countryHeadingSize ?? 18} onChange={event => onChange({ countryHeadingSize: Number(event.target.value) })}/></label>

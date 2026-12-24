@@ -58,6 +58,16 @@ test('a country explicitly named in the headline is placed instead of rejected f
     ['Miscellaneous', 'NORTH EAST ASIA', 'China']);
 });
 
+test('a routine headline with a named country is placed and .ua publishers are ignored', () => {
+  const result = adaptSelectedArticles([
+    item('Bulgaria highway pileup kills 12, dozens injured: PM'),
+    item('Ukraine parliament approves security law', { sourceDomain: 'example.ua', link: 'https://example.ua/story' })
+  ], new Set(), registry);
+  assert.equal(result.articles.length, 1);
+  assert.equal(result.articles[0].country, 'Bulgaria');
+  assert.equal(result.rejected.length, 0);
+});
+
 test('territory headlines stay under Ukraine or Georgia even when Russia is named first', () => {
   const cases = [
     ['Russia strikes Crimea bridge after overnight attack', 'Eastern Europe', 'Ukraine'],

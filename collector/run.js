@@ -19,6 +19,7 @@ import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
 import { findFreeReprint } from './freeReprints.js';
 import { publicArticleUrl } from '../server/importArticle.js';
+import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
 
 const root = new URL('../', import.meta.url);
 ensureCollectionData();
@@ -261,7 +262,7 @@ if (!filter || filter === 'news.sky.com') {
   }
 }
 const collectionKey = item => isBbcLiveBlog(item.link) ? item.link.replace(/#post$/i, '') : item.link;
-const articleCandidates = candidates.filter(item => !isLiveBlogParentCandidate(item));
+const articleCandidates = candidates.filter(item => !isLiveBlogParentCandidate(item) && !isTemporarilyIgnoredSource(item));
 const byLink = new Map(articleCandidates.sort((a,b)=>a.id.localeCompare(b.id)).map(item => [collectionKey(item), item]));
 for (const item of articleCandidates) if (item.fromLiveBlog && item.articleBody) byLink.set(collectionKey(item), item);
 const distinct = [...byLink.values()];
