@@ -1231,6 +1231,38 @@
 .app-shell .delete-reason-popover form button[type="submit"]:hover:not(:disabled),
 .app-shell .daily-story .story-edit-tools .delete-reason-popover form button[type="submit"]:hover:not(:disabled){background:linear-gradient(180deg,#105887,#1f70a1);color:#fff}
 
+/* Keep the full editor toolbar on one mobile line. */
+@media(max-width:700px){
+  .app-shell .header-actions{
+    --compact-action-size:clamp(16px,calc((100vw - 42px)/13),30px);
+    display:grid;
+    grid-template-columns:repeat(13,var(--compact-action-size));
+    justify-content:center;
+    align-items:center;
+    column-gap:2px;
+    row-gap:0;
+    width:100%;
+  }
+  .app-shell .header-actions .daily-downloads,
+  .app-shell .header-actions .site-utilities{display:contents}
+  .app-shell .header-actions .daily-downloads>*:not(.update-search),
+  .app-shell .header-actions .site-utilities>*{grid-column:span 1;justify-self:center}
+  .app-shell .header-actions.editor-actions:not(:has(.icon-undo-preserved)) .daily-downloads>:nth-child(8){grid-column:auto}
+  .app-shell .header-actions .daily-downloads .daily-action,
+  .app-shell .header-actions .daily-downloads .daily-action.daily-download,
+  .app-shell .header-actions .site-utilities .site-utility{
+    width:var(--compact-action-size);
+    height:var(--compact-action-size);
+    min-width:var(--compact-action-size);
+    padding:1px;
+  }
+  .app-shell .header-actions .daily-downloads .daily-action svg,
+  .app-shell .header-actions .site-utilities .site-utility svg{
+    width:clamp(12px,calc(var(--compact-action-size) - 6px),22px);
+    height:clamp(12px,calc(var(--compact-action-size) - 6px),22px);
+  }
+}
+
 /* Half-width grid tracks center the six-button row under seven buttons. */
 @media(max-width:700px){
   .app-shell .header-actions{
