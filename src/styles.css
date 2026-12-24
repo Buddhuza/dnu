@@ -1263,11 +1263,10 @@
   }
 }
 
-/* Keep both button groups in a single nonwrapping row, including the optional
-   Start new edition action. */
+/* Keep both button groups in a single nonwrapping mobile row. */
 @media(max-width:700px){
   .app-shell .header-actions{
-    --compact-action-size:clamp(15px,calc((100vw - 50px)/14),30px);
+    --compact-action-size:clamp(15px,calc((100vw - 48px)/13),30px);
     display:flex;
     flex-wrap:nowrap;
     justify-content:center;
