@@ -1263,6 +1263,38 @@
   }
 }
 
+/* Keep both button groups in a single nonwrapping row, including the optional
+   Start new edition action. */
+@media(max-width:700px){
+  .app-shell .header-actions{
+    --compact-action-size:clamp(15px,calc((100vw - 50px)/14),30px);
+    display:flex;
+    flex-wrap:nowrap;
+    justify-content:center;
+    align-items:center;
+    gap:2px;
+    min-width:0;
+  }
+  .app-shell .header-actions .daily-downloads,
+  .app-shell .header-actions .site-utilities{
+    display:flex;
+    flex:0 0 auto;
+    width:auto;
+    min-width:0;
+    flex-wrap:nowrap;
+    justify-content:center;
+    align-items:center;
+    gap:2px;
+    margin:0;
+  }
+  .app-shell .header-actions .daily-downloads .daily-action,
+  .app-shell .header-actions .daily-downloads .daily-action.daily-download,
+  .app-shell .header-actions .site-utilities .site-utility{
+    flex:0 0 var(--compact-action-size);
+  }
+  .app-shell .header-actions .edition-calendar-anchor{flex:0 0 var(--compact-action-size);width:var(--compact-action-size)}
+}
+
 /* Half-width grid tracks center the six-button row under seven buttons. */
 @media(max-width:700px){
   .app-shell .header-actions{
