@@ -5,9 +5,9 @@ import { dueAutosendDate, isAutosendDate, viennaParts } from './autosend-schedul
 import { scheduledAutosendDecision } from './should-run-autosend.mjs';
 const holidays = JSON.parse(readFileSync(new URL('../data/autosend-holidays.json', import.meta.url), 'utf8'));
 
-test('the confirmed 2026 Christmas day off and nine 2027 Vienna holidays are scheduled', () => {
+test('the confirmed 2026 December days off and nine 2027 Vienna holidays are scheduled', () => {
   assert.deepEqual(holidays, [
-    '2026-12-25',
+    '2026-12-25', '2026-12-28',
     '2027-01-01', '2027-03-09', '2027-03-22', '2027-03-26', '2027-03-29',
     '2027-05-03', '2027-05-17', '2027-10-26', '2027-12-24'
   ]);
@@ -32,6 +32,9 @@ test('2027 holidays become due at 08:00 Vienna time on both sides of daylight sa
   const christmas = completedBefore('2026-12-25');
   assert.equal(dueAutosendDate(new Date('2026-12-25T06:59:00Z'), christmas, holidays), '');
   assert.equal(dueAutosendDate(new Date('2026-12-25T07:00:00Z'), christmas, holidays), '2026-12-25');
+  const december28 = completedBefore('2026-12-28');
+  assert.equal(dueAutosendDate(new Date('2026-12-28T06:59:00Z'), december28, holidays), '');
+  assert.equal(dueAutosendDate(new Date('2026-12-28T07:00:00Z'), december28, holidays), '2026-12-28');
   assert.equal(dueAutosendDate(new Date('2027-01-01T06:59:00Z'), january, holidays), '');
   assert.equal(dueAutosendDate(new Date('2027-01-01T07:00:00Z'), january, holidays), '2027-01-01');
   const may = completedBefore('2027-05-03');

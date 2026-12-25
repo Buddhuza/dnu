@@ -4,10 +4,10 @@ const githubApi = 'https://api.github.com/repos/Buddhuza/dnu';
 const startDate = '2026-11-20';
 const testDate = '2026-11-20';
 const secondTestKey = '2026-11-20-2300';
-// The confirmed 2026 Christmas day off, followed by the Vienna column of
+// The confirmed 2026 December days off, followed by the Vienna column of
 // OSCE Staff Circular 01/2026, "Official Holidays in 2027".
 const holidays = new Set([
-  '2026-12-25',
+  '2026-12-25', '2026-12-28',
   '2027-01-01', '2027-03-09', '2027-03-22', '2027-03-26',
   '2027-03-29', '2027-05-03', '2027-05-17', '2027-10-26', '2027-12-24'
 ]);
