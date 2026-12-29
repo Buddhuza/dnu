@@ -8,7 +8,8 @@ import SiteManager from './SiteManager.jsx';
 import NativeCollection from './NativeCollection.jsx';
 import EditionCalendar from './EditionCalendar.jsx';
 import { archiveSnapshotFromPayload } from './archiveSnapshot.js';
-import { editionDateKey, listArchives, loadArchive, saveArchive, unlockArchive, deleteArchive } from './editionArchive.js';
+import { editionDateKey, listArchives, loadArchive, loadArchiveSnapshots, saveArchive, unlockArchive, deleteArchive } from './editionArchive.js';
+import { archivedEditionDate, archivedStoriesFromRows, findArchivedDuplicate } from './archiveDuplicates.js';
 import { keepPlannedEditionDate, keepWorkingEditionAfterArchive, nextWorkingEditionTimestamp } from './workingEditionDate.js';
 import AddArticlesDialog from './AddArticlesDialog.jsx';
 import ImportSpreadsheetDialog from './ImportSpreadsheetDialog.jsx';
@@ -1084,11 +1085,20 @@ function App() {
     setSaveStatus('Publishing draft…');
     const pending = pendingBodiesRef.current;
     try {
-      const leadSelection = ensureRequiredLeads(latestCollectionArticles(edition), edition.leadOrigins);
+      const archivedStories = archivedStoriesFromRows(await loadArchiveSnapshots());
+      const archiveDuplicates = [];
+      const fresh = latestCollectionArticles(edition).filter(item => {
+        const match = findArchivedDuplicate(item, archivedStories);
+        if (!match) return true;
+        archiveDuplicates.push({ ...item, reason: `Duplicate. Reported on ${archivedEditionDate(match.editionDate)}` });
+        return false;
+      });
+      const leadSelection = ensureRequiredLeads(fresh, edition.leadOrigins);
       const incoming = leadSelection.articles.map(item => ({ ...item, addedBy: contributor, ingestMethod: item.ingestMethod || 'scrape' }));
       const update = appendScrapedEdition(daily || {}, { ...edition, articles: incoming, leadOrigins: leadSelection.leadOrigins, publicationMode: 'manual' }, (siteConfig.customArticles || []).map(item => item.url));
       const added = update.articles.length - (daily?.articles?.length || 0);
-      const nextSiteConfig = { ...extendSiteConfigForImportedPlacements(siteConfig, incoming), leadOrigins: { ...siteConfig.leadOrigins, ...leadSelection.leadOrigins } };
+      const nextSiteConfig = { ...extendSiteConfigForImportedPlacements(siteConfig, incoming), leadOrigins: { ...siteConfig.leadOrigins, ...leadSelection.leadOrigins },
+        rejectedReview: { checkedAt: edition.checkedAt, deletedIds: siteConfig.rejectedReview?.checkedAt === edition.checkedAt ? siteConfig.rejectedReview.deletedIds : [], archiveDuplicates } };
       const latestArchive = (await listArchives()).find(item => item.locked);
       const nextCompiledAt = keepWorkingEditionAfterArchive(compiledAt, edition.checkedAt, latestArchive?.edition_date);
       const payload = sharedPayload(update, nextSiteConfig, excludedStoryIds, nextCompiledAt);
@@ -1107,7 +1117,7 @@ function App() {
       setScrapingOpen(false);
       clearNativeDraft();
       setSaveStatus('Saved for everyone');
-      setToast(`Added ${added} ${added === 1 ? 'new story' : 'new stories'} from the scrape. Saved for everyone.`);
+      setToast(`Added ${added} ${added === 1 ? 'new story' : 'new stories'} from the scrape${archiveDuplicates.length ? `; ${archiveDuplicates.length} already reported ${archiveDuplicates.length === 1 ? 'story' : 'stories'} moved to Rejected` : ''}. Saved for everyone.`);
     } catch (failure) {
       setSaveStatus(`Not published: ${failure.message}`);
       throw failure;

@@ -22,6 +22,13 @@ export async function loadArchive(date) {
   return data;
 }
 
+export async function loadArchiveSnapshots() {
+  const { data, error } = await sharedClient.from('dnu_archives')
+    .select('edition_date,locked,snapshot').eq('locked', true).order('edition_date', { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+
 export async function saveArchive(date, snapshot, revision = null) {
   const { data, error } = await sharedClient.rpc('save_dnu_archive', {
     p_date: date, p_snapshot: snapshot, p_expected_revision: revision

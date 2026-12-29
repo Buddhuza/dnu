@@ -29,3 +29,15 @@ test('temporarily ignored .ua publisher stories are absent from review', () => {
   ] };
   assert.deepEqual(pendingRejectedStories(draft, defaultSiteConfig()).map(item => item.id), ['other']);
 });
+
+test('archive duplicates found when a scrape is published appear in the current review list', () => {
+  const draft = { checkedAt: '2026-12-29T07:00:00Z', editorialRejections: [] };
+  const config = { ...defaultSiteConfig(), rejectedReview: { checkedAt: draft.checkedAt, deletedIds: [], archiveDuplicates: [
+    { id: 'archived-repeat', title: 'Reported development', url: 'https://example.com/reported', reason: 'Duplicate. Reported on 28 December 2026' }
+  ] } };
+  assert.deepEqual(pendingRejectedStories(draft, config).map(item => item.id), ['archived-repeat']);
+  assert.deepEqual(pendingRejectedStories(draft, normalizeSiteConfig(config)).map(item => item.id), ['archived-repeat']);
+  const dismissed = dismissRejectedStory(config, draft.checkedAt, 'archived-repeat');
+  assert.deepEqual(pendingRejectedStories(draft, dismissed), []);
+  assert.deepEqual(pendingRejectedStories({ ...draft, checkedAt: '2026-12-30T07:00:00Z' }, config), []);
+});

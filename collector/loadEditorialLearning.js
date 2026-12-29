@@ -14,12 +14,17 @@ async function publishingKey() {
 }
 
 export async function loadEditorialLearning() {
-  const key = await publishingKey();
-  if (!key) return [];
-  const configuredUrl = process.env.SUPABASE_URL;
-  const url = /^https:\/\/[^/]+\.supabase\.co\/?$/.test(configuredUrl || '') ? configuredUrl : projectUrl;
-  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const client = await collectorClient();
+  if (!client) return [];
   const { data, error } = await client.from('dnu_state').select('settings').eq('id', 'main').single();
   if (error) throw error;
   return Array.isArray(data?.settings?.editorialLearning) ? data.settings.editorialLearning : [];
+}
+
+export async function collectorClient() {
+  const key = await publishingKey();
+  if (!key) return null;
+  const configuredUrl = process.env.SUPABASE_URL;
+  const url = /^https:\/\/[^/]+\.supabase\.co\/?$/.test(configuredUrl || '') ? configuredUrl : projectUrl;
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

@@ -9,6 +9,8 @@ import { articleHintsFromUrl, articleHintsFromPage } from './urlArticleHints.js'
 import { useEscapeToClose } from './useEscapeToClose.js';
 import { articleFieldsFromPage, fetchArticlePage } from './articlePage.js';
 import { sharedClient } from './sharedEdition.js';
+import { loadArchiveSnapshots } from './editionArchive.js';
+import { archivedEditionDate, archivedStoriesFromRows, findArchivedDuplicate } from './archiveDuplicates.js';
 
 const NEW = '__new__';
 const DIRECT_SECTION = '__direct_section__';
@@ -23,11 +25,23 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
   const [urlNotice, setUrlNotice] = useState('');
   const [drafts, setDrafts] = useState([]);
   const [completedEntries, setCompletedEntries] = useState(0);
+  const [archivedStories, setArchivedStories] = useState([]);
+  const [archiveCheck, setArchiveCheck] = useState('loading');
   const dialogRef = useRef(null);
   const draftsRef = useRef(null);
   const availableSections = sections.filter(section => section.visible && section.id !== 'Lead stories');
   const duplicateMatches = duplicateGroups([...existingArticles, ...drafts.filter(draft => !draft.added)]);
   useEscapeToClose('add-dialog-title', onClose);
+
+  useEffect(() => {
+    let active = true;
+    loadArchiveSnapshots().then(rows => {
+      if (!active) return;
+      setArchivedStories(archivedStoriesFromRows(rows));
+      setArchiveCheck('ready');
+    }).catch(error => { if (active) { setArchiveCheck('error'); setManualError(`Could not check previous editions: ${error.message}`); } });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!completedEntries) return;
@@ -46,11 +60,13 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
   }
 
   async function addDraft(draft) {
+    const archivedDuplicate = findArchivedDuplicate(draft, archivedStories);
+    if (archiveCheck !== 'ready' || (archivedDuplicate && !draft.overrideArchiveDuplicate)) return;
     const section = availableSections.find(item => item.id === draft.sectionId);
     if (!section || (!draft.directSection && (!draft.subsection.trim() || (!section.subsections.includes(draft.subsection) && !draft.createSubsection))) ||
       (draft.country && draft.sectionId === 'Miscellaneous' && ![...(MISCELLANEOUS_COUNTRIES[draft.subsection] || []), ...(customCountries[draft.subsection] || [])].includes(draft.country) && !draft.createCountry) ||
       remainingSlots < 1) return;
-    const { added, russianSource, createSubsection, createCountry, directSection, fullBody, ...story } = draft;
+    const { added, russianSource, createSubsection, createCountry, directSection, fullBody, overrideArchiveDuplicate, ...story } = draft;
     setAddingId(draft.id);
     try {
       await onAdd(story, { createSubsection, createCountry }, fullBody ? { url: story.url, heading: story.originalHeadline || story.title, body: fullBody, translated: story.translated } : null);
@@ -119,6 +135,8 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
     <section className="add-dialog add-article-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="add-dialog-title">
       <div className="add-dialog-heading"><h2 id="add-dialog-title">Add article</h2><button type="button" onClick={onClose} aria-label="Close Add article">×</button></div>
       {remainingSlots < 1 && <p className="add-unavailable" role="status">The update has reached its 100 added-story limit. Remove an added story in Manage site → Stories before adding another.</p>}
+      {archiveCheck === 'loading' && <p className="add-url-notice" role="status">Checking previous editions…</p>}
+      {archiveCheck === 'error' && <p className="add-manual-error" role="alert">Previous editions could not be checked. Close and reopen Add article to retry.</p>}
       <form onSubmit={addManual}>
         <label htmlFor="add-link">Article URL</label>
         <div className="add-url-tools"><input id="add-link" type="url" value={manual.url} onChange={event => { setManual(current => ({ ...current, url: event.target.value })); setUrlNotice(''); }} onPaste={event => { const pasted = event.clipboardData.getData('text').trim(); if (urlBusy || !publicArticleUrl(pasted)) return; event.preventDefault(); setManual(current => ({ ...current, url: pasted })); void useArticleUrl(pasted); }} placeholder="https://example.com/article" autoFocus/><button type="button" onClick={() => useArticleUrl()} disabled={urlBusy || !manual.url.trim()}>{urlBusy ? 'Reading page…' : 'Use URL'}</button></div>
@@ -135,16 +153,17 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
         const section = availableSections.find(item => item.id === draft.sectionId);
         const subsections = section?.subsections || [];
         const countries = draft.sectionId === 'Miscellaneous' ? [...new Set([...(MISCELLANEOUS_COUNTRIES[draft.subsection] || []), ...(customCountries[draft.subsection] || [])])].sort((a, b) => compareCountryLabels(draft.subsection, a, b)) : [];
+        const archivedDuplicate = findArchivedDuplicate(draft, archivedStories);
         const restriction = draft.manualOverride ? '' : blockedPlacementReason(draft);
         const valid = section && (draft.directSection || (draft.subsection.trim() && (subsections.includes(draft.subsection) || draft.createSubsection))) && (draft.sectionId !== 'Miscellaneous' || !draft.country || countries.includes(draft.country) || draft.createCountry) && !restriction;
         return <div className="add-draft" key={draft.id}><strong>{draft.title}</strong><small>{draft.sourceName} · {formatViennaDateTime(draft.publishedAt)}</small><div className="add-placement">
           <label>Section<select value={draft.sectionId} onChange={event => changeDraft(draft.id, { sectionId: event.target.value, subsection: '', country: '', directSection: false, createSubsection: false, createCountry: false })} disabled={draft.added}><option value="">Choose section</option>{availableSections.filter(item => !draft.russianSource || item.id === 'Miscellaneous').map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label>Country / subsection<select value={draft.directSection ? DIRECT_SECTION : draft.createSubsection ? NEW : draft.subsection} onChange={event => changeDraft(draft.id, { subsection: event.target.value === NEW || event.target.value === DIRECT_SECTION ? '' : event.target.value, country: '', directSection: event.target.value === DIRECT_SECTION, createSubsection: event.target.value === NEW, createCountry: false })} disabled={draft.added || !section}><option value="">Choose location</option><option value={DIRECT_SECTION}>Directly under section</option>{subsections.filter(name => !draft.russianSource || name === 'RUSSIA / EURASIA').map(name => <option key={name} value={name}>{name}</option>)}{!draft.russianSource && <option value={NEW}>Create {draft.sectionId === 'Miscellaneous' ? 'subsection' : 'country or heading'}…</option>}</select></label>
           <label className="add-placement-third">{draft.subsection === 'INTERNATIONAL ORGANISATIONS' ? 'Organization' : 'Country / organization'}<select value={draft.createCountry ? NEW : draft.country} onChange={event => changeDraft(draft.id, { country: event.target.value === NEW ? '' : event.target.value, createCountry: event.target.value === NEW })} disabled={draft.added || !section || draft.directSection || !draft.subsection}><option value="">Directly under subsection</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}{draft.sectionId === 'Miscellaneous' && <option value={NEW}>Create country or organization…</option>}</select></label>
-          <button type="button" onClick={() => addDraft(draft)} disabled={draft.added || !valid || remainingSlots < 1 || addingId === draft.id}>{draft.added ? 'Added to update' : addingId === draft.id ? 'Saving…' : 'Add to update'}</button>
+          <button type="button" onClick={() => addDraft(draft)} disabled={draft.added || !valid || remainingSlots < 1 || addingId === draft.id || archiveCheck !== 'ready' || (archivedDuplicate && !draft.overrideArchiveDuplicate)}>{draft.added ? 'Added to update' : addingId === draft.id ? 'Saving…' : 'Add to update'}</button>
           {draft.createSubsection && <label>New {draft.sectionId === 'Miscellaneous' ? 'subsection' : 'country or heading'}<input value={draft.subsection} maxLength={100} onChange={event => changeDraft(draft.id, { subsection: event.target.value })} disabled={draft.added} placeholder="Enter a name"/></label>}
           {draft.createCountry && <label>New country or organization<input value={draft.country} maxLength={100} onChange={event => changeDraft(draft.id, { country: event.target.value })} disabled={draft.added} placeholder="Enter a name"/></label>}
-        </div>{!draft.added && duplicateMatches.has(draft.id) && <p className="add-duplicate-warning" style={{ '--duplicate-hue': duplicateGroupHue(duplicateMatches.get(draft.id).number) }}>Possible duplicate · Group {duplicateMatches.get(draft.id).number}: {duplicateMatches.get(draft.id).matches.map(other => `${other.sourceName}: ${other.title}`).join('; ')}</p>}{restriction && <p className="add-unavailable">{restriction}. Choose another relevant placement for this source.</p>}</div>;
+        </div>{!draft.added && archivedDuplicate && <div className="add-archive-warning" role="alert"><p>Already reported on {archivedEditionDate(archivedDuplicate.editionDate)} at <a href={archivedDuplicate.url} target="_blank" rel="noopener noreferrer">{archivedDuplicate.title}</a>.</p><label><input type="checkbox" checked={draft.overrideArchiveDuplicate === true} onChange={event => changeDraft(draft.id, { overrideArchiveDuplicate: event.target.checked })}/> Add anyway</label></div>}{!draft.added && duplicateMatches.has(draft.id) && <p className="add-duplicate-warning" style={{ '--duplicate-hue': duplicateGroupHue(duplicateMatches.get(draft.id).number) }}>Possible duplicate · Group {duplicateMatches.get(draft.id).number}: {duplicateMatches.get(draft.id).matches.map(other => `${other.sourceName}: ${other.title}`).join('; ')}</p>}{restriction && <p className="add-unavailable">{restriction}. Choose another relevant placement for this source.</p>}</div>;
       })}</div>}
     </section>
   </div>;

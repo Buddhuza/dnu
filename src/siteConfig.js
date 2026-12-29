@@ -196,7 +196,12 @@ export function normalizeSiteConfig(input, articles = []) {
     rejectedReview: {
       checkedAt: clean(input.rejectedReview?.checkedAt, '', 50),
       deletedIds: [...new Set((Array.isArray(input.rejectedReview?.deletedIds) ? input.rejectedReview.deletedIds : [])
-        .filter(id => typeof id === 'string' && id.length <= 500))].slice(0, 1000)
+        .filter(id => typeof id === 'string' && id.length <= 500))].slice(0, 1000),
+      archiveDuplicates: (Array.isArray(input.rejectedReview?.archiveDuplicates) ? input.rejectedReview.archiveDuplicates : []).slice(0, 200)
+        .filter(item => item && typeof item.id === 'string' && typeof item.title === 'string' && httpsUrl(item.url))
+        .map(item => ({ id: clean(item.id, '', 500), title: clean(item.title, '', 400), url: httpsUrl(item.url),
+          sourceName: clean(item.sourceName, '', 100), publishedAt: clean(item.publishedAt, '', 50),
+          summary: clean(item.summary, '', 1200), reason: clean(item.reason, '', 150) }))
     },
     editorialLearning: (Array.isArray(input.editorialLearning) ? input.editorialLearning : []).slice(-500).flatMap(item => {
       const url = httpsUrl(item?.url);

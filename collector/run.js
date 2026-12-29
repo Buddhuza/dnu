@@ -5,7 +5,8 @@ import { listingCandidates_, parseItem_, extractPage_, baselineScore_, selectArt
 import { adaptSelectedArticles, dedupeNativeEvents, limitBelarusStateAgency } from './dnuEdition.js';
 import { selectWeekendStories, ensureUkraineWarLeads } from '../src/weekendEdition.js';
 import { collectionDataPath, ensureCollectionData } from '../server/dataDirectory.js';
-import { loadEditorialLearning } from './loadEditorialLearning.js';
+import { collectorClient, loadEditorialLearning } from './loadEditorialLearning.js';
+import { archivedEditionDate, archivedStoriesFromRows, findArchivedDuplicate } from '../src/archiveDuplicates.js';
 import { matchingAddedTopic, matchingEditorialDecision } from '../src/editorialLearning.js';
 import { extractDwLiveBlogEntries, isDwLiveBlog } from './dwLiveBlog.js';
 import { extractSkyLiveBlogEntries, SKY_UKRAINE_LIVE_URL, SKY_UKRAINE_LIVE_FEED } from './skyLiveBlog.js';
@@ -38,6 +39,15 @@ let editorialLearning = [];
 try { editorialLearning = await loadEditorialLearning(); }
 catch (error) { console.warn(`Could not load editor decisions: ${error.message}`); }
 console.log(`Loaded ${editorialLearning.length} saved editor decisions for collection.`);
+let archivedStories = [];
+const archiveClient = await collectorClient();
+if (archiveClient) {
+  const { data, error } = await archiveClient.from('dnu_archives')
+    .select('edition_date,locked,snapshot').eq('locked', true).order('edition_date', { ascending: false });
+  if (error) throw new Error(`Could not compare archived editions: ${error.message}`);
+  archivedStories = archivedStoriesFromRows(data || []);
+  console.log(`Loaded ${archivedStories.length} archived stories for duplicate checks.`);
+} else console.warn('Archived-edition duplicate checks unavailable: no Supabase key configured.');
 const end = new Date();
 const hours = new Intl.DateTimeFormat('en',{weekday:'short',timeZone:'Europe/Vienna'}).format(end)==='Mon' ? 72 : 24;
 const window = {end, start:new Date(+end-hours*3600000),hours};
@@ -307,17 +317,24 @@ const verifiedSelected=selected.filter(item=>Date.parse(item.published)>=+window
 const leads=new Set();
 for (const item of verifiedSelected) item.publicSummary = publicSummary_(item, leads.has(item.id));
 const adapted = adaptSelectedArticles(verifiedSelected, leads, registry, editorialLearning);
-const reviewed = selectWeekendStories(adapted.articles);
+const archivedDuplicates = [];
+const freshArticles = adapted.articles.filter(article => {
+  const match = findArchivedDuplicate(article, archivedStories);
+  if (!match) return true;
+  archivedDuplicates.push({ ...article, reason: `Duplicate. Reported on ${archivedEditionDate(match.editionDate)}` });
+  return false;
+});
+const reviewed = selectWeekendStories(freshArticles);
 const finalSelection = dedupeNativeEvents(reviewed.articles);
 const balancedSelection = limitBelarusStateAgency(finalSelection.articles);
 const leadSelection = ensureUkraineWarLeads(balancedSelection.articles, reviewed.leadOrigins);
 const articles = leadSelection.articles;
-const rejected = [...adapted.rejected, ...[...reviewed.removed, ...finalSelection.removed].map(item => ({ ...item.article,
+const rejected = [...adapted.rejected, ...archivedDuplicates, ...[...reviewed.removed, ...finalSelection.removed].map(item => ({ ...item.article,
   reason: 'Duplicate development; kept ' + item.preferred.sourceName })),
   ...balancedSelection.removed.map(article => ({ ...article,
     reason: 'Limit on Belarus state agency coverage' }))];
 console.log(JSON.stringify({routes:outcomes.length,failed:outcomes.filter(x=>x.status==='failed').length,candidates:distinct.length,selected:articles.length,rejected:rejected.length,bodies:articles.filter(x=>x.body).length,firstFailure:outcomes.find(x=>x.status==='failed')?.reason}));
-if(!articles.length){progress('failed','selection','No qualifying articles. Previous edition retained.');throw Error('No qualifying articles. Previous edition retained.');}
+if(!articles.length && !archivedDuplicates.length){progress('failed','selection','No qualifying articles. Previous edition retained.');throw Error('No qualifying articles. Previous edition retained.');}
 const output=collectionDataPath(filter?'native-test-edition.json':process.argv.includes('--stage')?'native-pending.json':'prepared-update.json');
 const temporary=output+'.'+process.pid+'.tmp';
 await writeFile(temporary,JSON.stringify({nativeEdition:true,title:'DAILY NEWS UPDATE',checkedAt:end.toISOString(),windowStart:window.start.toISOString(),windowEnd:end.toISOString(),windowHours:hours,articles,sourceOutcomes:outcomes,bodyOutcomes,editorialRejections:rejected,leadOrigins:leadSelection.leadOrigins}));
