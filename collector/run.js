@@ -105,7 +105,7 @@ async function parallel(items,action){
 }
 const candidates=[],outcomes=[];
 const filter=process.env.DNU_TEST_DOMAIN;
-const activeRoutes=[...routes.values()].filter(f=>!filter||f.domain===filter);
+const activeRoutes=[...routes.values()].filter(f=>(!filter||f.domain===filter) && !isTemporarilyIgnoredSource(f));
 let routesDone=0;
 progress('running','routes','Checking publisher feeds and pages…',0,activeRoutes.length);
 await parallel(activeRoutes,async feed=>{
