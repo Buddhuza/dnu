@@ -109,7 +109,9 @@ function App() {
   const [daily, setDaily] = useState(() => sharedEnabled ? null : readStored(importedUpdateKey, null));
   const [dismissedDuplicateIds, setDismissedDuplicateIds] = useState(() => new Set());
   const [archives, setArchives] = useState([]);
+  const [archivesLoaded, setArchivesLoaded] = useState(false);
   const [activeArchive, setActiveArchive] = useState(null);
+  const publicArchiveRequestRef = useRef('');
   const [calendarOpen, setCalendarOpen] = useState(false);
   const calendarAnchorRef = useRef(null);
   useEffect(() => {
@@ -200,19 +202,34 @@ function App() {
     return normalizeSiteConfig({ ...stored, fontSize: shouldIncrease ? 18 : stored.fontSize }, preparedUpdate.articles);
   });
   const isEditor = Boolean(editorUser && sharedReady);
+  const editorReadyRef = useRef(isEditor);
+  editorReadyRef.current = isEditor;
   const isOwner = isEditor && editorUser.editorProfile?.role === 'owner';
   const archiveEditable = Boolean(activeArchive && !activeArchive.locked && isOwner);
   const liveArchive = !activeArchive && archives.find(item => item.locked && item.source_compiled_at && Date.parse(item.source_compiled_at) === Date.parse(compiledAt));
   const canEditEdition = isEditor && (!activeArchive ? !liveArchive : archiveEditable);
   const currentDateKey = activeArchive?.edition_date || editionDateKey(compiledAt);
-  const archiveDates = archives.map(item => item.edition_date);
+  const archiveDates = archives.filter(item => isEditor || item.locked).map(item => item.edition_date);
+  const publicEditionVisible = !sharedEnabled || isEditor || Boolean(activeArchive?.locked && archiveDates.includes(activeArchive.edition_date));
   useEffect(() => {
     if (!sharedClient) return;
-    const refresh = () => listArchives().then(setArchives).catch(() => {});
+    const refresh = () => listArchives().then(items => { setArchives(items); setArchivesLoaded(true); }).catch(error => { setArchivesLoaded(true); setSharedError(`The archive is unavailable: ${error.message}`); });
     refresh();
     const timer = setInterval(refresh, 20_000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    if (!sharedEnabled || isEditor || !sharedReady || !archivesLoaded || (activeArchive?.locked && archiveDates.includes(activeArchive.edition_date))) return;
+    const latest = archiveDates[0];
+    if (!latest || publicArchiveRequestRef.current === latest) return;
+    publicArchiveRequestRef.current = latest;
+    showArchive(latest, true);
+  }, [isEditor, sharedReady, archivesLoaded, archiveDates[0], activeArchive?.locked]);
+  useEffect(() => {
+    if (!isEditor || !publicArchiveRequestRef.current) return;
+    publicArchiveRequestRef.current = '';
+    if (archiveActiveRef.current) showArchive('');
+  }, [isEditor]);
   useEffect(() => {
     if (!isEditor || !sharedClient) { setSelectedMailRecipients(null); return; }
     let active = true;
@@ -283,6 +300,7 @@ function App() {
 
   useEffect(() => {
     if (!sharedClient) return;
+    if (!editorUser) { setSharedReady(true); return; }
     let cancelled = false;
     const refresh = async () => {
       try {
@@ -312,8 +330,8 @@ function App() {
         setStaticPreview(true);
       }
     };
-    if (!editorUser || !sharedReady) refresh();
-    const timer = setInterval(() => { if (!editorUser) refresh(); }, 20_000);
+    refresh();
+    const timer = setInterval(refresh, 20_000);
     return () => { cancelled = true; clearInterval(timer); };
   }, [editorUser]);
 
@@ -618,24 +636,38 @@ function App() {
   }
 
   async function refreshArchives() { setArchives(await listArchives()); }
-  async function showArchive(date) {
+  async function showArchive(date, publicDefault = false) {
     if (!date) {
+      let live = liveBackupRef.current;
+      if (sharedClient) {
+        try {
+          const record = await loadSharedEdition();
+          const edition = record.edition?.articles ? record.edition : preparedUpdate;
+          const settings = record.settings?.sections ? record.settings : publishedSiteConfig;
+          const excluded = new Set(Array.isArray(record.excluded_story_ids) ? record.excluded_story_ids : []);
+          const compiledAt = record.edition?.articles ? record.compiled_at : edition.checkedAt;
+          const siteConfig = normalizeSiteConfig({ ...settings, darkMode: readStored('dnu-site-settings-v1', publishedSiteConfig)?.darkMode === true }, edition.articles);
+          sharedRevisionRef.current = Number(record.revision);
+          savedPayloadRef.current = JSON.stringify(sharedPayload(edition, siteConfig, excluded, compiledAt));
+          live = { daily: edition, siteConfig, excludedStoryIds: excluded, compiledAt };
+        } catch (error) { setToast(`Could not open working edition: ${error.message}`); return; }
+      }
       archiveActiveRef.current = false;
       setActiveArchive(null);
       if (liveHeadlineOnlyRef.current !== null) {
         setHeadlineOnly(liveHeadlineOnlyRef.current);
         liveHeadlineOnlyRef.current = null;
       }
-      if (liveBackupRef.current) {
-        const live = liveBackupRef.current;
+      if (live) {
         setDaily(live.daily); setSiteConfig(live.siteConfig);
         setExcludedStoryIds(live.excludedStoryIds); setCompiledAt(live.compiledAt);
-        liveBackupRef.current = null;
       }
+      liveBackupRef.current = null;
       return;
     }
     try {
       const record = await loadArchive(date);
+      if (publicDefault && editorReadyRef.current) return;
       if (!Array.isArray(record.snapshot?.edition?.articles)) throw new Error('The saved edition is incomplete.');
       if (!liveBackupRef.current) {
         liveBackupRef.current = { daily, siteConfig, excludedStoryIds, compiledAt };
@@ -649,8 +681,9 @@ function App() {
       setExcludedStoryIds(new Set(record.snapshot.excluded_story_ids || []));
       setCompiledAt(record.snapshot.compiled_at);
       setEditingStories(false); setManaging(false); setScrapingOpen(false); setAddingArticles(false); setCalendarOpen(false);
-      setToast(record.locked ? 'Archived edition · read only' : 'Unlocked archive · owner can edit');
-    } catch (error) { setToast(`Could not open archive: ${error.message}`); }
+      if (isEditor) setToast(record.locked ? 'Archived edition · read only' : 'Unlocked archive · owner can edit');
+      setSharedError('');
+    } catch (error) { setSharedError(`Could not open archive: ${error.message}`); if (isEditor) setToast(`Could not open archive: ${error.message}`); }
   }
   async function saveAndArchive() {
     if (!canEditEdition || archiveBusy || !daily || !currentDateKey) return false;
@@ -698,7 +731,7 @@ function App() {
   const archiveIndex = archiveDates.indexOf(currentDateKey);
   const previousDate = archiveDates.find(date => date < currentDateKey);
   const nextDate = activeArchive ? (archiveIndex > 0 ? archiveDates[archiveIndex - 1] : '') : '';
-  const goNextEdition = () => nextDate ? showArchive(nextDate) : showArchive('');
+  const goNextEdition = () => nextDate ? showArchive(nextDate) : isEditor ? showArchive('') : undefined;
 
   async function startNewWorkingEdition() {
     if (!isEditor || !sharedClient) return;
@@ -972,7 +1005,7 @@ function App() {
     {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Send published update by Gmail" title={!canEditEdition ? "This edition is archived and read-only" : "Send email"} disabled={!canEditEdition || !selectedArticles.length || editingStories || sendingGmail} onClick={() => setSendDialogOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10.5 17-7-7 17-3-7-7-3Z"/><path d="m10.5 13.5 10-10"/></svg></button>}
     <button className="daily-action daily-edit" type="button" aria-label="Export spreadsheet" title="Export to spreadsheet" disabled={!selectedArticles.length || editingStories || exportingSheet} onClick={exportSpreadsheet}><svg className="transfer-icon export-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4H5.5A2.5 2.5 0 0 0 3 6.5v12A2.5 2.5 0 0 0 5.5 21h12a2.5 2.5 0 0 0 2.5-2.5v-4"/><path d="M11.5 12.5 21 3m-4.5 0H21v4.5"/></svg></button>
     {isEditor && <button className="daily-action daily-edit" type="button" aria-label="Save and archive" title={!canEditEdition ? "This edition is already archived" : "Save and archive"} disabled={!canEditEdition || archiveBusy || editingStories} onClick={() => setArchiveConfirmOpen(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5.5 9v10.5h13V9M9 14h6"/></svg></button>}
-    <div className="edition-calendar-anchor" ref={calendarAnchorRef}><button className="daily-action daily-edit" type="button" aria-label="Calendar" title="Calendar" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3.5v3m9-3v3M3.5 10h17M8 14h2m4 0h2m-8 3.5h2"/></svg></button>{calendarOpen && <EditionCalendar dates={archiveDates} currentDate={currentDateKey} liveDate={editionDateKey(liveBackupRef.current?.compiledAt || compiledAt)} onSelect={showArchive} onClose={() => setCalendarOpen(false)}/>}</div>
+    <div className="edition-calendar-anchor" ref={calendarAnchorRef}><button className="daily-action daily-edit" type="button" aria-label="Calendar" title="Calendar" aria-expanded={calendarOpen} onClick={() => setCalendarOpen(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3.5v3m9-3v3M3.5 10h17M8 14h2m4 0h2m-8 3.5h2"/></svg></button>{calendarOpen && <EditionCalendar dates={archiveDates} currentDate={currentDateKey} liveDate={isEditor ? editionDateKey(liveBackupRef.current?.compiledAt || compiledAt) : ''} onSelect={showArchive} onClose={() => setCalendarOpen(false)}/>}</div>
     <button className="daily-action daily-edit daily-search-toggle" type="button" aria-label="Search update" title="Search within the update" aria-expanded={updateSearchOpen} onClick={() => setUpdateSearchOpen(current => !current)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="6.3"/><path d="m15.4 15.4 4.8 4.8"/></svg></button>
     {updateSearchOpen && <div className="update-search" role="search" aria-label="Search update"><input autoFocus type="search" value={updateSearchText} onChange={event => setUpdateSearchText(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') setUpdateSearchOpen(false); if (event.key === 'Enter' && updateSearchResults.length) { event.preventDefault(); setActiveSearchResult(current => (current + (event.shiftKey ? -1 : 1) + updateSearchResults.length) % updateSearchResults.length); } }} placeholder="Find text in update" aria-label="Find text in update"/>{updateSearchQuery && <span role="status">{updateSearchResults.length ? `${Math.min(activeSearchResult + 1, updateSearchResults.length)} of ${updateSearchResults.length} stories` : 'No matches'}</span>}<button type="button" aria-label="Previous match" disabled={!updateSearchResults.length} onClick={() => setActiveSearchResult(current => (current - 1 + updateSearchResults.length) % updateSearchResults.length)}>↑</button><button type="button" aria-label="Next match" disabled={!updateSearchResults.length} onClick={() => setActiveSearchResult(current => (current + 1) % updateSearchResults.length)}>↓</button><button type="button" aria-label="Close search" onClick={() => setUpdateSearchOpen(false)}>×</button></div>}
   </div>;
@@ -1111,13 +1144,14 @@ function App() {
   const notice = editionNotice(daily?.publicationMode);
 
   return <div className="app-shell" data-mode={viewConfig.darkMode ? 'dark' : 'light'} data-button-style="crystal" data-empty-edition={selectedArticles.length === 0} style={themeStyle}>
-    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{daily && compiledAt && <><span className="header-date-line"><span className="header-date-value">{reportEndDateLabel(compiledAt)}</span><span className="edition-date-arrows"><button type="button" aria-label="Previous edition" title="Previous edition" disabled={!previousDate} onClick={() => showArchive(previousDate)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 9.5 12l5 7.5"/></svg></button><button type="button" aria-label="Next edition" title="Next edition" disabled={!activeArchive} onClick={goNextEdition}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5 14.5 12l-5 7.5"/></svg></button></span></span> {selectedArticles.length > 0 && <span className="edition-notice"><strong>{notice.label}</strong> {notice.detail}{notice.continuation && <><br className="weekday-notice-break"/><span className="weekday-notice-continuation">{notice.continuation}</span></>}{notice.caution && <><br/>{notice.caution}</>}</span>}</>}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && (!activeArchive || isOwner) && <button className="site-utility" type="button" aria-label="Manage site" title="Settings" onClick={() => { setManagerTab(activeArchive || liveArchive ? 'Archive' : 'Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => isEditor ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M9 12h8"/></svg></button></div></div>
+    <header className="topbar"><div className="brand-text"><h1 id="daily-update-title"><span className="brand-name">{siteConfig.brandName}<span className="brand-slash"> /</span></span>{' '}<span className="update-name">{siteConfig.updateTitle}</span></h1><span className="header-date">{publicEditionVisible && daily && compiledAt && <><span className="header-date-line"><span className="header-date-value">{reportEndDateLabel(compiledAt)}</span><span className="edition-date-arrows"><button type="button" aria-label="Previous edition" title="Previous edition" disabled={!previousDate} onClick={() => showArchive(previousDate)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5 9.5 12l5 7.5"/></svg></button><button type="button" aria-label="Next edition" title="Next edition" disabled={!activeArchive || (!isEditor && !nextDate)} onClick={goNextEdition}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5 14.5 12l-5 7.5"/></svg></button></span></span> {selectedArticles.length > 0 && <span className="edition-notice"><strong>{notice.label}</strong> {notice.detail}{notice.continuation && <><br className="weekday-notice-break"/><span className="weekday-notice-continuation">{notice.continuation}</span></>}{notice.caution && <><br/>{notice.caution}</>}</span>}</>}</span></div><div className={`header-actions ${isEditor ? 'editor-actions' : ''}`}>{publicEditionVisible && siteConfig.showUpdate && updateControls()}<div className="site-utilities">{isEditor && (!activeArchive || isOwner) && <button className="site-utility" type="button" aria-label="Manage site" title="Settings" onClick={() => { setManagerTab(activeArchive || liveArchive ? 'Archive' : 'Scope'); setManaging(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.5 2.1-1.5.6-1.8-1.1-2.7 2.7 1.1 1.8L4 9.6l-2 .4v4l2 .4.6 1.5-1.1 1.8 2.7 2.7 1.8-1.1 1.5.6L10 22h4l.5-2.1 1.5-.6 1.8 1.1 2.7-2.7-1.1-1.8.6-1.5 2-.4v-4l-2-.4-.6-1.5 1.1-1.8-2.7-2.7L16 4.7l-1.5-.6L14 2h-4Z"/><circle cx="12" cy="12" r="3"/></svg></button>}<button className="site-utility" type="button" aria-label={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} title={viewConfig.darkMode ? 'Light mode' : 'Dark mode'} aria-pressed={viewConfig.darkMode} onClick={() => isEditor ? changePersonalAppearance({ darkMode: !viewConfig.darkMode }) : setSiteConfig(current => ({ ...current, darkMode: !current.darkMode }))}><svg viewBox="0 0 24 24" aria-hidden="true">{viewConfig.darkMode ? <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></> : <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" fill="currentColor" stroke="none"/>}</svg></button><button className="site-utility" type="button" aria-label={isEditor ? 'Log out' : 'Log in'} title={isEditor ? 'Log out' : 'Log in'} onClick={async () => { if (isEditor) { await sharedClient.auth.signOut(); if (archiveActiveRef.current) await showArchive(''); publicArchiveRequestRef.current = ''; setEditorUser(null); setManaging(false); setEditingStories(false); } else setLoginOpen(true); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M13 8l4 4-4 4M9 12h8"/></svg></button></div></div>
     <div className="header-feedback" title={toast || (isEditor ? saveStatus : '')}>
       {toast ? <div className={`toast ${toast.startsWith('Not published:') ? 'toast-error' : toast.includes('Publishing for everyone…') ? 'toast-pending' : ''}`} role={toast.startsWith('Not published:') ? 'alert' : 'status'} onClick={() => setToast('')}>{toast} ×</div> : isEditor && saveStatus ? <span className="shared-save-status" role="status">{saveStatus}</span> : null}
     </div>
     <div className="daily-heading">{dailySections.length > 0 && <nav className="daily-section-nav" aria-label="Update sections">{dailySections.map(({ sectionId, section }, index) => <a key={sectionId} className={(activeSectionId || dailySections[0].sectionId) === sectionId ? 'is-active' : ''} href={`#daily-section-${index}`} aria-label={section} title={section} onClick={event => { setActiveSectionId(sectionId); jumpToSection(event, index); }}><span className="section-label-full" aria-hidden="true">{section}</span><span className="section-label-compact" aria-hidden="true">{compactSectionLabels[section] || section}</span></a>)}</nav>}</div>
 </header>
     {sharedError && <div className="shared-warning" role="alert">{sharedError}</div>}
+    {!publicEditionVisible && !sharedError && <div className="shared-warning" role="status">{!archivesLoaded || archiveDates.length ? "Loading latest archived edition…" : "No archived editions are available yet."}</div>}
     {siteConfig.showSources && <button className="sources-edge" type="button" aria-label="Open sources" onMouseEnter={() => setSourceDrawerOpen(true)} onClick={() => setSourceDrawerOpen(true)}/>}
     {sourceDrawerOpen && <button className="source-drawer-scrim" type="button" aria-label="Close sources" onClick={() => setSourceDrawerOpen(false)}/>}
     <div className={`workspace ${siteConfig.showSources ? '' : 'no-sidebar'}`}>
@@ -1130,7 +1164,7 @@ function App() {
       </aside>}
       <main className={`main-panel ${websiteSource ? 'with-website' : ''}`}>
         <div className={`reading-layout ${websiteSource ? 'website-open' : ''}`}>
-        {siteConfig.showUpdate && <section className={`daily-update ${viewConfig.sectionHeadingUppercase ? 'uppercase-headings' : ''} ${headlineOnly && !editingStories ? 'headline-only' : ''}`} aria-labelledby="daily-update-title">
+        {publicEditionVisible && siteConfig.showUpdate && <section className={`daily-update ${viewConfig.sectionHeadingUppercase ? 'uppercase-headings' : ''} ${headlineOnly && !editingStories ? 'headline-only' : ''}`} aria-labelledby="daily-update-title">
           {daily && <div className="daily-scroll" role="region" aria-label="Daily update stories" tabIndex={0}>
             <div className="daily-section-grid" style={{ "--reading-columns": readingColumnCount }}>{Array.from({ length: readingColumnCount }, (_, column) => <div className="daily-section-column" key={column}>{dailySections.map(({ sectionId, section, subsections }, sectionIndex) => sectionColumns[sectionIndex] === column && <div className={`daily-section ${sectionId === 'Lead stories' ? 'lead-section' : ''}`} id={`daily-section-${sectionIndex}`} data-section-id={sectionId} key={sectionId} style={{ order: sectionIndex }}>
               <h3 data-drop-kind="section" data-section-id={sectionId} className={dropTarget === `section:${sectionId}::` ? 'story-drop-target' : ''}>{highlightSearch(section)}</h3>
