@@ -28,6 +28,7 @@ import { reportEndDateLabel, reportNumericDateLabel, reportShortDateLabel } from
 import { parseEditedArticleDate } from './articleDateEdit.js';
 import { reportStoryText } from './reportText.js';
 import { splitOsceMentions } from './osceHighlight.js';
+import { mayApplyRemoteEdition } from './sharedRefresh.js';
 import { duplicateGroups, duplicateGroupHue } from './storyDuplicates.js';
 import { storyOrigin } from './storyOrigin.js';
 import { contributorFromUser, contributorHue, storyAttributionStyle, storySourceLabel } from './storyAttribution.js';
@@ -178,6 +179,8 @@ function App() {
   const closeScrapeDialog = () => { if (importBusy) return; dismissCompletedScrape(); setScrapingOpen(false); };
   useEscapeToClose('scrape-dialog-title', closeScrapeDialog, scrapingOpen && !importBusy && !clearPromptOpen);
   const [editingStories, setEditingStories] = useState(false);
+  const editingStoriesRef = useRef(editingStories);
+  editingStoriesRef.current = editingStories;
   const [headlineOnly, setHeadlineOnly] = useState(() => readStored('dnu-headline-only-v1', false) === true);
   const liveHeadlineOnlyRef = useRef(null);
   const [moveStoryId, setMoveStoryId] = useState('');
@@ -333,9 +336,8 @@ function App() {
       }
     };
     refresh();
-    const timer = setInterval(refresh, 20_000);
-    return () => { cancelled = true; clearInterval(timer); };
-  }, [editorUser]);
+    return () => { cancelled = true; };
+  }, [editorUser?.id]);
 
   useEffect(() => {
     if (!sharedClient) return;
@@ -385,11 +387,16 @@ function App() {
     if (!isEditor || editingStories || !daily || archiveActiveRef.current) return;
     let cancelled = false;
     const refresh = async () => {
-      if (savingRef.current || pendingBodiesRef.current ||
-          JSON.stringify(sharedPayload(daily, siteConfig, excludedStoryIds, compiledAt)) !== savedPayloadRef.current) return;
+      if (!mayApplyRemoteEdition({ editing: editingStoriesRef.current, saving: savingRef.current,
+        pendingBodies: pendingBodiesRef.current,
+        localPayload: JSON.stringify(sharedPayload(daily, siteConfig, excludedStoryIds, compiledAt)),
+        savedPayload: savedPayloadRef.current })) return;
       try {
         const record = await loadSharedEdition();
-        if (cancelled || Number(record.revision) <= sharedRevisionRef.current) return;
+        if (cancelled || !mayApplyRemoteEdition({ editing: editingStoriesRef.current, saving: savingRef.current,
+          pendingBodies: pendingBodiesRef.current,
+          localPayload: JSON.stringify(sharedPayload(daily, siteConfig, excludedStoryIds, compiledAt)),
+          savedPayload: savedPayloadRef.current }) || Number(record.revision) <= sharedRevisionRef.current) return;
         const edition = record.edition?.articles ? record.edition : preparedUpdate;
         const settings = record.settings?.sections ? record.settings : publishedSiteConfig;
         const excluded = new Set(Array.isArray(record.excluded_story_ids) ? record.excluded_story_ids : []);
@@ -950,6 +957,7 @@ function App() {
   const toggleStoryEditing = () => {
     if (!editingStories) {
       rememberReadingPosition();
+      editingStoriesRef.current = true;
       setEditingStories(true);
       return;
     }
