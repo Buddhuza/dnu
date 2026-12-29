@@ -70,6 +70,23 @@ test('unambiguous public figures and RS Government give headline placement clues
   assert.deepEqual(result.articles.map(article => [article.sectionId, article.subsection]), cases.map(([, section, subsection]) => [section, subsection]));
 });
 
+test('known source country is the final fallback when the story has no place clue', () => {
+  const sources = [{ id: 'source-trend', domain: 'trend.az', name: 'Trend', country: 'Azerbaijan' }];
+  const result = adaptSelectedArticles([item('Government approves security coordination plan', {
+    source: 'Trend', sourceDomain: 'trend.az', link: 'https://trend.az/plan'
+  })], new Set(), sources);
+  assert.equal(result.rejected.length, 0);
+  assert.deepEqual([result.articles[0].sectionId, result.articles[0].subsection], ['South Caucasus', 'Azerbaijan']);
+});
+
+test('headline country outranks the publisher home country', () => {
+  const sources = [{ id: 'source-local', domain: 'example.ba', name: 'Local News', country: 'Bosnia and Herzegovina' }];
+  const result = adaptSelectedArticles([item('Albania parliament approves new security plan', {
+    source: 'Local News', sourceDomain: 'example.ba', link: 'https://example.ba/albania-plan'
+  })], new Set(), sources);
+  assert.equal(result.articles[0]?.subsection, 'Albania');
+});
+
 test('a routine headline with a named country is placed and .ua publishers are ignored', () => {
   const result = adaptSelectedArticles([
     item('Bulgaria highway pileup kills 12, dozens injured: PM'),

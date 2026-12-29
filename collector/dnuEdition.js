@@ -1,11 +1,11 @@
-import { MISCELLANEOUS_COUNTRIES } from '../src/newsSections.js';
+import { MISCELLANEOUS_COUNTRIES, NEWS_SECTIONS } from '../src/newsSections.js';
 import { articlePlacement } from '../server/importArticle.js';
 import { blockedPlacementReason, directGovernmentPublicationReason, paywalledSourceReason } from '../src/sourcePolicy.js';
 import { excludedHeadlineReason } from '../src/headlinePolicy.js';
 import { displaySourceName } from '../src/sourceNames.js';
 import { stripFeedTeaser } from '../src/feedHeadline.js';
 import { conciseDnuSummary } from '../src/conciseSummary.js';
-import { territoryHeadlinePlacement, ukraineAttackPlacement } from '../src/storyPlacement.js';
+import { sourceHomeCountry, territoryHeadlinePlacement, ukraineAttackPlacement } from '../src/storyPlacement.js';
 import { matchingAddedTopic, matchingEditorialDecision } from '../src/editorialLearning.js';
 import { headlinePlaceFromText } from '../src/weekendPlacement.js';
 import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
@@ -102,6 +102,19 @@ function sourceScopeReason(sourceName, placement, title) {
   return '';
 }
 
+function sourceCountryFallback(source, article) {
+  const stated = String(source?.country || '').trim();
+  const home = stated && stated !== 'International' ? stated : sourceHomeCountry(article);
+  for (const section of NEWS_SECTIONS.slice(1, 5)) {
+    if (section.subsections.includes(home)) return { sectionId: section.id, subsection: home, country: '' };
+  }
+  for (const [subsection, countries] of Object.entries(MISCELLANEOUS_COUNTRIES)) {
+    if (subsection !== 'INTERNATIONAL ORGANISATIONS' && countries.includes(home))
+      return { sectionId: 'Miscellaneous', subsection, country: home };
+  }
+  return null;
+}
+
 export function adaptSelectedArticles(selected, leads, registry, editorialLearning = []) {
   const articles = [], rejected = [];
   for (const item of selected) {
@@ -122,9 +135,9 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
     const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base);
     const proposed = learnedPlacement || principalHeadlinePlacement(title, source?.name || sourceName, summary, item.link) || (usActor.test(title) && /\b(?:Iran|Iranian|impeach|defence|defense|Pentagon|war|sanction|strikes?|Nvidia|FBI|Putin|Russia|Ukraine)\b/i.test(title)
       ? { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' }
-      : articlePlacement({}, title, summary) || headlinePlaceFromText(title) || topicalPlacement);
+      : articlePlacement({}, title, summary) || headlinePlaceFromText(title) || topicalPlacement || sourceCountryFallback(source, base));
     const placement = learnedPlacement || proposed && (proposed.sectionId !== 'Miscellaneous' || MISCELLANEOUS_COUNTRIES[proposed.subsection]?.includes(proposed.country))
-      ? proposed : articlePlacement({}, title, summary);
+      ? proposed : articlePlacement({}, title, summary) || sourceCountryFallback(source, base);
     const malformed = routineOrMalformed.test(title) || title.length > 180 || title.split(/\s+/).length < 4
       || /^(?:LIVE|WATCH|Podcast)\b/i.test(title)
       || /\|\s*(?:First Thing|Podcast)\s*$/i.test(title)
