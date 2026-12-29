@@ -88,6 +88,7 @@ Use the latest direct instruction from the editor when it changes a rule. Record
 
 - Confirm the requested coverage window and the article-page date for every selected automatic story. Confirm the original link, agency, English text or a faithful English translation, relevance, placement, source restrictions, headline and one-sentence summary.
 - Compare stories by event to remove duplication, review lead order and importance, enforce the country cap, and check source diversity. Keep a per-source audit that explains omissions without equating “not selected” to “unreachable”.
+- Compare newly scraped and manually added stories with the locked previous DNU editions, using an identical original URL or a strong match on the same reported development. Put a scraped repeat in the latest scrape's Rejected list with the reason “Duplicate. Reported on DATE”, including a last-minute check when the editor publishes a scrape. In Add article, show the earlier edition date and a link to the earlier article; require an explicit “Add anyway” override to include it. Do not silently reject a later, distinct development on the same topic.
 
 ## Website, editing and exports
 
