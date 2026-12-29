@@ -78,7 +78,7 @@ test('headline-only Word download omits summaries but keeps agencies and links',
   });
   const zip = await JSZip.loadAsync(output);
   const document = await zip.file('word/document.xml').async('string');
-  assert.match(document, /<w:color w:val="0070C0"\/><\/w:rPr><w:t xml:space="preserve">OSCE<\/w:t>/);
+  assert.match(document, /<w:color w:val="2C79B5"\/><\/w:rPr><w:t xml:space="preserve">OSCE<\/w:t>/);
   assert.match(document, /<w:t xml:space="preserve"> chair visits Armenia<\/w:t>/);
   assert.doesNotMatch(document, /OSCE chair visits Armenia\./);
   assert.match(document, /15 October 2026/);

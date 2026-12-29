@@ -893,8 +893,8 @@
 .app-shell:not([data-mode="dark"]) .daily-section h3{color:#0a477b;border-bottom:2px solid #0a477b}
 .app-shell:not([data-mode="dark"]) .daily-section h4:not(.plain-topic),
 .app-shell:not([data-mode="dark"]) .daily-country{background:linear-gradient(90deg,#d9f0fd,#c3e6fa);color:#0a477b;border-radius:5px}
-.daily-story .story-osce{color:var(--country-highlight-text)}
-.app-shell:not([data-mode="dark"]) .daily-story .story-osce{color:#0a477b}
+.daily-story .story-osce{color:#2c79b5}
+.app-shell[data-mode="dark"] .daily-story .story-osce{color:#8dc7ed}
 .app-shell:not([data-mode="dark"]) .daily-story{border-bottom-color:#cfdfeb}
 @media(max-width:700px){
   .app-shell .daily-section-nav{gap:3px}

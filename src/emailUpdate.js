@@ -8,7 +8,7 @@ import { splitOsceMentions } from './osceHighlight.js';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const storyHtml = value => splitOsceMentions(value).map((part, index) => index % 2
-  ? `<span style="color:#0070c0">${escapeHtml(part)}</span>`
+  ? `<span style="color:#2c79b5">${escapeHtml(part)}</span>`
   : escapeHtml(part)).join('');
 
 const contactLine = 'OSCE Secretariat, Wallnerstrasse 6, 1010 Vienna, Austria. Email: SitCen-at@osce.org. Phone: +43 1 514 36 6777';

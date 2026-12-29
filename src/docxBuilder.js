@@ -10,7 +10,7 @@ import { splitOsceMentions } from './osceHighlight.js';
 const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[char]);
 const textRun = (value, properties = '') => `<w:r><w:rPr>${properties}</w:rPr><w:t xml:space="preserve">${escapeXml(value)}</w:t></w:r>`;
 const calibri = '<w:rFonts w:eastAsia="Calibri" w:cs="Calibri"/>';
-const storyRuns = (value, properties) => splitOsceMentions(value).map((part, index) => part ? textRun(part, `${properties}${index % 2 ? '<w:color w:val="0070C0"/>' : ''}`) : '').join('');
+const storyRuns = (value, properties) => splitOsceMentions(value).map((part, index) => part ? textRun(part, `${properties}${index % 2 ? '<w:color w:val="2C79B5"/>' : ''}`) : '').join('');
 
 function sectionParagraph(value, lead = false) {
   return `${lead ? '' : blankParagraph()}<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:spacing w:after="80"/><w:rPr><w:b/><w:bCs/><w:color w:val="00437B"/></w:rPr></w:pPr>${textRun(value.toUpperCase(), `${calibri}<w:b/><w:bCs/><w:color w:val="00437B"/>`)}</w:p>`;

@@ -62,8 +62,8 @@ test('regional country highlights have tight Outlook table rows and the same spa
   assert.doesNotMatch(html, /<h3 style="[^\"]*background-color:/);
 });
 
-test('email colors OSCE in headlines and summaries with the country heading blue', () => {
+test('email colors OSCE in headlines and summaries with the softer link blue', () => {
   const html = emailUpdateHtml({ ...options, articles: [{ ...article, title: 'OSCE meets leaders', summary: 'The OSCE meeting follows earlier talks.' }] });
-  assert.match(html, /<strong><span style="color:#0070c0">OSCE<\/span> meets leaders\.<\/strong>/);
-  assert.match(html, /The <span style="color:#0070c0">OSCE<\/span> meeting follows earlier talks\./);
+  assert.match(html, /<strong><span style="color:#2c79b5">OSCE<\/span> meets leaders\.<\/strong>/);
+  assert.match(html, /The <span style="color:#2c79b5">OSCE<\/span> meeting follows earlier talks\./);
 });
