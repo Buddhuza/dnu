@@ -77,6 +77,7 @@ Use the latest direct instruction from the editor when it changes a rule. Record
 
 ### 5. Story text
 
+- Render every standalone “OSCE” mention in a story headline or summary in the same blue as country headings, on the website and in formatted Word and email editions. Keep the underlying text unchanged.
 - Preserve the article’s exact factual headline in content while rendering only all-caps headlines in sentence case. Keep abbreviations, proper names and official acronyms capitalised. Do not append a second agency name accidentally embedded in a headline.
 - Remove a leading publisher label “EXCLUSIVE:” from DNU headlines in web, Word and email versions. Keep the unaltered publisher headline for the database export.
 - In summary mode, follow a headline with a period only when a summary follows. If the article has no summary, remove a trailing headline period. When present, use one short factual sentence that adds a concrete important detail from the article, from the first substantive paragraph, especially its opening sentences, without repeating the headline. Finish with the agency name in parentheses linked to the original article. Avoid long, general summaries.
