@@ -58,6 +58,18 @@ test('a country explicitly named in the headline is placed instead of rejected f
     ['Miscellaneous', 'NORTH EAST ASIA', 'China']);
 });
 
+test('unambiguous public figures and RS Government give headline placement clues', () => {
+  const cases = [
+    ['Attack on Pashinyan’s wife was planned for months, Anna Hakobyan says', 'South Caucasus', 'Armenia'],
+    ['Parents of servicemen demand Tokayev reclassify criminal case', 'Central Asia', 'Kazakhstan'],
+    ['President Ilham Aliyev outlines new security policy', 'South Caucasus', 'Azerbaijan'],
+    ['RS Government approves new security coordination plan', 'South Eastern Europe', 'Bosnia and Herzegovina']
+  ];
+  const result = adaptSelectedArticles(cases.map(([title]) => item(title)), new Set(), registry);
+  assert.deepEqual(result.rejected, []);
+  assert.deepEqual(result.articles.map(article => [article.sectionId, article.subsection]), cases.map(([, section, subsection]) => [section, subsection]));
+});
+
 test('a routine headline with a named country is placed and .ua publishers are ignored', () => {
   const result = adaptSelectedArticles([
     item('Bulgaria highway pileup kills 12, dozens injured: PM'),

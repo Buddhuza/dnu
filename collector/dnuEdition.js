@@ -71,6 +71,14 @@ function principalHeadlinePlacement(title, sourceName, summary = '', url = '') {
     return { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' };
   if (/^(?:Dutch|Netherlands)\b/i.test(title) || /^Asylum minister\b/i.test(title) && /^NL Times$/i.test(sourceName))
     return { sectionId: 'Miscellaneous', subsection: 'WESTERN / CENTRAL EUROPE', country: 'Netherlands' };
+  if (/\b(?:Pashinyan|Anna Hakobyan)\b/i.test(title))
+    return { sectionId: 'South Caucasus', subsection: 'Armenia', country: '' };
+  if (/\bTokayev\b/i.test(title))
+    return { sectionId: 'Central Asia', subsection: 'Kazakhstan', country: '' };
+  if (/\b(?:Ilham Aliyev|President Aliyev)\b/i.test(title))
+    return { sectionId: 'South Caucasus', subsection: 'Azerbaijan', country: '' };
+  if (/^RS Government\b/i.test(title))
+    return { sectionId: 'South Eastern Europe', subsection: 'Bosnia and Herzegovina', country: '' };
   return null;
 }
 
@@ -131,7 +139,7 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
     const reason = learned?.action === 'reject' ? `Editor rejected this or a closely matching story${learned.reason ? `: ${learned.reason}` : ''}`
       : hardReason || (learnedPlacement ? '' : foreignEventOutsideBrief ? 'Foreign event outside the DNU brief; publisher country does not determine placement' : headlineReason
       || (malformed && !headlinePlaceFromText(title) && !territoryHeadlinePlacement(title) ? 'Routine, incomplete or malformed headline outside the DNU brief' : '')
-      || (!placement ? 'No DNU heading could be identified' : ''));
+      || (!placement ? 'No country, city or identifiable actor in the headline for DNU placement' : ''));
     if (reason) { rejected.push({ ...base, reason, editorDecision: learned?.action === 'reject' ? 'deleted' : '', summary: conciseDnuSummary(item.publicSummary || '', title), publishedAt: item.published,
       body: String(item.articleBody || '').trim() }); continue; }
     const lead = leads.has(item.id);
