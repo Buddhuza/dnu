@@ -4,8 +4,12 @@ import { disclaimerFirst, disclaimerSecond } from './disclaimer.js';
 import { displaySourceName } from './sourceNames.js';
 import { reportHeadingLabel } from './reportLabels.js';
 import { editionNotice } from './editionNotice.js';
+import { splitOsceMentions } from './osceHighlight.js';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+const storyHtml = value => splitOsceMentions(value).map((part, index) => index % 2
+  ? `<span style="color:#0070c0">${escapeHtml(part)}</span>`
+  : escapeHtml(part)).join('');
 
 const contactLine = 'OSCE Secretariat, Wallnerstrasse 6, 1010 Vienna, Austria. Email: SitCen-at@osce.org. Phone: +43 1 514 36 6777';
 const blankParagraph = () => '<p style="font-size:12pt;line-height:1;margin:0 0 4pt">&nbsp;</p>';
@@ -47,8 +51,8 @@ export function emailUpdateHtml({ title = 'DAILY NEWS UPDATE', compiledAt, artic
       paragraphs.push(highlightedHeading(country, 12));
     }
     const { headline, summary } = reportStoryText(article, headlineOnly);
-    const detail = !headlineOnly && summary ? ` ${escapeHtml(summary)}` : '';
-    paragraphs.push(`<p style="font-size:12pt;line-height:1;margin:0 0 4pt"><strong>${escapeHtml(headline)}</strong>${detail} (<a style="color:#0563c1;text-decoration:underline" href="${escapeHtml(article.url)}">${escapeHtml(displaySourceName(article.sourceName, article))}</a>)</p>`);
+    const detail = !headlineOnly && summary ? ` ${storyHtml(summary)}` : '';
+    paragraphs.push(`<p style="font-size:12pt;line-height:1;margin:0 0 4pt"><strong>${storyHtml(headline)}</strong>${detail} (<a style="color:#0563c1;text-decoration:underline" href="${escapeHtml(article.url)}">${escapeHtml(displaySourceName(article.sourceName, article))}</a>)</p>`);
   }
   paragraphs.push(`${blankParagraph()}<div style="font-size:9pt;line-height:1"><p style="font-size:9pt;line-height:1;border-bottom:1px solid #808080;margin:0 0 4pt;padding:0 0 1pt"><strong>${escapeHtml(contactLine)}</strong></p><p style="margin:0 0 4pt">Disclaimer: ${escapeHtml(disclaimerFirst)}</p><p style="margin:0 0 4pt">${escapeHtml(disclaimerSecond)}</p></div></div>`);
   return paragraphs.join('');
