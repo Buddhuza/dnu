@@ -41,3 +41,11 @@ test('archive duplicates found when a scrape is published appear in the current 
   assert.deepEqual(pendingRejectedStories(draft, dismissed), []);
   assert.deepEqual(pendingRejectedStories({ ...draft, checkedAt: '2026-12-30T07:00:00Z' }, config), []);
 });
+
+test('unresolved JAMnews Google tag links stay out of an older rejected draft', () => {
+  const draft = { checkedAt: '2026-12-29T18:05:36Z', editorialRejections: [
+    { id: 'tag', title: 'Russia Georgia talks 2026', sourceName: 'JAMnews', url: 'https://news.google.com/rss/articles/CBMi?oc=5' },
+    { id: 'article', title: 'Georgia agrees to OSCE proposal', sourceName: 'JAMnews', url: 'https://jam-news.net/georgia-agrees-to-osce-leadership-rotation/' }
+  ] };
+  assert.deepEqual(pendingRejectedStories(draft, defaultSiteConfig()).map(item => item.id), ['article']);
+});

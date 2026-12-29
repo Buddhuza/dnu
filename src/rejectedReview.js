@@ -1,5 +1,6 @@
 import { canonicalArticleUrl } from './siteConfig.js';
 import { isTemporarilyIgnoredSource } from './temporarySourceFilter.js';
+import { isUnresolvedJamNewsLink } from './jamNewsLinks.js';
 
 export function pendingRejectedStories(draft, config, publishedArticles = []) {
   const deleted = new Set(config.rejectedReview?.checkedAt === draft?.checkedAt ? config.rejectedReview.deletedIds : []);
@@ -8,7 +9,7 @@ export function pendingRejectedStories(draft, config, publishedArticles = []) {
   const seen = new Set();
   return [...(draft?.editorialRejections || []), ...supplemental].filter(item => {
     const url = canonicalArticleUrl(item?.url);
-    if (!item?.id || !item?.title || isTemporarilyIgnoredSource(item) || item.editorDecision === 'deleted' || deleted.has(item.id)
+    if (!item?.id || !item?.title || isTemporarilyIgnoredSource(item) || isUnresolvedJamNewsLink(item) || item.editorDecision === 'deleted' || deleted.has(item.id)
       || publishedUrls.has(url) || seen.has(url)) return false;
     seen.add(url);
     return true;

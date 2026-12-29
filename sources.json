@@ -1340,8 +1340,8 @@
     "legacySourceIds": [
       "source-66"
     ],
-    "feedUrls": [],
-    "listingUrl": "https://jam-news.net/"
+    "feedUrls": ["https://jam-news.net/category/news/feed/"],
+    "listingUrl": "https://jam-news.net/category/news/"
   },
   {
     "id": "source-65",

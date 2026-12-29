@@ -21,6 +21,7 @@ import { newSourceListingCandidates, shortlistNewSourcePages } from './newSource
 import { findFreeReprint } from './freeReprints.js';
 import { publicArticleUrl } from '../server/importArticle.js';
 import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
+import { isUnresolvedJamNewsLink } from '../src/jamNewsLinks.js';
 
 const root = new URL('../', import.meta.url);
 ensureCollectionData();
@@ -59,7 +60,7 @@ for(const source of registry){
   for(const url of source.feedUrls || []) route(source,url,'rss');
   route(source,source.listingUrl,'html');
   route(source,source.url,'html');
-  route(source,'https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+encodeURIComponent('site:'+source.domain+' when:'+hours+'h'),'rss',true);
+  if (source.domain !== 'jam-news.net') route(source,'https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+encodeURIComponent('site:'+source.domain+' when:'+hours+'h'),'rss',true);
 }
 // The current live-blog URL changes each day; discover it from publisher listings.
 for (const [domain, url] of [['cbsnews.com', 'https://www.cbsnews.com/'], ['aljazeera.com', 'https://www.aljazeera.com/'], ['bbc.com', 'https://www.bbc.com/'], ['theguardian.com', 'https://www.theguardian.com/']]) {
@@ -272,7 +273,7 @@ if (!filter || filter === 'news.sky.com') {
   }
 }
 const collectionKey = item => isBbcLiveBlog(item.link) ? item.link.replace(/#post$/i, '') : item.link;
-const articleCandidates = candidates.filter(item => !isLiveBlogParentCandidate(item) && !isTemporarilyIgnoredSource(item));
+const articleCandidates = candidates.filter(item => !isLiveBlogParentCandidate(item) && !isTemporarilyIgnoredSource(item) && !isUnresolvedJamNewsLink(item));
 const byLink = new Map(articleCandidates.sort((a,b)=>a.id.localeCompare(b.id)).map(item => [collectionKey(item), item]));
 for (const item of articleCandidates) if (item.fromLiveBlog && item.articleBody) byLink.set(collectionKey(item), item);
 const distinct = [...byLink.values()];

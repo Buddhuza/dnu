@@ -9,6 +9,7 @@ import { sourceHomeCountry, territoryHeadlinePlacement, ukraineAttackPlacement }
 import { matchingAddedTopic, matchingEditorialDecision } from '../src/editorialLearning.js';
 import { headlinePlaceFromText } from '../src/weekendPlacement.js';
 import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
+import { isUnresolvedJamNewsLink } from '../src/jamNewsLinks.js';
 
 const routineOrMalformed = /\b(?:bus.truck collision|bus crash|passenger train collision|road accident|highway pileup|motorway pileup|sudden cardiac arrest|child support|film[s]? produced|gas prices|f.gas emissions|Conservation Fund buys|buried today|heart attack in prison|transportation expenses reimbursement|died in (?:a |the )?crash|exhibition on political prisoners|currency dealer|transport, communications sector grows|natural gas production plan|Iran war oil shock drives dip in global emissions|letter of condolence|prime minister.s questions session scheduled|anniversary of the anti.communist revolution|conference on ensuring children.s access to justice|healthcare, tariffs|on priorities of new|on life after release|pay tribute)\b/i;
 const headlineArtefact = /^(?:\W*\d{1,2}:\d{2}\s+\d{1,2}[./]\d{1,2}[./]20\d{2}\s+|\W*\d+\s+(?:hours?|days?)\s+ago\s+)/i;
@@ -118,7 +119,7 @@ function sourceCountryFallback(source, article) {
 export function adaptSelectedArticles(selected, leads, registry, editorialLearning = []) {
   const articles = [], rejected = [];
   for (const item of selected) {
-    if (isTemporarilyIgnoredSource(item)) continue;
+    if (isTemporarilyIgnoredSource(item) || isUnresolvedJamNewsLink(item)) continue;
     const source = registry.find(entry => entry.domain === item.sourceDomain);
     const creditedWire = /^(?:AP|AFP|Reuters|dpa)$/.test(String(item.wire || '')) ? item.wire : '';
     const sourceName = displaySourceName(creditedWire || source?.name || item.source || item.sourceDomain, { ...item, sourceId: source?.id, url: item.link });
