@@ -1097,6 +1097,9 @@
 .edition-calendar-grid button:hover, .edition-calendar-grid button.selected { background: #07508c; color: #fff; }
 .edition-calendar-grid button:disabled { background: transparent; color: #8c9fb0; cursor: default; }
 .edition-calendar-close { display: block; margin: 10px 0 0 auto; padding: 4px 8px; }
+@media(max-width:700px){
+  .edition-calendar{position:fixed;top:50dvh;left:50vw;right:auto;transform:translate(-50%,-50%);width:min(262px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto}
+}
 .archive-clear-dialog { max-width: 480px; }
 
 /* Keep edition navigation on the date's baseline at every width. */
