@@ -1305,3 +1305,14 @@
   }
   .app-shell .header-actions .edition-calendar-anchor{flex:0 0 var(--compact-action-size);width:var(--compact-action-size)}
 }
+
+@media(max-width:700px){
+  .app-shell .delete-reason-popover,
+  .app-shell .story-edit-tools .delete-reason-popover,
+  .app-shell .import-placement-item>.delete-reason-control .delete-reason-popover,
+  .app-shell .rejected-review-card>.delete-reason-control .delete-reason-popover{
+    position:fixed;z-index:2000;top:50dvh;left:50vw;right:auto;
+    transform:translate(-50%,-50%);max-width:calc(100vw - 24px);
+    max-height:calc(100dvh - 24px);overflow-y:auto;
+  }
+}
