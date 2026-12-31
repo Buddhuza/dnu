@@ -18,8 +18,10 @@ import { extractFrance24LiveBlogEntries, isFrance24LiveBlog } from './france24Li
 import { extractIndependentLiveBlogEntries, independentLiveBlogPageUrls, isIndependentLiveBlog } from './independentLiveBlog.js';
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
-import { findFreeReprint } from './freeReprints.js';
-import { publicArticleUrl } from '../server/importArticle.js';
+import { findAccessibleAlternative, findFreeReprint } from './freeReprints.js';
+import { articlePlacement, publicArticleUrl } from '../server/importArticle.js';
+import { blockedPlacementReason, directGovernmentPublicationReason, paywalledSourceReason } from '../src/sourcePolicy.js';
+import { excludedHeadlineReason } from '../src/headlinePolicy.js';
 import { isTemporarilyIgnoredSource } from '../src/temporarySourceFilter.js';
 import { isUnresolvedJamNewsLink } from '../src/jamNewsLinks.js';
 
@@ -309,7 +311,35 @@ await parallel(bodyTargets,async item=>{
     const reprint = await findFreeReprint(item, { request, extractPage: extractPage_, trustedPublisher });
     if (reprint) { item.link = reprint.link; item.articleBody = reprint.page.text; item.paywalled = false; item.wire = reprint.wire; item.published = reprint.page.published; item.pageVerified = true; item.reprintUrl = reprint.link; }
   }
-  bodyOutcomes.push({id:item.id,status:item.reprintUrl?'verified_reprint':item.paywalled?'paywall':item.articleBody?'extracted':fetchError?'failed':'unavailable',reprintUrl:item.reprintUrl,reason:!item.articleBody?fetchError?.message:undefined});
+  if (item.paywalled && !item.reprintUrl) {
+    const alternative = await findAccessibleAlternative(item, { request, extractPage: extractPage_, trustedPublisher, registry, editionWindow: window,
+      eligible: ({ link, page, source }) => {
+        const candidate = { url: link, title: page.title, sourceId: source.id, sourceName: source.name, sourceDomain: source.domain };
+        const placement = articlePlacement({}, page.title, page.text);
+        return placement && !isTemporarilyIgnoredSource(candidate) && !directGovernmentPublicationReason(candidate)
+          && !paywalledSourceReason(candidate) && !excludedHeadlineReason(page.title, page.text, link)
+          && !blockedPlacementReason(candidate, placement);
+      } });
+    if (alternative) {
+      item.originalLink = item.link;
+      item.id = alternative.link;
+      item.link = alternative.link;
+      item.headline = alternative.page.title;
+      item.description = '';
+      item.summary = '';
+      item.source = alternative.source.name;
+      item.sourceDomain = alternative.source.domain;
+      item.sourceCountry = alternative.source.country;
+      item.sourceVerified = true;
+      item.articleBody = alternative.page.text;
+      item.paywalled = false;
+      item.wire = alternative.page.wire || '';
+      item.published = alternative.page.published;
+      item.pageVerified = true;
+      item.alternativeUrl = alternative.link;
+    }
+  }
+  bodyOutcomes.push({id:item.id,status:item.alternativeUrl?'verified_alternative':item.reprintUrl?'verified_reprint':item.paywalled?'paywall':item.articleBody?'extracted':fetchError?'failed':'unavailable',reprintUrl:item.reprintUrl,alternativeUrl:item.alternativeUrl,reason:!item.articleBody?fetchError?.message:undefined});
   bodiesDone++;
   if(bodiesDone%5===0||bodiesDone===bodyTargets.length) progress('running','bodies','Checking full text for selected stories…',bodiesDone,bodyTargets.length,{selected:selected.length});
 });
