@@ -122,9 +122,9 @@ export function blockedPlacementReason(article, place = article) {
   const targetRegion = placementRegion(place);
   const sourceName = String(article.sourceName || '').trim();
   if (sourceName === 'Trend' && targetRegion !== 'Central Asia' && place.subsection !== 'Azerbaijan') return 'Trend restricted to Azerbaijan and Central Asia';
-  if (isUkrainePlacement(place) && isUkrainianOutlet(article)) return 'Ukraine coverage requires an international, Western or other Eastern European news source';
+  if (isUkrainePlacement(place) && isUkrainianOutlet(article)) return 'Ukraine coverage requires an international or Western news source';
+  if (isUkrainePlacement(place) && !westernOrInternationalOutlet(article)) return 'Ukraine coverage requires an international or Western news source';
   if (sourceRegion && sourceRegion !== targetRegion && !westernOrInternationalOutlet(article) && !(sourceName === 'Trend' && (targetRegion === 'Central Asia' || place.subsection === 'Azerbaijan'))) return 'Regional source outside its coverage region';
-  if (isUkrainePlacement(place) && !westernOrInternationalOutlet(article) && sourceRegion !== 'Eastern Europe') return 'Ukraine coverage requires an international, Western or Eastern European news source';
   const section = place.sectionId || place.section;
   if (isRussianOutlet(article) && (section !== 'Miscellaneous' || place.subsection !== 'RUSSIA / EURASIA' || place.country !== 'Russia')) return 'Russian outlet restricted to Russia';
   if ((section === 'Miscellaneous' && place.subsection === 'RUSSIA / EURASIA' && place.country === 'Russia' || section === 'Lead stories' && place.subsection === 'Russia') && !isRussianOutlet(article) && !westernOrInternationalOutlet(article)) return 'Russia coverage requires an international, Western or Russian news source';

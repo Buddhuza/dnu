@@ -62,8 +62,7 @@ test('Ukraine leads use international outlets and cross-country regional reporti
   for (const sourceName of ['Ukrinform', 'Kyiv Independent']) {
     assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), /international/);
   }
-  for (const sourceName of ['APA', 'Armenpress']) assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), /region/);
-  assert.equal(blockedPlacementReason({ sourceName: 'BelTA', url: 'https://example.com/story' }, ukraine), '');
+  for (const sourceName of ['APA', 'Armenpress', 'BelTA']) assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), /international or Western/);
   assert.equal(blockedPlacementReason({ sourceName: 'Reuters', url: 'https://reuters.com/story' }, ukraine), '');
   assert.equal(blockedPlacementReason({ sourceId: 'source-163', sourceName: 'Stars and Stripes', url: 'https://www.stripes.com/theaters/europe/2026-12-30/russia-ukraine-prisoner-exchange-peace-talks-23906092.html' }, ukraine), '');
   const armenia = { sectionId: 'South Caucasus', subsection: 'Armenia' };
@@ -83,9 +82,9 @@ test('international and Western outlets cover any region; regional outlets cover
   const georgia = { sectionId: 'South Caucasus', subsection: 'Georgia' };
   const moldovan = { sourceId: 'source-32', sourceName: 'IPN.md', url: 'https://ipn.md/story' };
   const georgian = { sourceId: 'source-63', sourceName: 'IPN.ge', url: 'https://ipn.ge/story' };
-  assert.equal(blockedPlacementReason(moldovan, ukraine), '');
+  assert.match(blockedPlacementReason(moldovan, ukraine), /international or Western/);
   assert.equal(blockedPlacementReason(georgian, georgia), '');
-  assert.match(blockedPlacementReason(georgian, ukraine), /outside its coverage region/);
+  assert.match(blockedPlacementReason(georgian, ukraine), /international or Western/);
   assert.equal(blockedPlacementReason({ sourceName: 'RFI', url: 'https://rfi.fr/story' }, ukraine), '');
   assert.equal(blockedPlacementReason({ sourceName: 'Reuters', url: 'https://reuters.com/story' }, georgia), '');
   assert.equal(blockedPlacementReason({ sourceId: 'source-149', sourceName: 'AA', url: 'https://aa.com.tr/story' }, ukraine), '');
