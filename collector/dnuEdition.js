@@ -140,7 +140,8 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
       ? { sectionId: learned.sectionId, subsection: learned.subsection, country: learned.country || '' } : null;
     const foreignEventOutsideBrief = !learnedPlacement && outsideBriefLocation.test(title);
     const headlineReason = excludedHeadlineReason(title, summary, item.link);
-    const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base);
+    const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base)
+      || (item.paywalled && !item.reprintUrl ? 'Paywall, membership' : '');
     const proposed = learnedPlacement || principalHeadlinePlacement(title, source?.name || sourceName, summary, item.link) || (usActor.test(title) && /\b(?:Iran|Iranian|impeach|defence|defense|Pentagon|war|sanction|strikes?|Nvidia|FBI|Putin|Russia|Ukraine)\b/i.test(title)
       ? { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' }
       : articlePlacement({}, title, summary) || headlinePlaceFromText(title) || topicalPlacement || sourceCountryFallback(source, base));

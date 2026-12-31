@@ -399,7 +399,11 @@ function papPublishedTime_(html){var m=String(html).match(/<div\s+class=["']date
  var parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(parsed).map(function(p){return [p.type,p.value];}));
  return Number(parts.year)===year&&Number(parts.month)===month&&Number(parts.day)===day&&Number(parts.hour)===hour&&Number(parts.minute)===minute?parsed.toISOString():'';}
 
-function extractPage_(html,title){var page=extractPage_Prior13_(html,title);if(!page)return null;
+function extractPage_(html,title){
+ var gated=jsonArticleNodes_(html).some(function(node){return String(node.isAccessibleForFree).toLowerCase()==='false'||String(node.hasPart&&node.hasPart.isAccessibleForFree).toLowerCase()==='false';});
+ var page=extractPage_Prior13_(html,title);
+ if(gated)return {...(page||{}),text:'',status:'paywall',paywalled:true};
+ if(!page)return null;
  var canonicalHost=getHost_(page.canonical||metaValue_(html,['og:url']));
  if(canonicalHost==='pap.pl'&&!page.published)page.published=papPublishedTime_(html);
  if(canonicalHost==='middleeasteye.net'&&!page.published){var created=load(html)('.submitted-date .date-created').first().text().trim();var match=created.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\s+(\d{1,2}:\d{2})\s+GMT$/);if(match){var parsed=new Date(match[2]+' '+match[1]+', '+match[3]+' '+match[4]+' GMT');if(!isNaN(parsed.getTime()))page.published=parsed.toISOString();}}

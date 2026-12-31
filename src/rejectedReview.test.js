@@ -14,6 +14,12 @@ test('an older NBC video rejection displays its format reason', () => {
   }), 'Video page rather than a written news article');
 });
 
+test('the older paywalled NBC article displays the corrected access reason', () => {
+  assert.equal(displayRejectedReason('Ukraine coverage requires an international news source', {
+    url: 'https://www.nbcnews.com/world/ukraine/russia-ukraine-ceasefire-violation-accusations-prisoner-exchange-rcna617205'
+  }), 'Paywall, membership');
+});
+
 test('rejected decisions persist for the same draft and reset for a newer scrape', () => {
   const config = defaultSiteConfig();
   const draft = { checkedAt: '2026-11-21T07:00:00Z', editorialRejections: [

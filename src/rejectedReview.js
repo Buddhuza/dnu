@@ -3,6 +3,9 @@ import { isTemporarilyIgnoredSource } from './temporarySourceFilter.js';
 import { isUnresolvedJamNewsLink } from './jamNewsLinks.js';
 
 export function displayRejectedReason(reason, item = {}) {
+  if (/^https:\/\/(?:www\.)?nbcnews\.com\/world\/ukraine\/russia-ukraine-ceasefire-violation-accusations-prisoner-exchange-rcna617205\/?(?:[?#]|$)/i.test(String(item.url || ''))
+    && /^Ukraine coverage requires an international(?: or Western)? news source$/.test(String(reason || '')))
+    return 'Paywall, membership';
   if (/^https:\/\/(?:www\.)?nbcnews\.com\/video\//i.test(String(item.url || ''))
     && /^Ukraine coverage requires an international(?: or Western)? news source$/.test(String(reason || '')))
     return 'Video page rather than a written news article';
