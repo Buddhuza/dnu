@@ -59,6 +59,19 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
     setDrafts(current => current.map(draft => draft.id === id ? { ...draft, ...change } : draft));
   }
 
+  function changeArticleUrl(nextUrl) {
+    setDrafts(current => current.filter(draft => draft.added || draft.url === nextUrl.trim()));
+    setManual(current => {
+      if (current.url === nextUrl) return current;
+      const previousUrl = publicArticleUrl(current.url.trim());
+      return previousUrl && previousUrl.href !== nextUrl.trim()
+        ? { ...emptyManual, url: nextUrl }
+        : { ...current, url: nextUrl };
+    });
+    setManualError('');
+    setUrlNotice('');
+  }
+
   async function addDraft(draft) {
     const archivedDuplicate = findArchivedDuplicate(draft, archivedStories);
     if (archiveCheck !== 'ready' || (archivedDuplicate && !draft.overrideArchiveDuplicate)) return;
@@ -139,7 +152,7 @@ export default function AddArticlesDialog({ sections, sources = [], customCountr
       {archiveCheck === 'error' && <p className="add-manual-error" role="alert">Previous editions could not be checked. Close and reopen Add article to retry.</p>}
       <form onSubmit={addManual}>
         <label htmlFor="add-link">Article URL</label>
-        <div className="add-url-tools"><input id="add-link" type="url" value={manual.url} onChange={event => { setManual(current => ({ ...current, url: event.target.value })); setUrlNotice(''); }} onPaste={event => { const pasted = event.clipboardData.getData('text').trim(); if (urlBusy || !publicArticleUrl(pasted)) return; event.preventDefault(); setManual(current => ({ ...current, url: pasted })); void useArticleUrl(pasted); }} placeholder="https://example.com/article" autoFocus/><button type="button" onClick={() => useArticleUrl()} disabled={urlBusy || !manual.url.trim()}>{urlBusy ? 'Reading page…' : 'Use URL'}</button></div>
+        <div className="add-url-tools"><input id="add-link" type="url" value={manual.url} onChange={event => changeArticleUrl(event.target.value)} onPaste={event => { const pasted = event.clipboardData.getData('text').trim(); if (urlBusy || !publicArticleUrl(pasted)) return; event.preventDefault(); changeArticleUrl(pasted); void useArticleUrl(pasted); }} placeholder="https://example.com/article" autoFocus/><button type="button" onClick={() => useArticleUrl()} disabled={urlBusy || !manual.url.trim()}>{urlBusy ? 'Reading page…' : 'Use URL'}</button></div>
         {urlNotice && <p className="add-url-notice" role="status">{urlNotice}</p>}
         <label htmlFor="add-headline">Headline</label><input id="add-headline" value={manual.title} maxLength="400" onChange={event => setManual(current => ({ ...current, title: event.target.value }))}/>
         <label htmlFor="add-summary">Text</label><textarea id="add-summary" rows="4" value={manual.summary} onChange={event => setManual(current => ({ ...current, summary: event.target.value }))}/>
