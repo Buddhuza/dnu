@@ -91,6 +91,7 @@ Use the latest direct instruction from the editor when it changes a rule. Record
 - Compare stories by event to remove duplication, review lead order and importance, enforce the country cap, and check source diversity. Keep a per-source audit that explains omissions without equating “not selected” to “unreachable”.
 - Collect JAMnews from its direct English news feed and category page, using article URLs on jam-news.net. Do not select or show unresolved JAMnews Google News RSS discovery links in Rejected; some lead to topic tags rather than individual reports, including “Russia Georgia talks” pages. Hide such links in already completed drafts as well.
 - Compare newly scraped and manually added stories with the locked previous DNU editions, using an identical original URL or a strong match on the same reported development. Put a scraped repeat in the latest scrape's Rejected list with the reason “Duplicate. Reported on DATE”, including a last-minute check when the editor publishes a scrape. In Add article, show the earlier edition date and a link to the earlier article; require an explicit “Add anyway” override to include it. Do not silently reject a later, distinct development on the same topic.
+- In Add article, entering a different URL discards any previous article still awaiting placement confirmation and clears its suggested fields. An article already added to the update remains in the update.
 
 ## Website, editing and exports
 
