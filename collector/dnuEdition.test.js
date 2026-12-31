@@ -70,6 +70,18 @@ test('unambiguous public figures and RS Government give headline placement clues
   assert.deepEqual(result.articles.map(article => [article.sectionId, article.subsection]), cases.map(([, section, subsection]) => [section, subsection]));
 });
 
+test('Azerbaijani MFA coverage from APA stays under Azerbaijan despite an OSCE mention', () => {
+  const title = 'Azerbaijani MFA issues statement on OSCE chairmanship in 2028';
+  const selected = [item(title, {
+    source: 'APA', sourceDomain: 'apa.az',
+    link: 'https://en.apa.az/foreign-policy/azerbaijani-mfa-issues-statement-on-osce-chairmanship-in-2028-545555'
+  })];
+  const sources = [{ id: 'source-55', domain: 'apa.az', name: 'APA', country: 'Azerbaijan', group: 'South Caucasus' }];
+  const { articles, rejected } = adaptSelectedArticles(selected, new Set(), sources);
+  assert.equal(rejected.length, 0);
+  assert.deepEqual([articles[0].sectionId, articles[0].subsection], ['South Caucasus', 'Azerbaijan']);
+});
+
 test('known source country is the final fallback when the story has no place clue', () => {
   const sources = [{ id: 'source-trend', domain: 'trend.az', name: 'Trend', country: 'Azerbaijan' }];
   const result = adaptSelectedArticles([item('Government approves security coordination plan', {

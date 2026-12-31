@@ -17,7 +17,7 @@ const countryRules = [
     ['Eastern Europe', ['Belarus', 'Moldova', 'Ukraine']],
     ['South Caucasus', ['Armenia', 'Azerbaijan', 'Georgia']],
     ['Central Asia', ['Kazakhstan', 'Kyrgyzstan', 'Tajikistan', 'Turkmenistan', 'Uzbekistan']]
-  ].flatMap(([section, countries]) => countries.map(country => [section, country, new RegExp(`\\b(?:${country === 'Bosnia and Herzegovina' ? 'Bosnia|Bosnian|Herzegovina' : country === 'North Macedonia' ? 'North Macedonia|Macedonian' : country === 'Ukraine' ? 'Ukraine|Ukrainian|Kyiv' : country === 'Kyrgyzstan' ? 'Kyrgyzstan|Kyrgyz' : country === 'Kazakhstan' ? 'Kazakhstan|Kazakh' : country === 'Belarus' ? 'Belarus|Belarusian|Lukashenk[ao]' : country === 'Turkmenistan' ? 'Turkmenistan|Turkmen|Gurbanguly Berdimuhamedov' : country === 'Georgia' ? 'Georgia|Georgian|Tbilisi' : country})\\b`, 'i')]))
+  ].flatMap(([section, countries]) => countries.map(country => [section, country, new RegExp(`\\b(?:${country === 'Bosnia and Herzegovina' ? 'Bosnia|Bosnian|Herzegovina' : country === 'North Macedonia' ? 'North Macedonia|Macedonian' : country === 'Ukraine' ? 'Ukraine|Ukrainian|Kyiv' : country === 'Kyrgyzstan' ? 'Kyrgyzstan|Kyrgyz' : country === 'Kazakhstan' ? 'Kazakhstan|Kazakh' : country === 'Belarus' ? 'Belarus|Belarusian|Lukashenk[ao]' : country === 'Turkmenistan' ? 'Turkmenistan|Turkmen|Gurbanguly Berdimuhamedov' : country === 'Georgia' ? 'Georgia|Georgian|Tbilisi' : country === 'Azerbaijan' ? 'Azerbaijan|Azerbaijani|Baku|Aliyev' : country})\\b`, 'i')]))
 ];
 const miscellaneous = [
   ['MIDDLE EAST / NORTH AFRICA', 'Bahrain', /\b(?:Bahrain|Bahraini|Manama)\b/i],
