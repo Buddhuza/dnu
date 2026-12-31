@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { MISCELLANEOUS_COUNTRIES, compareCountryLabels } from './newsSections.js';
+import { MISCELLANEOUS_COUNTRIES, compareCountryLabels, subsectionOptionLabel } from './newsSections.js';
 import { blockedPlacementReason } from './sourcePolicy.js';
 import { useEscapeToClose } from './useEscapeToClose.js';
 
@@ -40,7 +40,7 @@ export default function MoveStoryDialog({ story, sections, articles, customCount
       </select></label>
       <label>{miscellaneous ? 'Subsection' : sectionId === 'Lead stories' ? 'Heading' : 'Country'}<select value={subsectionChoice} onChange={event => { setSubsectionChoice(event.target.value); setCountryChoice(''); setNewCountry(''); }}>
         <option value="">Choose a destination</option>
-        {(section?.subsections || []).map(label => <option key={label} value={label}>{label}</option>)}
+        {(section?.subsections || []).map(label => <option key={label} value={label}>{subsectionOptionLabel(label)}</option>)}
         <option value={NEW}>{miscellaneous ? 'Create subsection…' : 'Create country or heading…'}</option>
       </select></label>
       {subsectionChoice === NEW && <label>New {miscellaneous ? 'subsection' : 'country or heading'}<input value={newSubsection} onChange={event => setNewSubsection(event.target.value)} maxLength={100} placeholder="Enter a name"/></label>}

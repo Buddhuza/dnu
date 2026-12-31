@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { convertSpreadsheetRows, listSpreadsheetSheets, readSpreadsheet, readSpreadsheetGrid } from './spreadsheetImport.js';
 import { DEFAULT_GOOGLE_SHEET_URL, readGoogleSheetEdition } from './googleSheetClient.js';
-import { MISCELLANEOUS_COUNTRIES } from './newsSections.js';
+import { MISCELLANEOUS_COUNTRIES, subsectionOptionLabel } from './newsSections.js';
 import DeleteReasonPicker from './DeleteReasonPicker.jsx';
 
 const NEW = '__create_new__';
@@ -48,7 +48,7 @@ function PlacementChooser({ item, sections, customCountries, editorialLearning, 
           const value = event.target.value;
           setDirect(value === DIRECT); setCreateSubsection(value === NEW); setSubsection(value === NEW || value === DIRECT ? '' : value);
           setCountry(DIRECT_SUBSECTION); setNewCountry(''); setCreateCountry(false);
-        }}><option value="">{chosenSection ? 'Choose heading' : 'Choose section first'}</option><option value={DIRECT}>Directly under section</option>{(section?.subsections || []).map(value => <option key={value} value={value}>{value}</option>)}<option value={NEW}>Create heading…</option></select></label>
+        }}><option value="">{chosenSection ? 'Choose heading' : 'Choose section first'}</option><option value={DIRECT}>Directly under section</option>{(section?.subsections || []).map(value => <option key={value} value={value}>{subsectionOptionLabel(value)}</option>)}<option value={NEW}>Create heading…</option></select></label>
         <label>{chosenSubsection === 'INTERNATIONAL ORGANISATIONS' ? 'Organisation' : 'Country'}<select value={showCountry ? createCountry ? NEW : country : ''} disabled={!showCountry} onChange={event => { setCreateCountry(event.target.value === NEW); setCountry(event.target.value === NEW ? '' : event.target.value); }}><option value="">{chosenSection && chosenSection !== 'Miscellaneous' ? 'Not used for this section' : 'Choose subsection first'}</option><option value={DIRECT_SUBSECTION}>Directly under subsection</option>{countryOptions.map(value => <option key={value} value={value}>{value}</option>)}<option value={NEW}>Create country or organisation…</option></select></label>
       </div>
       {(createSection || createSubsection) && <div className="import-placement-extra">

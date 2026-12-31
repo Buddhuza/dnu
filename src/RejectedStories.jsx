@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchGithubDraft } from './githubCollection.js';
-import { MISCELLANEOUS_COUNTRIES } from './newsSections.js';
+import { MISCELLANEOUS_COUNTRIES, subsectionOptionLabel } from './newsSections.js';
 import { dismissRejectedStory, pendingRejectedStories } from './rejectedReview.js';
 import { viennaWallTimeToIso } from './viennaTime.js';
 import { recordEditorialRejection } from './editorialLearning.js';
@@ -56,7 +56,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
         <div className="cms-fields rejected-review-fields">
           <div className="rejected-review-selects">
             <label>Section<select value={placement.sectionId} onChange={event => updatePlacement(item.id, { sectionId: event.target.value, subsection: '', country: '' })}>{config.sections.filter(entry => entry.id !== 'Lead stories').map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></label>
-            <label>Subsection / country<select value={placement.subsection} onChange={event => updatePlacement(item.id, { subsection: event.target.value, country: '' })}><option value="">Choose subsection or country</option><option value={DIRECTLY_UNDER_SECTION}>Directly under section</option>{(section?.subsections || []).map(name => <option key={name} value={name}>{name}</option>)}</select></label>
+            <label>Subsection / country<select value={placement.subsection} onChange={event => updatePlacement(item.id, { subsection: event.target.value, country: '' })}><option value="">Choose subsection or country</option><option value={DIRECTLY_UNDER_SECTION}>Directly under section</option>{(section?.subsections || []).map(name => <option key={name} value={name}>{subsectionOptionLabel(name)}</option>)}</select></label>
             <label>Country / organisation<select value={placement.country} onChange={event => updatePlacement(item.id, { country: event.target.value })} disabled={section?.id !== 'Miscellaneous' || !placement.subsection || placement.subsection === DIRECTLY_UNDER_SECTION}><option value="">Directly under subsection</option>{countries.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
           </div>
           <div className="rejected-review-details"><label>Publication date and time<input type="datetime-local" value={placement.publishedAt || (Number.isFinite(Date.parse(item.publishedAt)) ? new Date(item.publishedAt).toLocaleString('sv-SE', { timeZone: 'Europe/Vienna' }).replace(' ', 'T').slice(0, 16) : '')} onChange={event => updatePlacement(item.id, { publishedAt: event.target.value })}/></label><button type="button" className="cms-primary" disabled={!valid || !href || Boolean(busyId)} onClick={() => approve(item, placement)}>Approve</button></div>

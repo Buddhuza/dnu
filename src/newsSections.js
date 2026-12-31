@@ -7,6 +7,11 @@ export const NEWS_SECTIONS = [
   { id: 'Miscellaneous', subsections: ['WESTERN / CENTRAL EUROPE', 'MIDDLE EAST / NORTH AFRICA', 'RUSSIA / EURASIA', 'AFGHANISTAN / PAKISTAN', 'NORTH EAST ASIA', 'SOUTH PACIFIC', 'NORTH AMERICA', 'INTERNATIONAL ORGANISATIONS'] }
 ];
 
+export function subsectionOptionLabel(label) {
+  if (!label || label !== label.toLocaleUpperCase('en')) return label;
+  return label.toLocaleLowerCase('en').replace(/\b[a-z]/g, letter => letter.toLocaleUpperCase('en'));
+}
+
 export function isSouthEasternEuropeRegionalStory(title) {
   const headline = String(title || '');
   return /\b(?:Western Balkans|South[\s-]*East(?:ern)?\s+Europe)\b/i.test(headline) &&
