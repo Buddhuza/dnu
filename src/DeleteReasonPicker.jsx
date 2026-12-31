@@ -20,8 +20,7 @@ export default function DeleteReasonPicker({ title, onDelete, editorialLearning 
       const viewport = visual
         ? { left: visual.offsetLeft, top: visual.offsetTop, width: visual.width, height: visual.height }
         : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-      const next = reasonPickerPosition(button.current.getBoundingClientRect(), popover.current.getBoundingClientRect(),
-        viewport, window.matchMedia('(max-width:700px)').matches);
+      const next = reasonPickerPosition(button.current.getBoundingClientRect(), popover.current.getBoundingClientRect(), viewport);
       setPosition(current => current?.left === next.left && current?.top === next.top ? current : next);
     };
     const closeOutside = event => {

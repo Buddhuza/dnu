@@ -18,6 +18,7 @@ test('reason picker stays visible beside delete buttons near every desktop edge'
   }
 });
 
-test('mobile picker is centered within the visible viewport', () => {
-  assert.deepEqual(reasonPickerPosition({}, picker, viewport, true), { left: 85, top: 160 });
+test('mobile picker stays by its button and within site margins', () => {
+  assert.deepEqual(reasonPickerPosition({ left: 0, right: 24, top: 5, bottom: 29 }, picker, viewport), { left: 12, top: 35 });
+  assert.deepEqual(reasonPickerPosition({ left: 366, right: 390, top: 611, bottom: 635 }, picker, viewport), { left: 158, top: 285 });
 });
