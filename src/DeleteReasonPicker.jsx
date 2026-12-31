@@ -25,7 +25,7 @@ export default function DeleteReasonPicker({ title, onDelete, editorialLearning 
     {open && <div className="delete-reason-popover" role="group" aria-label={`Reason for deleting ${title}`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}>
       <p>Why delete this story?</p>
       <div className="delete-reason-options">{orderedDeleteReasons(editorialLearning).map(([reason, meaning]) => <button type="button" key={reason} title={meaning} aria-label={`${reason}: ${meaning}`} onClick={() => choose(reason)}>{reason}</button>)}</div>
-      <form onSubmit={event => { event.preventDefault(); choose(customReason); }}><input aria-label="Other reason" placeholder="Enter your reason" maxLength={300} value={customReason} onChange={event => setCustomReason(event.target.value)}/><button type="submit" disabled={!customReason.trim()}>Delete</button></form>
+      <form onSubmit={event => { event.preventDefault(); choose(customReason); }}><input aria-label="Other reason" placeholder="Enter your reason" size={1} maxLength={300} value={customReason} onChange={event => setCustomReason(event.target.value)}/><button type="submit" disabled={!customReason.trim()}>Delete</button></form>
     </div>}
   </div>;
 }
