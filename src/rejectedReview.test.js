@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultSiteConfig, normalizeSiteConfig } from './siteConfig.js';
-import { dismissRejectedStory, pendingRejectedStories } from './rejectedReview.js';
+import { dismissRejectedStory, displayRejectedReason, pendingRejectedStories } from './rejectedReview.js';
+
+test('older Ukraine source rejections display the current wording', () => {
+  assert.equal(displayRejectedReason('Ukraine coverage requires an international or Western news source'),
+    'Ukraine coverage requires an international news source');
+});
 
 test('rejected decisions persist for the same draft and reset for a newer scrape', () => {
   const config = defaultSiteConfig();

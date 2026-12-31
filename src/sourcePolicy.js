@@ -122,8 +122,8 @@ export function blockedPlacementReason(article, place = article) {
   const targetRegion = placementRegion(place);
   const sourceName = String(article.sourceName || '').trim();
   if (sourceName === 'Trend' && targetRegion !== 'Central Asia' && place.subsection !== 'Azerbaijan') return 'Trend restricted to Azerbaijan and Central Asia';
-  if (isUkrainePlacement(place) && isUkrainianOutlet(article)) return 'Ukraine coverage requires an international or Western news source';
-  if (isUkrainePlacement(place) && !westernOrInternationalOutlet(article)) return 'Ukraine coverage requires an international or Western news source';
+  if (isUkrainePlacement(place) && isUkrainianOutlet(article)) return 'Ukraine coverage requires an international news source';
+  if (isUkrainePlacement(place) && !westernOrInternationalOutlet(article)) return 'Ukraine coverage requires an international news source';
   if (sourceRegion && sourceRegion !== targetRegion && !westernOrInternationalOutlet(article) && !(sourceName === 'Trend' && (targetRegion === 'Central Asia' || place.subsection === 'Azerbaijan'))) return 'Regional source outside its coverage region';
   const section = place.sectionId || place.section;
   const russianFederationCouncilStory = /^Interfax$/i.test(sourceName) && section === 'Central Asia'

@@ -2,6 +2,11 @@ import { canonicalArticleUrl } from './siteConfig.js';
 import { isTemporarilyIgnoredSource } from './temporarySourceFilter.js';
 import { isUnresolvedJamNewsLink } from './jamNewsLinks.js';
 
+export function displayRejectedReason(reason) {
+  return reason === 'Ukraine coverage requires an international or Western news source'
+    ? 'Ukraine coverage requires an international news source' : reason || 'No reason recorded';
+}
+
 export function pendingRejectedStories(draft, config, publishedArticles = []) {
   const deleted = new Set(config.rejectedReview?.checkedAt === draft?.checkedAt ? config.rejectedReview.deletedIds : []);
   const publishedUrls = new Set([...publishedArticles, ...(config.customArticles || [])].map(item => canonicalArticleUrl(item.url)));

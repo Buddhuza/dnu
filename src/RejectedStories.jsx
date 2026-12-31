@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { fetchGithubDraft } from './githubCollection.js';
 import { MISCELLANEOUS_COUNTRIES, subsectionOptionLabel } from './newsSections.js';
-import { dismissRejectedStory, pendingRejectedStories } from './rejectedReview.js';
+import { dismissRejectedStory, displayRejectedReason, pendingRejectedStories } from './rejectedReview.js';
 import { viennaWallTimeToIso } from './viennaTime.js';
 import { recordEditorialRejection } from './editorialLearning.js';
 import DeleteReasonPicker from './DeleteReasonPicker.jsx';
@@ -52,7 +52,7 @@ export default function RejectedStories({ config, setConfig, publishedArticles, 
       return <article key={item.id} className="rejected-review-card">
         <DeleteReasonPicker title={item.title} editorialLearning={config.editorialLearning} buttonTitle="Delete story from review" disabled={Boolean(busyId)} onDelete={reason => { setConfig(current => dismissRejectedStory(recordEditorialRejection(current, item, reason), draft.checkedAt, item.id)); setMessage(`Deleted “${item.title}” from this review list. Reason: ${reason}.`); }}/>
         <h4>{href ? <a href={href} target="_blank" rel="noopener noreferrer">{item.title}</a> : item.title}</h4>
-        <p className="rejected-review-meta"><strong>{item.sourceName || 'Unknown agency'}</strong> · {item.reason || 'No reason recorded'}</p>
+        <p className="rejected-review-meta"><strong>{item.sourceName || 'Unknown agency'}</strong> · {displayRejectedReason(item.reason)}</p>
         <div className="cms-fields rejected-review-fields">
           <div className="rejected-review-selects">
             <label>Section<select value={placement.sectionId} onChange={event => updatePlacement(item.id, { sectionId: event.target.value, subsection: '', country: '' })}>{config.sections.filter(entry => entry.id !== 'Lead stories').map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></label>
