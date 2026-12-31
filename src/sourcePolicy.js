@@ -126,7 +126,9 @@ export function blockedPlacementReason(article, place = article) {
   if (isUkrainePlacement(place) && !westernOrInternationalOutlet(article)) return 'Ukraine coverage requires an international or Western news source';
   if (sourceRegion && sourceRegion !== targetRegion && !westernOrInternationalOutlet(article) && !(sourceName === 'Trend' && (targetRegion === 'Central Asia' || place.subsection === 'Azerbaijan'))) return 'Regional source outside its coverage region';
   const section = place.sectionId || place.section;
-  if (isRussianOutlet(article) && (section !== 'Miscellaneous' || place.subsection !== 'RUSSIA / EURASIA' || place.country !== 'Russia')) return 'Russian outlet restricted to Russia';
+  const russianFederationCouncilStory = /^Interfax$/i.test(sourceName) && section === 'Central Asia'
+    && /\bRussian Federation Council\b/i.test(String(article.title || ''));
+  if (isRussianOutlet(article) && !russianFederationCouncilStory && (section !== 'Miscellaneous' || place.subsection !== 'RUSSIA / EURASIA' || place.country !== 'Russia')) return 'Russian outlet restricted to Russia';
   if ((section === 'Miscellaneous' && place.subsection === 'RUSSIA / EURASIA' && place.country === 'Russia' || section === 'Lead stories' && place.subsection === 'Russia') && !isRussianOutlet(article) && !westernOrInternationalOutlet(article)) return 'Russia coverage requires an international, Western or Russian news source';
   if ((section === 'Miscellaneous' && place.subsection === 'WESTERN / CENTRAL EUROPE' && place.country === 'France' || section === 'Lead stories' && place.subsection === 'France') && !westernOrInternationalOutlet(article) && !/^French presidential candidate pledges to enforce ICC arrest warrant for Netanyahu if elected\b/i.test(String(article.title || ''))) return 'France coverage requires an international or Western news source';
   if ((section === 'Miscellaneous' && place.subsection === 'WESTERN / CENTRAL EUROPE' && place.country === 'Germany' || section === 'Lead stories' && place.subsection === 'Germany') && !westernOrInternationalOutlet(article)) return 'Germany coverage requires an international or Western news source';

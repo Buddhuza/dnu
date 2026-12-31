@@ -78,6 +78,8 @@ function principalHeadlinePlacement(title, sourceName, summary = '', url = '') {
     return { sectionId: 'Central Asia', subsection: 'Kazakhstan', country: '' };
   if (/\b(?:Ilham Aliyev|President Aliyev)\b/i.test(title))
     return { sectionId: 'South Caucasus', subsection: 'Azerbaijan', country: '' };
+  if (/\b(?:Kurti|Konjufca)\b/i.test(title))
+    return { sectionId: 'South Eastern Europe', subsection: 'Serbia / Kosovo', country: '' };
   if (/^RS Government\b/i.test(title))
     return { sectionId: 'South Eastern Europe', subsection: 'Bosnia and Herzegovina', country: '' };
   return null;
@@ -105,13 +107,16 @@ function sourceScopeReason(sourceName, placement, title) {
 
 function sourceCountryFallback(source, article) {
   const stated = String(source?.country || '').trim();
-  const home = stated && stated !== 'International' ? stated : sourceHomeCountry(article);
+  const reported = String(article.sourceVerified ? article.sourceCountry || '' : '').trim();
+  const knownCountry = value => value && !['International', 'Regional', 'Official'].includes(value);
+  const home = knownCountry(stated) ? stated : knownCountry(reported) ? reported : sourceHomeCountry(article);
+  const heading = home === 'Kosovo' ? 'Serbia / Kosovo' : home;
   for (const section of NEWS_SECTIONS.slice(1, 5)) {
-    if (section.subsections.includes(home)) return { sectionId: section.id, subsection: home, country: '' };
+    if (section.subsections.includes(heading)) return { sectionId: section.id, subsection: heading, country: '' };
   }
   for (const [subsection, countries] of Object.entries(MISCELLANEOUS_COUNTRIES)) {
-    if (subsection !== 'INTERNATIONAL ORGANISATIONS' && countries.includes(home))
-      return { sectionId: 'Miscellaneous', subsection, country: home };
+    if (subsection !== 'INTERNATIONAL ORGANISATIONS' && countries.includes(heading))
+      return { sectionId: 'Miscellaneous', subsection, country: heading };
   }
   return null;
 }
@@ -120,12 +125,14 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
   const articles = [], rejected = [];
   for (const item of selected) {
     if (isTemporarilyIgnoredSource(item) || isUnresolvedJamNewsLink(item)) continue;
-    const source = registry.find(entry => entry.domain === item.sourceDomain);
+    const sourceDomain = String(item.sourceDomain || '').replace(/^www\./i, '').toLowerCase();
+    const source = registry.find(entry => String(entry.domain || '').replace(/^www\./i, '').toLowerCase() === sourceDomain);
     const creditedWire = /^(?:AP|AFP|Reuters|dpa)$/.test(String(item.wire || '')) ? item.wire : '';
     const sourceName = displaySourceName(creditedWire || source?.name || item.source || item.sourceDomain, { ...item, sourceId: source?.id, url: item.link });
     const title = cleanedHeadline(item.headline);
     const summary = String(item.summary || item.description || '').trim();
-    const base = { id: item.id, url: item.link, title, summary, sourceName, sourceId: source?.id || item.sourceDomain };
+    const base = { id: item.id, url: item.link, title, summary, sourceName, sourceId: source?.id || item.sourceDomain,
+      sourceCountry: item.sourceCountry, sourceVerified: item.sourceVerified };
     const learned = matchingEditorialDecision(base, editorialLearning);
     const topical = matchingAddedTopic(base, editorialLearning);
     const topicalPlacement = topical ? { sectionId: topical.sectionId, subsection: topical.subsection, country: topical.country || '' } : null;

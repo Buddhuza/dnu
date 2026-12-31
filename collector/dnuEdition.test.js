@@ -79,6 +79,32 @@ test('known source country is the final fallback when the story has no place clu
   assert.deepEqual([result.articles[0].sectionId, result.articles[0].subsection], ['South Caucasus', 'Azerbaijan']);
 });
 
+test('Koha stories use the Serbia / Kosovo heading when Kosovo is the outlet home', () => {
+  const sources = [{ id: 'source-gas-koha-net', domain: 'koha.net', name: 'Koha', country: 'Kosovo' }];
+  const selected = [
+    item('Kurti: The delay in the Constitutional Treaty on the Sovereign Fund constitutes an attack on democracy', {
+      source: 'Koha', sourceDomain: 'www.koha.net', link: 'https://www.koha.net/arberi/example'
+    }),
+    item('Constitutional court delays sovereign fund decision', {
+      source: 'Koha', sourceDomain: 'koha.net', link: 'https://www.koha.net/arberi/another'
+    })
+  ];
+  const result = adaptSelectedArticles(selected, new Set(), sources);
+  assert.deepEqual(result.rejected, []);
+  assert.deepEqual(result.articles.map(article => [article.sectionId, article.subsection]), [
+    ['South Eastern Europe', 'Serbia / Kosovo'], ['South Eastern Europe', 'Serbia / Kosovo']
+  ]);
+});
+
+test('a verified source country works when a feed domain is absent from the registry', () => {
+  const result = adaptSelectedArticles([item('Constitutional court delays sovereign fund decision', {
+    source: 'Koha', sourceDomain: 'koha.net', sourceCountry: 'Kosovo', sourceVerified: true,
+    link: 'https://news.google.com/rss/articles/koha-example'
+  })], new Set(), []);
+  assert.equal(result.rejected.length, 0);
+  assert.equal(result.articles[0].subsection, 'Serbia / Kosovo');
+});
+
 test('headline country outranks the publisher home country', () => {
   const sources = [{ id: 'source-local', domain: 'example.ba', name: 'Local News', country: 'Bosnia and Herzegovina' }];
   const result = adaptSelectedArticles([item('Albania parliament approves new security plan', {
