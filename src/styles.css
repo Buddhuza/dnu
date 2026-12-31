@@ -1032,7 +1032,7 @@
 .app-shell .daily-section h3,.app-shell:not([data-mode="dark"]) .daily-section h3{
   margin:-15px -16px 8px;
   padding:4px 16px;
-  border-radius:12px 12px 0 0;
+  border-radius:7px 7px 0 0;
 }
 .app-shell .topbar .header-date{margin-top:1px}
 @media(max-width:700px){
