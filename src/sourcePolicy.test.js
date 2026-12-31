@@ -33,6 +33,7 @@ test('Armenian and Azerbaijani outlets cannot cover the other country heading', 
   assert.match(blockedPlacementReason(azerbaijani, { sectionId: 'Lead stories', subsection: 'Armenia' }), /Azerbaijani outlet/);
   assert.equal(blockedPlacementReason(armenian, { sectionId: 'South Caucasus', subsection: 'Armenia' }), '');
   assert.equal(blockedPlacementReason(azerbaijani, { sectionId: 'South Caucasus', subsection: 'Azerbaijan' }), '');
+  assert.match(blockedPlacementReason({ sourceName: 'Hetq', url: 'https://news.google.com/rss/articles/example' }, { sectionId: 'South Caucasus', subsection: 'Azerbaijan' }), /Armenian outlet/);
   assert.equal(blockedPlacementReason({ url: 'https://oc-media.org/article' }, { sectionId: 'South Caucasus', subsection: 'Armenia' }), '');
 });
 
@@ -40,6 +41,7 @@ test('Russian outlets stay under Russia in display and manual moves', () => {
   const russian = { id: 'tass', sourceId: 'source-97', url: 'https://tass.com/politics/123', section: 'Miscellaneous', subsection: 'RUSSIA / EURASIA', country: 'Russia', title: 'Russia holds diplomatic talks' };
   const config = defaultSiteConfig([russian]);
   assert.equal(blockedPlacementReason(russian), '');
+  assert.match(blockedPlacementReason({ sourceName: 'Novaya Gazeta Europe', url: 'https://news.google.com/rss/articles/example' }, { sectionId: 'Eastern Europe', subsection: 'Belarus' }), /Russian outlet/);
   assert.match(blockedPlacementReason(russian, { sectionId: 'Lead stories', subsection: 'Russia' }), /Russian outlet/);
   assert.match(blockedPlacementReason(russian, { sectionId: 'Miscellaneous', subsection: 'INTERNATIONAL ORGANISATIONS', country: 'OSCE' }), /Russian outlet/);
   assert.equal(moveArticleInConfig(config, [russian], 'tass', { sectionId: 'Lead stories', subsection: 'Ukraine' }), config);
@@ -57,21 +59,39 @@ test('archived edition follows outlet placement restrictions', () => {
 
 test('Ukraine leads use international outlets and cross-country regional reporting is excluded', () => {
   const ukraine = { sectionId: 'Lead stories', subsection: 'Ukraine' };
-  for (const sourceName of ['Ukrinform', 'APA', 'BelTA', 'Armenpress', 'Kyiv Independent']) {
+  for (const sourceName of ['Ukrinform', 'Kyiv Independent']) {
     assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), /international/);
   }
+  for (const sourceName of ['APA', 'Armenpress']) assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), /region/);
+  assert.equal(blockedPlacementReason({ sourceName: 'BelTA', url: 'https://example.com/story' }, ukraine), '');
   assert.equal(blockedPlacementReason({ sourceName: 'Reuters', url: 'https://reuters.com/story' }, ukraine), '');
   assert.equal(blockedPlacementReason({ sourceId: 'source-163', sourceName: 'Stars and Stripes', url: 'https://www.stripes.com/theaters/europe/2026-12-30/russia-ukraine-prisoner-exchange-peace-talks-23906092.html' }, ukraine), '');
   const armenia = { sectionId: 'South Caucasus', subsection: 'Armenia' };
   assert.match(blockedPlacementReason({ sourceName: 'Azernews', url: 'https://azernews.com/story' }, armenia), /Azerbaijani/);
   const france = { sectionId: 'Miscellaneous', subsection: 'WESTERN / CENTRAL EUROPE', country: 'France' };
-  assert.match(blockedPlacementReason({ sourceName: 'Ukrinform', url: 'https://ukrinform.net/story' }, france), /France coverage/);
+  assert.match(blockedPlacementReason({ sourceName: 'Ukrinform', url: 'https://ukrinform.net/story' }, france), /outside its coverage region/);
   assert.equal(blockedPlacementReason({ sourceName: 'France 24', url: 'https://france24.com/story' }, france), '');
   const russia = { sectionId: 'Miscellaneous', subsection: 'RUSSIA / EURASIA', country: 'Russia' };
   assert.match(blockedPlacementReason({ sourceName: 'شبكة تواصل الإخبارية', url: 'https://example.com/story' }, russia), /Russia coverage/);
-  assert.match(blockedPlacementReason({ sourceName: 'Azernews', url: 'https://azernews.com/story' }, { sectionId: 'Lead stories', subsection: 'Russia' }), /Russia coverage/);
+  assert.match(blockedPlacementReason({ sourceName: 'Azernews', url: 'https://azernews.com/story' }, { sectionId: 'Lead stories', subsection: 'Russia' }), /outside its coverage region/);
   const us = { sectionId: 'Miscellaneous', subsection: 'NORTH AMERICA', country: 'United States' };
-  for (const sourceName of ['Sarajevo Times', 'Gulf News']) assert.match(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, us), /US coverage/);
+  for (const sourceName of ['Sarajevo Times', 'Gulf News']) assert.ok(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, us));
+});
+
+test('international and Western outlets cover any region; regional outlets cover their region', () => {
+  const ukraine = { sectionId: 'Eastern Europe', subsection: 'Ukraine' };
+  const georgia = { sectionId: 'South Caucasus', subsection: 'Georgia' };
+  const moldovan = { sourceId: 'source-32', sourceName: 'IPN.md', url: 'https://ipn.md/story' };
+  const georgian = { sourceId: 'source-63', sourceName: 'IPN.ge', url: 'https://ipn.ge/story' };
+  assert.equal(blockedPlacementReason(moldovan, ukraine), '');
+  assert.equal(blockedPlacementReason(georgian, georgia), '');
+  assert.match(blockedPlacementReason(georgian, ukraine), /outside its coverage region/);
+  assert.equal(blockedPlacementReason({ sourceName: 'RFI', url: 'https://rfi.fr/story' }, ukraine), '');
+  assert.equal(blockedPlacementReason({ sourceName: 'Reuters', url: 'https://reuters.com/story' }, georgia), '');
+  assert.equal(blockedPlacementReason({ sourceId: 'source-149', sourceName: 'AA', url: 'https://aa.com.tr/story' }, ukraine), '');
+  assert.equal(blockedPlacementReason({ sourceId: 'source-56', sourceName: 'Trend', url: 'https://trend.az/story' }, { sectionId: 'Central Asia', subsection: 'Kazakhstan' }), '');
+  assert.equal(blockedPlacementReason({ sourceId: 'source-67', sourceName: 'Trend', url: 'https://trend.az/story' }, { sectionId: 'South Caucasus', subsection: 'Azerbaijan' }), '');
+  assert.match(blockedPlacementReason({ sourceId: 'source-56', sourceName: 'Trend', url: 'https://trend.az/story' }, ukraine), /Trend restricted/);
 });
 
 

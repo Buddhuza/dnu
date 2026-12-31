@@ -493,7 +493,7 @@ test('a Greek PM statement on Turkey and Libya belongs under Greece', () => {
 
 test('Estonian bunkers along the Russian border belong under Estonia', () => {
   const row = {
-    rowNumber: 2, date: '2026-10-30', source: 'Kyiv Independent', region: 'International',
+    rowNumber: 2, date: '2026-10-30', source: 'The Independent', region: 'International',
     countries: 'Armenia; Azerbaijan; Georgia; Kazakhstan; Kyrgyzstan; Tajikistan',
     url: 'https://example.com/estonian-bunkers',
     heading: 'Estonia to build 150 bunkers along Russian border',
