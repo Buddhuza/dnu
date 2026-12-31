@@ -9,11 +9,11 @@ const azerbaijaniSourceIds = new Set(Array.from({ length: 6 }, (_, index) => `so
 const armenianHosts = new Set(['arminfo.info']);
 const russianSourceIds = new Set(['source-97', 'source-98', 'source-99', 'source-115', 'source-116']);
 const russianHosts = new Set(['tass.com', 'iz.ru', 'sputniknews.com', 'sputnikglobe.com', 'themoscowtimes.com', 'meduza.io']);
-const internationalOutlets = /^(?:Reuters|AP|AP News|Associated Press|AFP|Agence France-Presse|BBC(?: News)?|DW|Deutsche Welle|dpa|Politico(?:\.eu| Europe)?|Euronews|France 24|Al Jazeera|CNN|Sky News|The Guardian|Guardian|The Independent|The Defense Post|The Record|DefenseScoop|SecurityWeek|Financial Times|FT|RFE\/RL|VOA|Bloomberg|PBS|NBC News|ABC News|CBS News|NPR|The New York Times|The Washington Post)$/i;
+const internationalOutlets = /^(?:Reuters|AP|AP News|Associated Press|AFP|Agence France-Presse|BBC(?: News)?|DW|Deutsche Welle|dpa|Politico(?:\.eu| Europe)?|Euronews|France 24|Al Jazeera|CNN|Sky News|The Guardian|Guardian|The Independent|The Defense Post|The Record|DefenseScoop|SecurityWeek|Stars and Stripes|Financial Times|FT|RFE\/RL|VOA|Bloomberg|PBS|NBC News|ABC News|CBS News|NPR|The New York Times|The Washington Post)$/i;
 const localFrenchOutlets = /^(?:Le Monde|Le Figaro|Libération|France Info|Franceinfo|RFI|Local\.fr)$/i;
 const localGermanOutlets = /^(?:Der Spiegel|Spiegel|Die Zeit|Süddeutsche Zeitung|FAZ|Tagesschau|Local\.de)$/i;
-const localUsOutlets = /^(?:USA Today|Axios|The Hill|Defense News|Defense One|Military Times|Breaking Defense|Stars and Stripes|C-SPAN|Fox(?: News)?)$/i;
-const internationalSourceIds = new Set(['source-79', 'source-80', 'source-81', 'source-82', 'source-83', 'source-84', 'source-85', 'source-86', 'source-87', 'source-101', 'source-106', 'source-122', 'source-153', 'source-154', 'source-155', 'source-156', 'source-165']);
+const localUsOutlets = /^(?:USA Today|Axios|The Hill|Defense News|Defense One|Military Times|Breaking Defense|C-SPAN|Fox(?: News)?)$/i;
+const internationalSourceIds = new Set(['source-79', 'source-80', 'source-81', 'source-82', 'source-83', 'source-84', 'source-85', 'source-86', 'source-87', 'source-101', 'source-106', 'source-122', 'source-153', 'source-154', 'source-155', 'source-156', 'source-163', 'source-165']);
 
 export function isInternationalOutlet(article) {
   if (!article.sourceName && !article.sourceId && !article.url) return true;
