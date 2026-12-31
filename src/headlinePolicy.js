@@ -2,6 +2,8 @@ export function excludedHeadlineReason(value, summary = '', url = '') {
   try {
     const host = new URL(url).hostname.toLowerCase();
     if (host === 'osce.org' || host.endsWith('.osce.org')) return 'OSCE website links are excluded';
+    if ((host === 'nbcnews.com' || host === 'www.nbcnews.com') && new URL(url).pathname.startsWith('/video/'))
+      return 'Video page rather than a written news article';
   } catch { /* Some callers check headlines before they have a URL. */ }
   const headline = String(value || '').trim().replace(/^\(文A\)\s*/, '');
   const detail = `${headline} ${summary}`;

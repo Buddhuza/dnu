@@ -82,6 +82,17 @@ test('Azerbaijani MFA coverage from APA stays under Azerbaijan despite an OSCE m
   assert.deepEqual([articles[0].sectionId, articles[0].subsection], ['South Caucasus', 'Azerbaijan']);
 });
 
+test('NBC video is rejected for its format rather than its Ukraine source', () => {
+  const selected = [item('Russia and Ukraine exchange prisoners but accuse each other of violating ceasefire', {
+    source: 'NBC', sourceDomain: 'nbcnews.com',
+    link: 'https://www.nbcnews.com/video/russia-and-ukraine-exchange-prisoners-but-accuse-each-other-of-violating-ceasefire-276148805625'
+  })];
+  const sources = [{ id: 'source-159', domain: 'nbcnews.com', name: 'NBC', country: 'International' }];
+  const { articles, rejected } = adaptSelectedArticles(selected, new Set(), sources);
+  assert.equal(articles.length, 0);
+  assert.equal(rejected[0]?.reason, 'Video page rather than a written news article');
+});
+
 test('known source country is the final fallback when the story has no place clue', () => {
   const sources = [{ id: 'source-trend', domain: 'trend.az', name: 'Trend', country: 'Azerbaijan' }];
   const result = adaptSelectedArticles([item('Government approves security coordination plan', {

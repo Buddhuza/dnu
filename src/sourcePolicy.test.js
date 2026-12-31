@@ -65,6 +65,7 @@ test('Ukraine leads use international outlets and cross-country regional reporti
   for (const sourceName of ['APA', 'Armenpress', 'BelTA']) assert.equal(blockedPlacementReason({ sourceName, url: 'https://example.com/story' }, ukraine), 'Ukraine coverage requires an international news source');
   assert.equal(blockedPlacementReason({ sourceName: 'Reuters', url: 'https://reuters.com/story' }, ukraine), '');
   assert.equal(blockedPlacementReason({ sourceId: 'source-163', sourceName: 'Stars and Stripes', url: 'https://www.stripes.com/theaters/europe/2026-12-30/russia-ukraine-prisoner-exchange-peace-talks-23906092.html' }, ukraine), '');
+  assert.equal(blockedPlacementReason({ sourceId: 'source-159', sourceName: 'NBC', url: 'https://www.nbcnews.com/world/story' }, ukraine), '');
   const armenia = { sectionId: 'South Caucasus', subsection: 'Armenia' };
   assert.match(blockedPlacementReason({ sourceName: 'Azernews', url: 'https://azernews.com/story' }, armenia), /Azerbaijani/);
   const france = { sectionId: 'Miscellaneous', subsection: 'WESTERN / CENTRAL EUROPE', country: 'France' };

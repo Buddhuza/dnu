@@ -2,7 +2,10 @@ import { canonicalArticleUrl } from './siteConfig.js';
 import { isTemporarilyIgnoredSource } from './temporarySourceFilter.js';
 import { isUnresolvedJamNewsLink } from './jamNewsLinks.js';
 
-export function displayRejectedReason(reason) {
+export function displayRejectedReason(reason, item = {}) {
+  if (/^https:\/\/(?:www\.)?nbcnews\.com\/video\//i.test(String(item.url || ''))
+    && /^Ukraine coverage requires an international(?: or Western)? news source$/.test(String(reason || '')))
+    return 'Video page rather than a written news article';
   return reason === 'Ukraine coverage requires an international or Western news source'
     ? 'Ukraine coverage requires an international news source' : reason || 'No reason recorded';
 }

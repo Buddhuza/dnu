@@ -8,6 +8,12 @@ test('older Ukraine source rejections display the current wording', () => {
     'Ukraine coverage requires an international news source');
 });
 
+test('an older NBC video rejection displays its format reason', () => {
+  assert.equal(displayRejectedReason('Ukraine coverage requires an international news source', {
+    url: 'https://www.nbcnews.com/video/russia-and-ukraine-exchange-prisoners-but-accuse-each-other-of-violating-ceasefire-276148805625'
+  }), 'Video page rather than a written news article');
+});
+
 test('rejected decisions persist for the same draft and reset for a newer scrape', () => {
   const config = defaultSiteConfig();
   const draft = { checkedAt: '2026-11-21T07:00:00Z', editorialRejections: [
