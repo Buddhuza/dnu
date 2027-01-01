@@ -19,6 +19,7 @@ import { extractIndependentLiveBlogEntries, independentLiveBlogPageUrls, isIndep
 import { isLiveBlogParentCandidate } from './liveBlogCandidates.js';
 import { newSourceListingCandidates, shortlistNewSourcePages } from './newSourceListings.js';
 import { findAccessibleAlternative, findFreeReprint } from './freeReprints.js';
+import { resolvePreferredUrl } from './resolvePreferredUrl.js';
 import { articlePlacement, publicArticleUrl } from '../server/importArticle.js';
 import { blockedPlacementReason, directGovernmentPublicationReason, paywalledSourceReason } from '../src/sourcePolicy.js';
 import { excludedHeadlineReason } from '../src/headlinePolicy.js';
@@ -290,7 +291,11 @@ await parallel(shortlist,async item=>{
 });
 const inWindow = distinct.filter(x=>Date.parse(x.published)>=+window.start && Date.parse(x.published)<=+end);
 const selected=selectArticles_(inWindow);
-const selectedUrls = new Set(selected.map(item => item.link));
+await parallel(selected.filter(item => item.link.startsWith('https://news.google.com/rss/articles/')), async item => {
+  const publisherUrl = await resolvePreferredUrl({ ...item, url: item.link, title: item.headline }, registry, request);
+  if (publisherUrl && publisherUrl !== item.link) { item.originalLink = item.link; item.link = publisherUrl; }
+});
+const selectedUrls = new Set(selected.flatMap(item => [item.link, item.originalLink].filter(Boolean)));
 for (const item of inWindow) {
   if (selectedUrls.has(item.link) || (matchingEditorialDecision(item, editorialLearning)?.action !== 'approve'
     && !matchingAddedTopic(item, editorialLearning))) continue;
@@ -360,8 +365,10 @@ const finalSelection = dedupeNativeEvents(reviewed.articles);
 const balancedSelection = limitBelarusStateAgency(finalSelection.articles);
 const leadSelection = ensureUkraineWarLeads(balancedSelection.articles, reviewed.leadOrigins);
 const articles = leadSelection.articles;
-const rejected = [...adapted.rejected, ...archivedDuplicates, ...[...reviewed.removed, ...finalSelection.removed].map(item => ({ ...item.article,
-  reason: 'Duplicate development; kept ' + item.preferred.sourceName })),
+const duplicateDecisions = await Promise.all([...reviewed.removed, ...finalSelection.removed].map(async item => ({ ...item.article,
+  reason: 'Duplicate development; kept ' + item.preferred.sourceName,
+  preferredUrl: await resolvePreferredUrl(item.preferred, registry, request) })));
+const rejected = [...adapted.rejected, ...archivedDuplicates, ...duplicateDecisions,
   ...balancedSelection.removed.map(article => ({ ...article,
     reason: 'Limit on Belarus state agency coverage' }))];
 console.log(JSON.stringify({routes:outcomes.length,failed:outcomes.filter(x=>x.status==='failed').length,candidates:distinct.length,selected:articles.length,rejected:rejected.length,bodies:articles.filter(x=>x.body).length,firstFailure:outcomes.find(x=>x.status==='failed')?.reason}));

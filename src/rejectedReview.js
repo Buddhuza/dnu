@@ -1,6 +1,15 @@
 import { canonicalArticleUrl } from './siteConfig.js';
 import { isTemporarilyIgnoredSource } from './temporarySourceFilter.js';
 import { isUnresolvedJamNewsLink } from './jamNewsLinks.js';
+import { sameNewsEvent } from './storyDuplicates.js';
+
+export function duplicateReference(item, draft) {
+  const sourceName = String(item?.reason || '').match(/^Duplicate development; kept (.+)$/)?.[1];
+  if (!sourceName) return null;
+  const preferred = draft?.articles?.find(article => article.sourceName === sourceName && sameNewsEvent(item, article));
+  const url = item.preferredUrl || preferred?.url;
+  return /^https:\/\/[^\s]+$/i.test(String(url || '')) ? { sourceName, url } : null;
+}
 
 export function displayRejectedReason(reason, item = {}) {
   if (/^https:\/\/(?:www\.)?nbcnews\.com\/world\/ukraine\/russia-ukraine-ceasefire-violation-accusations-prisoner-exchange-rcna617205\/?(?:[?#]|$)/i.test(String(item.url || ''))

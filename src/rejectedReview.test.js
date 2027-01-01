@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultSiteConfig, normalizeSiteConfig } from './siteConfig.js';
-import { dismissRejectedStory, displayRejectedReason, pendingRejectedStories } from './rejectedReview.js';
+import { dismissRejectedStory, displayRejectedReason, duplicateReference, pendingRejectedStories } from './rejectedReview.js';
+
+test('duplicate reason links its retained source to the retained story', () => {
+  const rejected = { title: 'Iran’s foreign minister says country is primed for more war in 2027',
+    reason: 'Duplicate development; kept Sky News', url: 'https://washingtonpost.com/story' };
+  const kept = { title: "Iran's foreign minister warns the country is 'ready for war'", sourceName: 'Sky News', url: 'https://news.sky.com/story/iran-war' };
+  assert.deepEqual(duplicateReference(rejected, { articles: [kept] }), { sourceName: 'Sky News', url: kept.url });
+  assert.deepEqual(duplicateReference({ ...rejected, preferredUrl: 'https://news.sky.com/story/direct' }, { articles: [kept] }),
+    { sourceName: 'Sky News', url: 'https://news.sky.com/story/direct' });
+});
 
 test('older Ukraine source rejections display the current wording', () => {
   assert.equal(displayRejectedReason('Ukraine coverage requires an international or Western news source'),
