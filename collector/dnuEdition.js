@@ -139,7 +139,7 @@ export function adaptSelectedArticles(selected, leads, registry, editorialLearni
     const learnedPlacement = learned?.action === 'approve' && learned.sectionId
       ? { sectionId: learned.sectionId, subsection: learned.subsection, country: learned.country || '' } : null;
     const foreignEventOutsideBrief = !learnedPlacement && outsideBriefLocation.test(title);
-    const headlineReason = excludedHeadlineReason(title, summary, item.link);
+    const headlineReason = excludedHeadlineReason(title, summary, item.link, item.articleBody);
     const sourceReason = directGovernmentPublicationReason(base) || paywalledSourceReason(base)
       || (item.paywalled && !item.reprintUrl ? 'Paywall, membership' : '');
     const proposed = learnedPlacement || principalHeadlinePlacement(title, source?.name || sourceName, summary, item.link) || (usActor.test(title) && /\b(?:Iran|Iranian|impeach|defence|defense|Pentagon|war|sanction|strikes?|Nvidia|FBI|Putin|Russia|Ukraine)\b/i.test(title)

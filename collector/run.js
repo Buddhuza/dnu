@@ -322,7 +322,7 @@ await parallel(bodyTargets,async item=>{
         const candidate = { url: link, title: page.title, sourceId: source.id, sourceName: source.name, sourceDomain: source.domain };
         const placement = articlePlacement({}, page.title, page.text);
         return placement && !isTemporarilyIgnoredSource(candidate) && !directGovernmentPublicationReason(candidate)
-          && !paywalledSourceReason(candidate) && !excludedHeadlineReason(page.title, page.text, link)
+          && !paywalledSourceReason(candidate) && !excludedHeadlineReason(page.title, page.text, link, page.text)
           && !blockedPlacementReason(candidate, placement);
       } });
     if (alternative) {

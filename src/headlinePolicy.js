@@ -1,8 +1,9 @@
-export function excludedHeadlineReason(value, summary = '', url = '') {
+export function excludedHeadlineReason(value, summary = '', url = '', articleBody = '') {
   try {
     const host = new URL(url).hostname.toLowerCase();
     if (host === 'osce.org' || host.endsWith('.osce.org')) return 'OSCE website links are excluded';
-    if (/^\/videos?\//i.test(new URL(url).pathname))
+    const writtenWords = String(articleBody || '').trim().split(/\s+/).filter(Boolean).length;
+    if (/^\/videos?\//i.test(new URL(url).pathname) && writtenWords < 60)
       return 'Video page rather than a written news article';
   } catch { /* Some callers check headlines before they have a URL. */ }
   const headline = String(value || '').trim().replace(/^\(文A\)\s*/, '');

@@ -85,6 +85,7 @@ test('Azerbaijani MFA coverage from APA stays under Azerbaijan despite an OSCE m
 test('NBC video is rejected for its format rather than its Ukraine source', () => {
   const selected = [item('Russia and Ukraine exchange prisoners but accuse each other of violating ceasefire', {
     source: 'NBC', sourceDomain: 'nbcnews.com',
+    articleBody: '',
     link: 'https://www.nbcnews.com/video/russia-and-ukraine-exchange-prisoners-but-accuse-each-other-of-violating-ceasefire-276148805625'
   })];
   const sources = [{ id: 'source-159', domain: 'nbcnews.com', name: 'NBC', country: 'International' }];
@@ -96,12 +97,24 @@ test('NBC video is rejected for its format rather than its Ukraine source', () =
 test('a resolved Sky News video is rejected before duplicate selection', () => {
   const selected = [item("Iran's foreign minister warns the country is 'ready for war'", {
     source: 'Sky News', sourceDomain: 'news.sky.com',
+    articleBody: '',
     link: 'https://news.sky.com/video/irans-foreign-minister-warns-the-country-is-ready-for-war-13628936'
   })];
   const sources = [{ id: 'source-gas-news-sky-com', domain: 'news.sky.com', name: 'Sky News', country: 'International' }];
   const result = adaptSelectedArticles(selected, new Set(), sources);
   assert.equal(result.articles.length, 0);
   assert.equal(result.rejected[0].reason, 'Video page rather than a written news article');
+});
+
+test('a substantial written report remains eligible when a video appears on the page', () => {
+  const selected = [item('Iranian parliament approves new security agreement', {
+    source: 'Sky News', sourceDomain: 'news.sky.com',
+    link: 'https://news.sky.com/video/iranian-parliament-approves-security-agreement-12345678'
+  })];
+  const sources = [{ id: 'sky', domain: 'news.sky.com', name: 'Sky News', country: 'International' }];
+  const result = adaptSelectedArticles(selected, new Set(), sources);
+  assert.equal(result.rejected.length, 0);
+  assert.equal(result.articles.length, 1);
 });
 
 test('known source country is the final fallback when the story has no place clue', () => {
