@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "runId": 53103954982,
-  "runUrl": "https://github.com/Buddhuza/dnu/actions/runs/53103954982",
+  "runId": 53263377936,
+  "runUrl": "https://github.com/Buddhuza/dnu/actions/runs/53263377936",
   "commit": "c12f8ee65db67bdfd9c07b7c415589b2cc6f3bb7",
-  "finishedAt": "2027-01-01T07:00:38.993Z",
-  "scheduledDate": "2027-01-01",
+  "finishedAt": "2027-01-02T07:00:43.521Z",
+  "scheduledDate": "2027-01-02",
   "result": "email_submitted",
   "steps": {
     "credentials": "success",
@@ -15,8 +15,8 @@
     "email": "success"
   },
   "draft": {
-    "checkedAt": "2027-01-01T06:05:33.578Z",
-    "stories": 93,
-    "runId": 53098232152
+    "checkedAt": "2027-01-02T06:05:59.912Z",
+    "stories": 86,
+    "runId": 53257837168
   }
 }
